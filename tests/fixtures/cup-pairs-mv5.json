@@ -1,0 +1,1927 @@
+{
+  "mv": 5,
+  "seed": 20261019,
+  "runs": 100,
+  "pairs": [
+    {
+      "a": "trex 1",
+      "b": "raptor 12",
+      "wins": [88, 12, 0],
+      "share": {
+        "a": 0.88,
+        "b": 0.12,
+        "draw": 0
+      },
+      "medianS": 278.5,
+      "rout": 0.7050561797752809,
+      "longest": {
+        "run": 72,
+        "s": 816.6
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "mammoth 1",
+      "wins": [98, 2, 0],
+      "share": {
+        "a": 0.98,
+        "b": 0.02,
+        "draw": 0
+      },
+      "medianS": 137,
+      "rout": 0.44,
+      "longest": {
+        "run": 88,
+        "s": 458.1
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "buffalo 4",
+      "wins": [98, 2, 0],
+      "share": {
+        "a": 0.98,
+        "b": 0.02,
+        "draw": 0
+      },
+      "medianS": 116.15,
+      "rout": 0.28426395939086296,
+      "longest": {
+        "run": 32,
+        "s": 296.8
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "lion 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 147.55,
+      "rout": 0.23666666666666666,
+      "longest": {
+        "run": 24,
+        "s": 641.4000000000001
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "tiger 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 36,
+      "rout": 0.043333333333333335,
+      "longest": {
+        "run": 88,
+        "s": 377.8
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "hippo 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 117.7,
+      "rout": 0.49,
+      "longest": {
+        "run": 88,
+        "s": 277.90000000000003
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "lion 6",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 242.35000000000002,
+      "rout": 0.5333333333333333,
+      "longest": {
+        "run": 72,
+        "s": 1063.6000000000001
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "triceratops 1",
+      "wins": [62, 38, 0],
+      "share": {
+        "a": 0.62,
+        "b": 0.38,
+        "draw": 0
+      },
+      "medianS": 152.95,
+      "rout": 0.72,
+      "longest": {
+        "run": 82,
+        "s": 325.40000000000003
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "spinosaurus 1",
+      "wins": [96, 4, 0],
+      "share": {
+        "a": 0.96,
+        "b": 0.04,
+        "draw": 0
+      },
+      "medianS": 189.25,
+      "rout": 0.46,
+      "longest": {
+        "run": 88,
+        "s": 710.6
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "whiteRhino 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 121.25,
+      "rout": 0.72,
+      "longest": {
+        "run": 43,
+        "s": 263.1
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "elephant 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 132.10000000000002,
+      "rout": 0.4,
+      "longest": {
+        "run": 43,
+        "s": 333.5
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 69.45,
+      "rout": 0.17,
+      "longest": {
+        "run": 88,
+        "s": 300.3
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 66.9,
+      "rout": 0.07,
+      "longest": {
+        "run": 98,
+        "s": 118.4
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 138.3,
+      "rout": 0.856,
+      "longest": {
+        "run": 72,
+        "s": 468.20000000000005
+      }
+    },
+    {
+      "a": "trex 1",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 115.95,
+      "rout": 0.8675,
+      "longest": {
+        "run": 72,
+        "s": 481.3
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "mammoth 1",
+      "wins": [10, 90, 0],
+      "share": {
+        "a": 0.1,
+        "b": 0.9,
+        "draw": 0
+      },
+      "medianS": 330.8,
+      "rout": 0.9229357798165138,
+      "longest": {
+        "run": 88,
+        "s": 977
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "buffalo 4",
+      "wins": [83, 17, 0],
+      "share": {
+        "a": 0.83,
+        "b": 0.17,
+        "draw": 0
+      },
+      "medianS": 81.4,
+      "rout": 0.9253731343283582,
+      "longest": {
+        "run": 81,
+        "s": 413.70000000000005
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "lion 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 68.95,
+      "rout": 0.9766666666666667,
+      "longest": {
+        "run": 87,
+        "s": 377.20000000000005
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "tiger 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 55.2,
+      "rout": 0.98,
+      "longest": {
+        "run": 72,
+        "s": 160.4
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "hippo 1",
+      "wins": [67, 33, 0],
+      "share": {
+        "a": 0.67,
+        "b": 0.33,
+        "draw": 0
+      },
+      "medianS": 258.20000000000005,
+      "rout": 0.8488120950323974,
+      "longest": {
+        "run": 42,
+        "s": 566
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "lion 6",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 78.30000000000001,
+      "rout": 0.9851485148514851,
+      "longest": {
+        "run": 72,
+        "s": 455.5
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "triceratops 1",
+      "wins": [7, 93, 0],
+      "share": {
+        "a": 0.07,
+        "b": 0.93,
+        "draw": 0
+      },
+      "medianS": 264.55,
+      "rout": 0.6794300979519146,
+      "longest": {
+        "run": 78,
+        "s": 841.2
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "spinosaurus 1",
+      "wins": [38, 62, 0],
+      "share": {
+        "a": 0.38,
+        "b": 0.62,
+        "draw": 0
+      },
+      "medianS": 296.1,
+      "rout": 0.921994884910486,
+      "longest": {
+        "run": 88,
+        "s": 1041.9
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "whiteRhino 1",
+      "wins": [58, 42, 0],
+      "share": {
+        "a": 0.58,
+        "b": 0.42,
+        "draw": 0
+      },
+      "medianS": 276.8,
+      "rout": 0.8754448398576512,
+      "longest": {
+        "run": 88,
+        "s": 933.5
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "elephant 1",
+      "wins": [12, 88, 0],
+      "share": {
+        "a": 0.12,
+        "b": 0.88,
+        "draw": 0
+      },
+      "medianS": 343.1,
+      "rout": 0.9372659176029963,
+      "longest": {
+        "run": 78,
+        "s": 991.6
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 84,
+      "rout": 0.76,
+      "longest": {
+        "run": 28,
+        "s": 192.20000000000002
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 66.75,
+      "rout": 0.98,
+      "longest": {
+        "run": 65,
+        "s": 117
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 52.300000000000004,
+      "rout": 0.873,
+      "longest": {
+        "run": 4,
+        "s": 83.2
+      }
+    },
+    {
+      "a": "raptor 12",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 53.800000000000004,
+      "rout": 0.9075,
+      "longest": {
+        "run": 32,
+        "s": 133.8
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "buffalo 4",
+      "wins": [29, 71, 0],
+      "share": {
+        "a": 0.29,
+        "b": 0.71,
+        "draw": 0
+      },
+      "medianS": 193.95000000000002,
+      "rout": 0.839572192513369,
+      "longest": {
+        "run": 77,
+        "s": 542
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "lion 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 261.75,
+      "rout": 0.5133333333333333,
+      "longest": {
+        "run": 72,
+        "s": 1037.6000000000001
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "tiger 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 126.5,
+      "rout": 0.35,
+      "longest": {
+        "run": 28,
+        "s": 505.8
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "hippo 1",
+      "wins": [90, 10, 0],
+      "share": {
+        "a": 0.9,
+        "b": 0.1,
+        "draw": 0
+      },
+      "medianS": 222.45,
+      "rout": 0.84,
+      "longest": {
+        "run": 72,
+        "s": 1331.5
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "lion 6",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 286.5,
+      "rout": 0.765,
+      "longest": {
+        "run": 91,
+        "s": 1791.4
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "triceratops 1",
+      "wins": [2, 98, 0],
+      "share": {
+        "a": 0.02,
+        "b": 0.98,
+        "draw": 0
+      },
+      "medianS": 144.3,
+      "rout": 0.6,
+      "longest": {
+        "run": 52,
+        "s": 840.5
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "spinosaurus 1",
+      "wins": [18, 82, 0],
+      "share": {
+        "a": 0.18,
+        "b": 0.82,
+        "draw": 0
+      },
+      "medianS": 286.5,
+      "rout": 0.83,
+      "longest": {
+        "run": 56,
+        "s": 701.4000000000001
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "whiteRhino 1",
+      "wins": [84, 16, 0],
+      "share": {
+        "a": 0.84,
+        "b": 0.16,
+        "draw": 0
+      },
+      "medianS": 205.55,
+      "rout": 0.95,
+      "longest": {
+        "run": 72,
+        "s": 1185.5
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "elephant 1",
+      "wins": [63, 37, 0],
+      "share": {
+        "a": 0.63,
+        "b": 0.37,
+        "draw": 0
+      },
+      "medianS": 238.15000000000003,
+      "rout": 0.92,
+      "longest": {
+        "run": 52,
+        "s": 736.8000000000001
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 144.8,
+      "rout": 0.61,
+      "longest": {
+        "run": 88,
+        "s": 413.5
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 93.85000000000001,
+      "rout": 0.23,
+      "longest": {
+        "run": 88,
+        "s": 831.3000000000001
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 115.55000000000001,
+      "rout": 0.884,
+      "longest": {
+        "run": 8,
+        "s": 437.40000000000003
+      }
+    },
+    {
+      "a": "mammoth 1",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 108.80000000000001,
+      "rout": 0.9025,
+      "longest": {
+        "run": 72,
+        "s": 449.40000000000003
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "lion 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 96.45,
+      "rout": 0.76,
+      "longest": {
+        "run": 87,
+        "s": 536.2
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "tiger 3",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 70.4,
+      "rout": 0.81,
+      "longest": {
+        "run": 52,
+        "s": 142.5
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "hippo 1",
+      "wins": [91, 9, 0],
+      "share": {
+        "a": 0.91,
+        "b": 0.09,
+        "draw": 0
+      },
+      "medianS": 155.25,
+      "rout": 0.7795275590551181,
+      "longest": {
+        "run": 72,
+        "s": 642.3000000000001
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "lion 6",
+      "wins": [98, 2, 0],
+      "share": {
+        "a": 0.98,
+        "b": 0.02,
+        "draw": 0
+      },
+      "medianS": 117.35,
+      "rout": 0.8322147651006712,
+      "longest": {
+        "run": 72,
+        "s": 727.7
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "triceratops 1",
+      "wins": [10, 90, 0],
+      "share": {
+        "a": 0.1,
+        "b": 0.9,
+        "draw": 0
+      },
+      "medianS": 121.55000000000001,
+      "rout": 0.10540540540540541,
+      "longest": {
+        "run": 78,
+        "s": 328.20000000000005
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "spinosaurus 1",
+      "wins": [13, 87, 0],
+      "share": {
+        "a": 0.13,
+        "b": 0.87,
+        "draw": 0
+      },
+      "medianS": 178.8,
+      "rout": 0.9806094182825484,
+      "longest": {
+        "run": 56,
+        "s": 443.6
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "whiteRhino 1",
+      "wins": [87, 13, 0],
+      "share": {
+        "a": 0.87,
+        "b": 0.13,
+        "draw": 0
+      },
+      "medianS": 148.9,
+      "rout": 0.8848920863309353,
+      "longest": {
+        "run": 28,
+        "s": 354.8
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "elephant 1",
+      "wins": [73, 27, 0],
+      "share": {
+        "a": 0.73,
+        "b": 0.27,
+        "draw": 0
+      },
+      "medianS": 191.25,
+      "rout": 0.8176795580110497,
+      "longest": {
+        "run": 72,
+        "s": 932.3000000000001
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 95,
+      "rout": 0.43,
+      "longest": {
+        "run": 88,
+        "s": 185.8
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 88.80000000000001,
+      "rout": 0.92,
+      "longest": {
+        "run": 2,
+        "s": 122
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 63.900000000000006,
+      "rout": 0.679,
+      "longest": {
+        "run": 52,
+        "s": 165.4
+      }
+    },
+    {
+      "a": "buffalo 4",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 62.400000000000006,
+      "rout": 0.70125,
+      "longest": {
+        "run": 72,
+        "s": 156.60000000000002
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "tiger 3",
+      "wins": [51, 49, 0],
+      "share": {
+        "a": 0.51,
+        "b": 0.49,
+        "draw": 0
+      },
+      "medianS": 60.150000000000006,
+      "rout": 1,
+      "longest": {
+        "run": 68,
+        "s": 1024.2
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "hippo 1",
+      "wins": [14, 86, 0],
+      "share": {
+        "a": 0.14,
+        "b": 0.86,
+        "draw": 0
+      },
+      "medianS": 446,
+      "rout": 0.6911764705882353,
+      "longest": {
+        "run": 34,
+        "s": 1780
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "lion 6",
+      "wins": [3, 97, 0],
+      "share": {
+        "a": 0.03,
+        "b": 0.97,
+        "draw": 0
+      },
+      "medianS": 60.7,
+      "rout": 1,
+      "longest": {
+        "run": 15,
+        "s": 201.20000000000002
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "triceratops 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 116.9,
+      "rout": 0.12333333333333334,
+      "longest": {
+        "run": 87,
+        "s": 1474.3000000000002
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "spinosaurus 1",
+      "wins": [1, 99, 0],
+      "share": {
+        "a": 0.01,
+        "b": 0.99,
+        "draw": 0
+      },
+      "medianS": 292.85,
+      "rout": 0.8422818791946308,
+      "longest": {
+        "run": 79,
+        "s": 1189.3
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "whiteRhino 1",
+      "wins": [14, 86, 0],
+      "share": {
+        "a": 0.14,
+        "b": 0.86,
+        "draw": 0
+      },
+      "medianS": 402.45000000000005,
+      "rout": 0.5919117647058824,
+      "longest": {
+        "run": 32,
+        "s": 1224.4
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "elephant 1",
+      "wins": [1, 99, 0],
+      "share": {
+        "a": 0.01,
+        "b": 0.99,
+        "draw": 0
+      },
+      "medianS": 237.4,
+      "rout": 0.5805369127516778,
+      "longest": {
+        "run": 88,
+        "s": 1441.1000000000001
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "polarBear 1",
+      "wins": [80, 20, 0],
+      "share": {
+        "a": 0.8,
+        "b": 0.2,
+        "draw": 0
+      },
+      "medianS": 220.35000000000002,
+      "rout": 0.8571428571428571,
+      "longest": {
+        "run": 91,
+        "s": 1931.5
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "brownBear 1",
+      "wins": [90, 10, 0],
+      "share": {
+        "a": 0.9,
+        "b": 0.1,
+        "draw": 0
+      },
+      "medianS": 57.300000000000004,
+      "rout": 0.975,
+      "longest": {
+        "run": 72,
+        "s": 610.1
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "wolf 10",
+      "wins": [81, 19, 0],
+      "share": {
+        "a": 0.81,
+        "b": 0.19,
+        "draw": 0
+      },
+      "medianS": 63.85000000000001,
+      "rout": 0.9665513264129181,
+      "longest": {
+        "run": 91,
+        "s": 962.9000000000001
+      }
+    },
+    {
+      "a": "lion 3",
+      "b": "hyena 8",
+      "wins": [51, 49, 0],
+      "share": {
+        "a": 0.51,
+        "b": 0.49,
+        "draw": 0
+      },
+      "medianS": 66.95,
+      "rout": 0.9783783783783784,
+      "longest": {
+        "run": 88,
+        "s": 388.8
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "hippo 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 135.05,
+      "rout": 0.6333333333333333,
+      "longest": {
+        "run": 88,
+        "s": 622
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "lion 6",
+      "wins": [3, 97, 0],
+      "share": {
+        "a": 0.03,
+        "b": 0.97,
+        "draw": 0
+      },
+      "medianS": 51.85,
+      "rout": 1,
+      "longest": {
+        "run": 88,
+        "s": 183.70000000000002
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "triceratops 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 38.7,
+      "rout": 0.01,
+      "longest": {
+        "run": 46,
+        "s": 545.3000000000001
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "spinosaurus 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 107.4,
+      "rout": 0.8166666666666667,
+      "longest": {
+        "run": 41,
+        "s": 410.8
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "whiteRhino 1",
+      "wins": [1, 99, 0],
+      "share": {
+        "a": 0.01,
+        "b": 0.99,
+        "draw": 0
+      },
+      "medianS": 140.55,
+      "rout": 0.44966442953020136,
+      "longest": {
+        "run": 41,
+        "s": 900.3000000000001
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "elephant 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 120.75,
+      "rout": 0.39666666666666667,
+      "longest": {
+        "run": 82,
+        "s": 439.6
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "polarBear 1",
+      "wins": [75, 25, 0],
+      "share": {
+        "a": 0.75,
+        "b": 0.25,
+        "draw": 0
+      },
+      "medianS": 108.9,
+      "rout": 0.9533333333333334,
+      "longest": {
+        "run": 79,
+        "s": 573.8000000000001
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "brownBear 1",
+      "wins": [86, 14, 0],
+      "share": {
+        "a": 0.86,
+        "b": 0.14,
+        "draw": 0
+      },
+      "medianS": 56.05,
+      "rout": 0.9765625,
+      "longest": {
+        "run": 26,
+        "s": 420.90000000000003
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "wolf 10",
+      "wins": [87, 13, 0],
+      "share": {
+        "a": 0.87,
+        "b": 0.13,
+        "draw": 0
+      },
+      "medianS": 65.9,
+      "rout": 0.9812981298129813,
+      "longest": {
+        "run": 5,
+        "s": 717.4000000000001
+      }
+    },
+    {
+      "a": "tiger 3",
+      "b": "hyena 8",
+      "wins": [63, 37, 0],
+      "share": {
+        "a": 0.63,
+        "b": 0.37,
+        "draw": 0
+      },
+      "medianS": 61.25,
+      "rout": 0.983739837398374,
+      "longest": {
+        "run": 35,
+        "s": 598.7
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "lion 6",
+      "wins": [73, 27, 0],
+      "share": {
+        "a": 0.73,
+        "b": 0.27,
+        "draw": 0
+      },
+      "medianS": 385.5,
+      "rout": 0.8344086021505376,
+      "longest": {
+        "run": 4,
+        "s": 1259.4
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "triceratops 1",
+      "wins": [0, 100, 0],
+      "share": {
+        "a": 0,
+        "b": 1,
+        "draw": 0
+      },
+      "medianS": 106.95000000000002,
+      "rout": 0.27,
+      "longest": {
+        "run": 66,
+        "s": 342.8
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "spinosaurus 1",
+      "wins": [2, 98, 0],
+      "share": {
+        "a": 0.02,
+        "b": 0.98,
+        "draw": 0
+      },
+      "medianS": 213.5,
+      "rout": 0.89,
+      "longest": {
+        "run": 35,
+        "s": 645.8000000000001
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "whiteRhino 1",
+      "wins": [37, 63, 0],
+      "share": {
+        "a": 0.37,
+        "b": 0.63,
+        "draw": 0
+      },
+      "medianS": 173.9,
+      "rout": 0.95,
+      "longest": {
+        "run": 28,
+        "s": 334.5
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "elephant 1",
+      "wins": [17, 83, 0],
+      "share": {
+        "a": 0.17,
+        "b": 0.83,
+        "draw": 0
+      },
+      "medianS": 215.20000000000002,
+      "rout": 0.91,
+      "longest": {
+        "run": 76,
+        "s": 739.3000000000001
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 136.8,
+      "rout": 0.76,
+      "longest": {
+        "run": 88,
+        "s": 492.6
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "brownBear 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 104.95,
+      "rout": 0.7,
+      "longest": {
+        "run": 38,
+        "s": 377.40000000000003
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "wolf 10",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 179.45,
+      "rout": 0.8678102926337034,
+      "longest": {
+        "run": 4,
+        "s": 829.5
+      }
+    },
+    {
+      "a": "hippo 1",
+      "b": "hyena 8",
+      "wins": [92, 8, 0],
+      "share": {
+        "a": 0.92,
+        "b": 0.08,
+        "draw": 0
+      },
+      "medianS": 163.60000000000002,
+      "rout": 0.8817204301075269,
+      "longest": {
+        "run": 4,
+        "s": 759.2
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "triceratops 1",
+      "wins": [1, 99, 0],
+      "share": {
+        "a": 0.01,
+        "b": 0.99,
+        "draw": 0
+      },
+      "medianS": 295.20000000000005,
+      "rout": 0.4504201680672269,
+      "longest": {
+        "run": 41,
+        "s": 1148.9
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "spinosaurus 1",
+      "wins": [3, 97, 0],
+      "share": {
+        "a": 0.03,
+        "b": 0.97,
+        "draw": 0
+      },
+      "medianS": 301.45000000000005,
+      "rout": 0.9282051282051282,
+      "longest": {
+        "run": 88,
+        "s": 1517.7
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "whiteRhino 1",
+      "wins": [17, 83, 0],
+      "share": {
+        "a": 0.17,
+        "b": 0.83,
+        "draw": 0
+      },
+      "medianS": 411.30000000000007,
+      "rout": 0.7689320388349514,
+      "longest": {
+        "run": 34,
+        "s": 1156.6000000000001
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "elephant 1",
+      "wins": [2, 98, 0],
+      "share": {
+        "a": 0.02,
+        "b": 0.98,
+        "draw": 0
+      },
+      "medianS": 320.65000000000003,
+      "rout": 0.7949152542372881,
+      "longest": {
+        "run": 88,
+        "s": 1490.4
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "polarBear 1",
+      "wins": [97, 3, 0],
+      "share": {
+        "a": 0.97,
+        "b": 0.03,
+        "draw": 0
+      },
+      "medianS": 153,
+      "rout": 0.7130434782608696,
+      "longest": {
+        "run": 91,
+        "s": 488.1
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "brownBear 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 53.900000000000006,
+      "rout": 0.9714285714285714,
+      "longest": {
+        "run": 0,
+        "s": 189.70000000000002
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "wolf 10",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 51.75,
+      "rout": 0.9759036144578314,
+      "longest": {
+        "run": 5,
+        "s": 417.1
+      }
+    },
+    {
+      "a": "lion 6",
+      "b": "hyena 8",
+      "wins": [90, 10, 0],
+      "share": {
+        "a": 0.9,
+        "b": 0.1,
+        "draw": 0
+      },
+      "medianS": 52.800000000000004,
+      "rout": 0.9833333333333333,
+      "longest": {
+        "run": 5,
+        "s": 377.40000000000003
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "spinosaurus 1",
+      "wins": [88, 12, 0],
+      "share": {
+        "a": 0.88,
+        "b": 0.12,
+        "draw": 0
+      },
+      "medianS": 210.70000000000002,
+      "rout": 0.7,
+      "longest": {
+        "run": 89,
+        "s": 730.6
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "whiteRhino 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 118.30000000000001,
+      "rout": 0.63,
+      "longest": {
+        "run": 28,
+        "s": 507.5
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "elephant 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 143.4,
+      "rout": 0.57,
+      "longest": {
+        "run": 88,
+        "s": 667.3000000000001
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 66.65,
+      "rout": 0.05,
+      "longest": {
+        "run": 43,
+        "s": 147.70000000000002
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 65.05000000000001,
+      "rout": 0.01,
+      "longest": {
+        "run": 2,
+        "s": 113.9
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 150.5,
+      "rout": 0.841,
+      "longest": {
+        "run": 72,
+        "s": 829.4000000000001
+      }
+    },
+    {
+      "a": "triceratops 1",
+      "b": "hyena 8",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 137.2,
+      "rout": 0.8373266078184111,
+      "longest": {
+        "run": 52,
+        "s": 507.40000000000003
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "whiteRhino 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 200.60000000000002,
+      "rout": 0.86,
+      "longest": {
+        "run": 88,
+        "s": 900.3000000000001
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "elephant 1",
+      "wins": [86, 14, 0],
+      "share": {
+        "a": 0.86,
+        "b": 0.14,
+        "draw": 0
+      },
+      "medianS": 282.75,
+      "rout": 0.86,
+      "longest": {
+        "run": 72,
+        "s": 991.6
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 152.10000000000002,
+      "rout": 0.82,
+      "longest": {
+        "run": 96,
+        "s": 324.70000000000005
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 108.65,
+      "rout": 0.84,
+      "longest": {
+        "run": 8,
+        "s": 224.3
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 146.05,
+      "rout": 0.893,
+      "longest": {
+        "run": 72,
+        "s": 708.8000000000001
+      }
+    },
+    {
+      "a": "spinosaurus 1",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 129.35000000000002,
+      "rout": 0.93125,
+      "longest": {
+        "run": 4,
+        "s": 563.8000000000001
+      }
+    },
+    {
+      "a": "whiteRhino 1",
+      "b": "elephant 1",
+      "wins": [23, 77, 0],
+      "share": {
+        "a": 0.23,
+        "b": 0.77,
+        "draw": 0
+      },
+      "medianS": 209.85000000000002,
+      "rout": 0.95,
+      "longest": {
+        "run": 76,
+        "s": 856.3000000000001
+      }
+    },
+    {
+      "a": "whiteRhino 1",
+      "b": "polarBear 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 127.45,
+      "rout": 0.73,
+      "longest": {
+        "run": 28,
+        "s": 300.3
+      }
+    },
+    {
+      "a": "whiteRhino 1",
+      "b": "brownBear 1",
+      "wins": [99, 1, 0],
+      "share": {
+        "a": 0.99,
+        "b": 0.01,
+        "draw": 0
+      },
+      "medianS": 95.1,
+      "rout": 0.41,
+      "longest": {
+        "run": 5,
+        "s": 259.6
+      }
+    },
+    {
+      "a": "whiteRhino 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 160.35000000000002,
+      "rout": 0.86,
+      "longest": {
+        "run": 72,
+        "s": 865.9000000000001
+      }
+    },
+    {
+      "a": "whiteRhino 1",
+      "b": "hyena 8",
+      "wins": [95, 5, 0],
+      "share": {
+        "a": 0.95,
+        "b": 0.05,
+        "draw": 0
+      },
+      "medianS": 151.60000000000002,
+      "rout": 0.8718954248366013,
+      "longest": {
+        "run": 72,
+        "s": 589
+      }
+    },
+    {
+      "a": "elephant 1",
+      "b": "polarBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 151.55,
+      "rout": 0.66,
+      "longest": {
+        "run": 28,
+        "s": 498.1
+      }
+    },
+    {
+      "a": "elephant 1",
+      "b": "brownBear 1",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 99.9,
+      "rout": 0.31,
+      "longest": {
+        "run": 82,
+        "s": 351.70000000000005
+      }
+    },
+    {
+      "a": "elephant 1",
+      "b": "wolf 10",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 120.6,
+      "rout": 0.889,
+      "longest": {
+        "run": 72,
+        "s": 477.1
+      }
+    },
+    {
+      "a": "elephant 1",
+      "b": "hyena 8",
+      "wins": [100, 0, 0],
+      "share": {
+        "a": 1,
+        "b": 0,
+        "draw": 0
+      },
+      "medianS": 105.35000000000001,
+      "rout": 0.915,
+      "longest": {
+        "run": 4,
+        "s": 480
+      }
+    },
+    {
+      "a": "polarBear 1",
+      "b": "brownBear 1",
+      "wins": [71, 29, 0],
+      "share": {
+        "a": 0.71,
+        "b": 0.29,
+        "draw": 0
+      },
+      "medianS": 106.1,
+      "rout": 0.96,
+      "longest": {
+        "run": 6,
+        "s": 380.70000000000005
+      }
+    },
+    {
+      "a": "polarBear 1",
+      "b": "wolf 10",
+      "wins": [76, 24, 0],
+      "share": {
+        "a": 0.76,
+        "b": 0.24,
+        "draw": 0
+      },
+      "medianS": 113.65,
+      "rout": 0.9655612244897959,
+      "longest": {
+        "run": 96,
+        "s": 400.1
+      }
+    },
+    {
+      "a": "polarBear 1",
+      "b": "hyena 8",
+      "wins": [64, 36, 0],
+      "share": {
+        "a": 0.64,
+        "b": 0.36,
+        "draw": 0
+      },
+      "medianS": 94.45,
+      "rout": 0.9434306569343066,
+      "longest": {
+        "run": 5,
+        "s": 272.3
+      }
+    },
+    {
+      "a": "brownBear 1",
+      "b": "wolf 10",
+      "wins": [57, 43, 0],
+      "share": {
+        "a": 0.57,
+        "b": 0.43,
+        "draw": 0
+      },
+      "medianS": 90.35000000000001,
+      "rout": 0.9510603588907015,
+      "longest": {
+        "run": 74,
+        "s": 344.3
+      }
+    },
+    {
+      "a": "brownBear 1",
+      "b": "hyena 8",
+      "wins": [37, 63, 0],
+      "share": {
+        "a": 0.37,
+        "b": 0.63,
+        "draw": 0
+      },
+      "medianS": 76.55000000000001,
+      "rout": 0.8774373259052924,
+      "longest": {
+        "run": 35,
+        "s": 181
+      }
+    },
+    {
+      "a": "wolf 10",
+      "b": "hyena 8",
+      "wins": [54, 46, 0],
+      "share": {
+        "a": 0.54,
+        "b": 0.46,
+        "draw": 0
+      },
+      "medianS": 45.650000000000006,
+      "rout": 0.9977578475336323,
+      "longest": {
+        "run": 87,
+        "s": 72.9
+      }
+    }
+  ]
+}

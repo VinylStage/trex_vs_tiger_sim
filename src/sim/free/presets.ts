@@ -72,7 +72,8 @@ export const PRESET_LIMITS = {
   socialCount: 100,
 } as const;
 
-const ONE_ON_ONE =
+/** Override reason of the one-on-one presets; the curated cup brackets reuse it (`cup/curated.ts`). */
+export const ONE_ON_ONE =
   'One on one, the loser flees once its morale breaks (FREE-MATCHUPS.md §4.5) and there is no group for a rout to spread through, so nearly every decided run ends in a rout.';
 
 /** Released from hold by owner decision (2026-11-18, #230). */
