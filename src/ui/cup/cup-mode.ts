@@ -12,7 +12,10 @@ import {
   type IvTuple,
 } from '../../sim/cup/cup';
 import { curatedBracket, curatedEntries } from '../../sim/cup/curated';
+import { cupBanners, type CupBanner } from '../../sim/cup/banners';
+import type { FreeTrace } from '../../sim/free/engine';
 import {
+  decideBattle,
   isWinOnDecision,
   needsBatch,
   type BatchCounts,
@@ -33,8 +36,9 @@ import {
 import { copyText } from '../../share/share-ui';
 import { strengthRatio } from '../../sim/strength';
 import { h, uniqueId, type Child } from '../dom';
-import { formatPct } from '../format';
-import { getLang, onLangChange, teamLabel } from '../i18n';
+import { formatDuration, formatPct } from '../format';
+import { getLang, onLangChange, t, teamLabel } from '../i18n';
+import { BANNER_KEYS } from '../live-model';
 import { createLiveMode, type LiveEnd, type LiveMode } from '../live';
 import { Priority, type SimPool } from '../pool';
 import { matchupIconsEl, speciesIconEl } from '../species-icons';
@@ -156,10 +160,21 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   let redraw: (() => void) | null = null;
   /** Batches by config (`batchKey`): computed once, for the current match or ahead of it. */
   const batches = new Map<string, Promise<BatchCounts>>();
+  /** Finished batches by the same key, for the recap's next-match chance. */
+  const resolved = new Map<string, BatchCounts>();
+  /** Banners and battle durations of the played battles, by battle index (#278). */
+  const banners = new Map<number, CupBanner[]>();
+  const durations = new Map<number, number>();
+  /** The battle the recap looks back on. */
+  let recapSlot: CupBattleSlot | null = null;
+  /** The match picked last in a link view. */
+  let linkToken = 0;
 
   const titleEl = h('h2', { id: uniqueId('cup-title') });
   const exitBtn = h('button', { class: 'btn btn-small', attrs: { type: 'button' } });
   const disclaimer = h('p', { class: 'cup-disclaimer' });
+  /** Late-joiner strip (#278): where the cup is, for viewers who join mid-stream. */
+  const strip = h('p', { class: 'cup-strip' });
   const stage = h('div', { class: 'cup-stage', attrs: { 'aria-live': 'polite' } });
   const liveSlot = h('div', { class: 'cup-live' });
   const bracketBox = h('details', { class: 'cup-bracket-box' });
@@ -174,6 +189,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     },
     h('div', { class: 'cup-head' }, titleEl, exitBtn),
     disclaimer,
+    strip,
     stage,
     liveSlot,
     bracketBox,
@@ -190,6 +206,38 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   function setBeat(next: Beat): void {
     beat = next;
     el.setAttribute('data-beat', next);
+    renderStrip();
+  }
+
+  /**
+   * The strip: the round and match on screen with its teams and the series score, how many
+   * battles are played, and the last result. Hidden in the setup, a link and the champion beat.
+   */
+  function renderStrip(): void {
+    const s = state;
+    const show = s !== null && !['setup', 'link', 'replaying', 'champion', 'error'].includes(beat);
+    strip.hidden = !show;
+    if (!show || !s) return;
+    const view = viewCup(s);
+    const parts: string[] = [ct('cup.title')];
+    const sl = slot ?? view.next;
+    if (sl) {
+      const m = view.matches[sl.matchIndex];
+      parts.push(matchTitle(s, sl.matchIndex));
+      if (m) {
+        const a = nameOf(s, m.entrants[0]);
+        const b = nameOf(s, m.entrants[1]);
+        parts.push(m.bestOf > 1 ? `${a} ${m.wins[0]} : ${m.wins[1]} ${b}` : `${a} vs ${b}`);
+      }
+    }
+    parts.push(ct('cup.strip.played', { n: s.log.length }));
+    const last = [...view.matches]
+      .reverse()
+      .find((m) => m.winner !== null && m.matchIndex !== sl?.matchIndex);
+    if (last && last.winner !== null) {
+      parts.push(ct('cup.strip.last', { name: nameOf(s, last.winner) }));
+    }
+    strip.textContent = parts.join(' · ');
   }
 
   function stopTimer(): void {
@@ -361,6 +409,9 @@ export function createCupMode(opts: CupModeOptions): CupMode {
 
   function startCup(): void {
     opts.setAddress('#cup=play');
+    banners.clear();
+    durations.clear();
+    recapSlot = null;
     state = createCup({ format, decider, entries: curatedEntries(format), seed });
     nextBattle();
   }
@@ -378,7 +429,11 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     const job = pool.scheduler.submitRuns(cupFreeConfig(s), priority, (p) =>
       onProgress?.(p.done, p.total),
     );
-    const promise = job.promise.then((summaries) => countsOf(summaries));
+    const promise = job.promise.then((summaries) => {
+      const c = countsOf(summaries);
+      resolved.set(key, c);
+      return c;
+    });
     batches.set(key, promise);
     promise.catch(() => batches.delete(key));
     return promise;
@@ -656,13 +711,74 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       rr: end.rerolls,
       ...(s.spec.decider === 'pick' && pick !== null ? { pick } : {}),
     };
+    let next: CupState;
     try {
-      state = recordBattle(s, input, result, needsBatch(result) ? b : undefined);
+      next = recordBattle(s, input, result, needsBatch(result) ? b : undefined);
     } catch (err) {
       fail(err);
       return;
     }
-    showResult(state, sl, b);
+    state = next;
+    const my = token;
+    void bannersOf(next, sl, b, end.trace, end.log).then(
+      (list) => {
+        if (my !== token) return;
+        banners.set(sl.battleIndex, list);
+        durations.set(sl.battleIndex, end.summary.duration);
+        showResult(next, sl, b);
+      },
+      (err: unknown) => {
+        if (my === token) fail(err);
+      },
+    );
+  }
+
+  /**
+   * The banners of a recorded battle (docs/CUP.md §15): UPSET from the match batch when the battle
+   * decided the match, COMEBACK from its trace, CARD SWING from the same run without its cards.
+   */
+  async function bannersOf(
+    s: CupState,
+    sl: CupBattleSlot,
+    b: BatchCounts,
+    trace: FreeTrace,
+    log: readonly Intervention[],
+  ): Promise<CupBanner[]> {
+    const m = viewCup(s).matches[sl.matchIndex];
+    const g = m?.games[sl.game];
+    if (!m || !g) return [];
+    let withoutCards = g.battleWinner;
+    if (log.length > 0) {
+      const config = cupFreeConfig(battleRequest(sl, NO_INPUT));
+      const rep = await pool.replayLive(config, sl.run, []);
+      if (!rep.summary) throw new Error('no summary');
+      const plain: CupBattleResult = {
+        outcome: rep.summary.outcome,
+        endReason: rep.summary.endReason,
+        strengthA: strengthRatio(rep.trace, rep.trace.frames.length - 1),
+      };
+      withoutCards = decideBattle(plain, b, s.spec.seed, sl.matchIndex, sl.game).winner;
+    }
+    const decided = m.winner !== null && m.games.length === sl.game + 1;
+    return cupBanners({
+      batch: b,
+      trace,
+      battleWinner: g.battleWinner,
+      cards: log.length,
+      withoutCards,
+      matchWinner: decided ? (m.winner === m.entrants[0] ? 0 : 1) : null,
+    });
+  }
+
+  function bannerList(list: readonly CupBanner[] | undefined): HTMLElement | null {
+    if (!list || list.length === 0) return null;
+    return h(
+      'ul',
+      { class: 'live-banners cup-banners' },
+      ...list.map((k) =>
+        h('li', { class: `live-banner live-banner-${k}`, text: t(BANNER_KEYS[k]) }),
+      ),
+    );
   }
 
   /** The result beat: winner, the series, and how a drawn battle was decided (only then). */
@@ -693,6 +809,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         ? ct('cup.result.series', { name: names[g.winner], a: m.wins[0], b: m.wins[1] })
         : ct('cup.result.win', { name: names[g.winner] });
     out.push(h('p', { class: 'cup-winner', text: head }));
+    const list = bannerList(banners.get(sl.battleIndex));
+    if (list) out.push(list);
     if (!done) {
       out.push(
         h('p', {
@@ -758,6 +876,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       return;
     }
     precompute(s, sl.matchIndex);
+    recapSlot = sl;
     let left = BEAT_MS.recap / 1000;
     const render = (sec: number): void => {
       left = sec;
@@ -768,8 +887,58 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     countdown(BEAT_MS.recap, render, () => nextBattle());
   }
 
+  /** The recap card: the match just played, how it went, and the next match (#278). */
+  function recapCard(s: CupState, view: CupView, sl: CupBattleSlot): HTMLElement {
+    const m = view.matches[sl.matchIndex];
+    const g = m?.games[sl.game];
+    const n = view.next;
+    const parts: (HTMLElement | null)[] = [
+      h('p', {
+        class: 'cup-round-label',
+        text: `${ct('cup.recap.last')} · ${matchTitle(s, sl.matchIndex)}`,
+      }),
+    ];
+    if (m && g) {
+      const names: [string, string] = [nameOf(s, m.entrants[0]), nameOf(s, m.entrants[1])];
+      const d = durations.get(sl.battleIndex);
+      parts.push(
+        h('p', {
+          class: 'cup-recap-line',
+          text: ct('cup.recap.result', {
+            a: names[0],
+            b: names[1],
+            winner: names[g.winner],
+            time: d === undefined ? '–' : formatDuration(d),
+          }),
+        }),
+      );
+      if (isWinOnDecision(g.battleBy)) {
+        parts.push(h('p', { class: 'cup-decision', text: ct('cup.result.decision') }));
+      }
+      parts.push(bannerList(banners.get(sl.battleIndex)));
+    }
+    if (n) {
+      const key = batchKey(n);
+      const known = resolved.get(key);
+      parts.push(
+        h('p', {
+          class: 'cup-next-match',
+          text: ct('cup.nextMatch', { a: nameOf(s, n.entrants[0]), b: nameOf(s, n.entrants[1]) }),
+        }),
+        known
+          ? h('p', {
+              class: 'cup-basis',
+              text: ct('cup.chance', { a: pct(shareA(known)), b: pct(1 - shareA(known)) }),
+            })
+          : null,
+      );
+    }
+    return h('section', { class: 'cup-recap-card' }, ...parts);
+  }
+
   function renderRecap(s: CupState, view: CupView, sec: number): void {
     const n = view.next;
+    const lastSlot = recapSlot;
     const next = h('button', {
       class: 'btn btn-primary',
       text: ct('cup.next'),
@@ -778,15 +947,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     next.addEventListener('click', () => nextBattle());
     show(
       h('h3', { class: 'cup-recap-title', text: ct('cup.recap') }),
-      n
-        ? h('p', {
-            class: 'cup-next-match',
-            text: ct('cup.nextMatch', {
-              a: nameOf(s, n.entrants[0]),
-              b: nameOf(s, n.entrants[1]),
-            }),
-          })
-        : null,
+      lastSlot ? recapCard(s, view, lastSlot) : null,
       h(
         'div',
         { class: 'cup-actions' },
@@ -860,6 +1021,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       return;
     }
     const { spec, inputs, w } = decoded.payload;
+    banners.clear();
+    durations.clear();
     setBeat('replaying');
     bracketBox.hidden = true;
     const progress = (done: number): void => {
@@ -925,20 +1088,43 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     const pickMatch = (matchIndex: number): void => {
       const m = viewCup(s).matches[matchIndex];
       if (!m) return;
-      games.replaceChildren(
-        h('span', { class: 'cup-round-label', text: matchTitle(s, matchIndex) }),
-        ...m.games.map((g) => {
-          const b = h('button', {
-            class: 'btn btn-small',
-            text: ct('cup.link.game', { n: g.game + 1 }),
-            attrs: { type: 'button' },
-          });
-          b.addEventListener('click', () => watch(s, g.battleIndex));
-          return b;
-        }),
-      );
-      const first = m.games[0];
-      if (first) watch(s, first.battleIndex);
+      const my = ++linkToken;
+      const draw = (): void => {
+        games.replaceChildren(
+          h('span', { class: 'cup-round-label', text: matchTitle(s, matchIndex) }),
+          ...m.games.map((g) => {
+            const b = h('button', {
+              class: 'btn btn-small',
+              text: ct('cup.link.game', { n: g.game + 1 }),
+              attrs: { type: 'button' },
+            });
+            b.addEventListener('click', () => watch(s, g.battleIndex));
+            return h('span', { class: 'cup-game' }, b, bannerList(banners.get(g.battleIndex)));
+          }),
+        );
+      };
+      draw();
+      // The banners of the match's battles (#278), one after another on the live worker, then the
+      // first battle plays; a newer pick drops this one.
+      void (async () => {
+        const slots = replayCupSlots(s);
+        for (const g of m.games) {
+          const sl = slots[g.battleIndex];
+          const rec = s.log[g.battleIndex];
+          if (!sl || !rec || banners.has(g.battleIndex)) continue;
+          const b = await batchFor(sl, Priority.WhatIf);
+          if (my !== linkToken) return;
+          const config = cupFreeConfig(battleRequest(sl, rec.input));
+          const rep = await pool.replayLive(config, sl.run, ivOf(rec.input.iv));
+          if (my !== linkToken) return;
+          const list = await bannersOf(s, sl, b, rep.trace, ivOf(rec.input.iv));
+          if (my !== linkToken) return;
+          banners.set(g.battleIndex, list);
+        }
+        draw();
+        const first = m.games[0];
+        if (first) watch(s, first.battleIndex);
+      })().catch(() => undefined);
     };
     const champ = view.champion;
     show(
