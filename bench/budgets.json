@@ -60,12 +60,12 @@
       "msP95": 16.6
     },
     "preset-elephants-pride-allIn": {
-      "msMedian": 23.18,
-      "msP95": 36.6
+      "msMedian": 27.82,
+      "msP95": 43.92
     },
     "preset-elephants-pride-realistic": {
-      "msMedian": 19.23,
-      "msP95": 27.7
+      "msMedian": 23.08,
+      "msP95": 33.24
     },
     "preset-mammoth-wolves-allIn": {
       "msMedian": 9.82,
@@ -92,12 +92,12 @@
       "msP95": 32.04
     },
     "preset-trex-erectus-100-allIn": {
-      "msMedian": 64.51,
-      "msP95": 84.63
+      "msMedian": 77.41,
+      "msP95": 101.56
     },
     "preset-trex-erectus-100-realistic": {
-      "msMedian": 54.82,
-      "msP95": 66.19
+      "msMedian": 65.78,
+      "msP95": 79.43
     },
     "preset-lions-hyenas-allIn": {
       "msMedian": 5.96,
@@ -172,20 +172,20 @@
       "msP95": 2.67
     },
     "species-elephant-mirror": {
-      "msMedian": 13.1,
-      "msP95": 27.54
+      "msMedian": 17.69,
+      "msP95": 37.18
     },
     "species-elephant-v-trex": {
-      "msMedian": 7.69,
-      "msP95": 10.77
+      "msMedian": 10.0,
+      "msP95": 14.0
     },
     "species-buffalo-mirror": {
-      "msMedian": 5.04,
-      "msP95": 6.67
+      "msMedian": 6.55,
+      "msP95": 8.67
     },
     "species-buffalo-v-trex": {
-      "msMedian": 4.23,
-      "msP95": 5.65
+      "msMedian": 5.5,
+      "msP95": 7.35
     },
     "species-brownBear-mirror": {
       "msMedian": 5.26,
@@ -196,12 +196,12 @@
       "msP95": 4.5
     },
     "species-mammoth-mirror": {
-      "msMedian": 13.02,
-      "msP95": 24.33
+      "msMedian": 18.23,
+      "msP95": 34.06
     },
     "species-mammoth-v-trex": {
-      "msMedian": 7.97,
-      "msP95": 11.83
+      "msMedian": 9.96,
+      "msP95": 14.79
     },
     "species-homoErectus-mirror": {
       "msMedian": 16.85,
@@ -290,6 +290,14 @@
     "species-triceratops-v-trex": {
       "msMedian": 8.2,
       "msP95": 13.28
+    },
+    "preset-buffalo-herd-pride-allIn": {
+      "msMedian": 18.08,
+      "msP95": 53.72
+    },
+    "preset-buffalo-herd-pride-realistic": {
+      "msMedian": 16.97,
+      "msP95": 50.43
     }
   },
   "pages": {
@@ -377,5 +385,9 @@
     "species/index.html": {
       "gzipBytes": 1692
     }
+  },
+  "addedAfterBaseline": {
+    "preset-buffalo-herd-pride-allIn": "#72: new Simple preset (owner rule O6); measured with --only on the agent container and rescaled to the baseline machine by the buffalo-pride ratio (docs/PERFORMANCE.md, Updating budgets)",
+    "preset-buffalo-herd-pride-realistic": "#72: as the allIn row"
   }
 }

@@ -63,6 +63,7 @@ import {
   BUFF_TRAITS,
   BUFF_TRAIT_BOUNDS,
   FLIGHT_TRAITS,
+  HERD_TRAITS,
   TRAITS,
   TRAIT_BOUNDS,
 } from '../src/sim/free/traits';
@@ -1312,6 +1313,31 @@ describe.each(LANGS)('parameters page, free model (%s)', (lang) => {
         'global-hi': g.bounds[1],
       });
     }
+  });
+
+  it('lists the herd traits and every herd species row of the current model (#72)', () => {
+    const r = rows('data-herd');
+    expect(r.map((x) => x.attrs['data-herd'])).toEqual(HERD_TRAITS.map((t) => t.id));
+    for (const [i, t] of HERD_TRAITS.entries()) {
+      expect((r[i] as (typeof r)[number]).attrs['data-unit']).toBe(t.unit);
+    }
+    const documented = elements(section, 'data')
+      .filter((d) => d.attrs['data-k'] === 'free-herd')
+      .map(
+        (d) =>
+          `${d.attrs['data-species'] ?? ''} ${d.attrs['data-trait'] ?? ''} ${triangle(d)} ${d.attrs['data-ev'] ?? ''}`,
+      );
+    const expected: string[] = [];
+    for (const id of FREE_SPECIES_IDS) {
+      const herd = freeSpeciesAt(id, FREE_MODEL_VERSION).herd;
+      if (!herd) continue;
+      for (const t of HERD_TRAITS) {
+        const p = herd.traits[t.id];
+        expected.push(`${id} ${t.id} ${tri(p.range)} ${p.evidence ?? ''}`);
+      }
+    }
+    expect(expected.length).toBeGreaterThan(0);
+    expect([...documented].sort()).toEqual([...expected].sort());
   });
 
   it('lists the flight traits and every species row of the current model', () => {

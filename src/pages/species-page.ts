@@ -4,7 +4,12 @@ import type { Lang } from '../i18n/lang.ts';
 import { escapeHtml } from '../seo/html.ts';
 import { FREE_MODEL_VERSION, sanitizeFreeConfig } from '../sim/free/config.ts';
 import { FREE_PRESETS, type FreePreset } from '../sim/free/presets.ts';
-import { FREE_SPECIES, FREE_SPECIES_IDS, type FreeSpeciesId } from '../sim/free/species.ts';
+import {
+  FREE_SPECIES,
+  FREE_SPECIES_IDS,
+  freeSpeciesAt,
+  type FreeSpeciesId,
+} from '../sim/free/species.ts';
 import { HEAVY_SPECIES_IDS, PACK_SPECIES_IDS, erasNeverMet, type Era } from '../sim/species.ts';
 import type { Triangular } from '../sim/params.ts';
 import { freeSideGlyph, type FreeGlyph } from '../ui/replay/free-world.ts';
@@ -17,7 +22,7 @@ import type { HeaderRoute } from './site-header.ts';
 /*
  * The species guide (`/species/`, `/en/species/`, docs/PAGES.md#species-guide), rendered at build
  * time from the registries: src/sim/free/species.ts (the free roster, its era, mass, body radius,
- * social and latch flags), src/sim/species.ts (the classic roles and the era rule), and
+ * social and latch flags, and the herd defence of the newest model), src/sim/species.ts (the classic roles and the era rule), and
  * src/sim/free/presets.ts (the presets). Only the scientific name and a short note are curated
  * (src/content/species-guide.ts). `<!-- species-guide -->` in species/index.html and
  * en/species/index.html becomes the overview table and one section per species. DOM-free and
@@ -110,6 +115,10 @@ interface Words {
   solitary: string;
   socialNote: string;
   solitaryNote: string;
+  /** A herd species of the newest model (free model 5, #72). */
+  herd: string;
+  herdNote: string;
+  herdInferred: string;
   latch: string;
   latchYes: string;
   latchNo: string;
@@ -163,6 +172,10 @@ const WORDS: Readonly<Record<Lang, Words>> = {
     solitary: '단독 생활',
     socialNote: '여럿이 함께 있으면 무리 버프(결속, 집중 공격, 사기 지원)를 받습니다.',
     solitaryNote: '여럿을 고르더라도 무리 버프를 받지 않고 각자 싸웁니다.',
+    herd: '무리 방어',
+    herdNote:
+      '여럿이 함께 있으면 무리 방어(동료에게 매달린 상대 공격, 수에 따른 사기)를 받습니다. 무리 버프는 받지 않습니다.',
+    herdInferred: ' 이 종의 값은 코끼리 기록에서 추정했습니다.',
     latch: '매달리기',
     latchYes: '훨씬 큰 상대에게 매달려 버틸 수 있습니다.',
     latchNo: '매달리지 않고, 정면 공격 범위 안의 상대를 칩니다.',
@@ -204,6 +217,10 @@ const WORDS: Readonly<Record<Lang, Words>> = {
     socialNote:
       'Several of them together get the pack buff (cohesion, focused attacks, morale support).',
     solitaryNote: 'Several of them still fight one by one, without the pack buff.',
+    herd: 'In herds',
+    herdNote:
+      'Several of them together get herd defence (striking attackers that hold on to a herd-mate, courage from numbers), not the pack buff.',
+    herdInferred: ' Its values are inferred from elephants.',
     latch: 'Latching',
     latchYes: 'It can grab and hold on to a much larger opponent.',
     latchNo: 'It does not latch; it strikes opponents inside its frontal attack cone.',
@@ -261,6 +278,15 @@ function presetLabel(p: FreePreset, lang: Lang): string {
   return `${escapeHtml(p.name[lang])} (${fmt(p.a.n)} : ${fmt(p.b.n)})`;
 }
 
+/** The herd entry of a species under the newest free model, or null (#72). */
+const herdOf = (id: FreeSpeciesId) => freeSpeciesAt(id, FREE_MODEL_VERSION).herd;
+
+/** How a species lives, as the overview and its section say: pack, herd or alone. */
+function groupWord(id: FreeSpeciesId, w: Words): string {
+  if (FREE_SPECIES[id].social) return w.social;
+  return herdOf(id) === null ? w.solitary : w.herd;
+}
+
 function overviewTable(lang: Lang): string {
   const w = WORDS[lang];
   const rows = GUIDE_SPECIES.map((id) => {
@@ -274,7 +300,7 @@ function overviewTable(lang: Lang): string {
       `                <th scope="row"><a href="#${speciesAnchor(id)}">${speciesIconHtml(id, 24, 'sp-row-icon')}${escapeHtml(speciesName(id, lang))}</a></th>`,
       `                <td>${eraText(s.era, lang)}${tag}</td>`,
       `                <td>${num('mass.min', m.min)}–${num('mass.max', m.max)}</td>`,
-      `                <td>${s.social ? w.social : w.solitary}</td>`,
+      `                <td>${groupWord(id, w)}</td>`,
       `                <td>${s.canLatch ? w.yes : w.no}</td>`,
       '              </tr>',
     ].join('\n');
@@ -307,6 +333,7 @@ function speciesSection(id: FreeSpeciesId, lang: Lang): string {
   const w = WORDS[lang];
   const d = DICTIONARIES[lang];
   const s = FREE_SPECIES[id];
+  const herd = herdOf(id);
   const g = SPECIES_GUIDE[id];
   const anchor = speciesAnchor(id);
   const mass = s.traits.mass;
@@ -365,8 +392,8 @@ function speciesSection(id: FreeSpeciesId, lang: Lang): string {
     `              <dd>${rangeText('mass', mass.range, 'kg')} (${w.massMode(num('mass.mode', mass.range.mode))}; <abbr data-k="mass.evidence" title="${w.evidence[evidence]}">${evidence}</abbr>)</dd>`,
     `              <dt>${w.size}</dt>`,
     `              <dd>${size}; ${glyphSvg(glyph)} ${w.glyph[glyph]}</dd>`,
-    `              <dt>${s.social ? w.social : w.solitary}</dt>`,
-    `              <dd data-k="social" data-value="${s.social}">${s.social ? w.socialNote : w.solitaryNote}</dd>`,
+    `              <dt>${groupWord(id, w)}</dt>`,
+    `              <dd data-k="social" data-value="${s.social}" data-herd="${herd !== null}">${herd === null ? (s.social ? w.socialNote : w.solitaryNote) : `${w.herdNote}${herd.inferred ? w.herdInferred : ''}`}</dd>`,
     `              <dt>${w.latch}</dt>`,
     `              <dd data-k="canLatch" data-value="${s.canLatch}">${s.canLatch ? w.latchYes : w.latchNo}</dd>`,
     `              <dt>${w.classic}</dt>`,

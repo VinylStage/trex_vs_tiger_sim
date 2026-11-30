@@ -1154,7 +1154,9 @@
               constant, <code>intimidation</code>, scales the morale a pack animal loses when this
               large animal hits or throws it off, and its minimum recovery time after a hit (not
               after a throw): 1 for every earlier species and 0.02 (speculative) for Homo erectus,
-              whose bare hands do little harm.
+              whose bare hands do little harm. That value is for the classic lab only: free matchups
+              already scale the morale a hit costs by its damage, so from model 5 Homo erectus has 1
+              there too (#167).
             </p>
             <p>
               Two constants are not sampled. <code>hide</code> multiplies the damage a large animal
@@ -3074,14 +3076,15 @@
               species can stand on either side, every species carries the same trait list: 20
               individual traits, 6 pack-buff traits for social species, and 5 global constants
               shared by both sides, each drawn every run from a min, mode and max triangle. From
-              model 2, every species also has 3 flight traits. The classic lab does not use anything
-              in this section.
+              model 2, every species also has 3 flight traits, and from model 5 the herd species
+              have 3 herd traits. In model 5 the Homo erectus morale range became 0.45 · 0.65 · 0.85
+              (speculative, #167). The classic lab does not use anything in this section.
             </p>
             <p>
               Units, bounds and evidence tags below are those of the current model version (<data
                 data-k="free-mv"
-                value="4"
-                >4</data
+                value="5"
+                >5</data
               >) and are checked against the simulator code automatically. The full per-species
               ranges and sources are in the <a href="/en/species/">species guide</a> and
               <a
@@ -6743,6 +6746,200 @@
                           data-ev="S"
                           value="0 0.04 0.08"
                           >0 · 0.04 · 0.08</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section id="free-herd">
+              <h3>Herd traits (model 5)</h3>
+              <p>
+                From model 5 the African bush elephant, the African buffalo and the woolly mammoth
+                have three herd traits (#72). With 2 or more on a side and a non-fleeing herd-mate
+                within 30 m, herd defence is on (with a 2 s grace): an animal goes for attackers
+                holding on to a herd-mate first (rescue), and its morale moves by up to ±0.1 with
+                the numbers of herd-mates and enemies nearby (courage from numbers). It acts in both
+                flight modes, and each effect can be switched off in Advanced mode. It adds no
+                damage, speed or toughness.
+              </p>
+              <p>
+                Like the flight traits, they are species constants: not sampled and not carried in
+                links; the engine uses the mode. No study measures these distances, so every row is
+                speculative (S). The woolly mammoth’s values are inferred from elephants. White
+                rhinos, hippos and Triceratops get no herd defence.
+              </p>
+              <div
+                class="table-wrap"
+                role="region"
+                tabindex="0"
+                aria-labelledby="caption-free-herd-traits"
+              >
+                <table>
+                  <caption id="caption-free-herd-traits">
+                    Herd traits: units and meaning
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Trait</th>
+                      <th scope="col">Unit</th>
+                      <th scope="col">Meaning</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-herd="herdRadius" data-unit="m">
+                      <th scope="row">Herd radius <code>herdRadius</code></th>
+                      <td>m</td>
+                      <td>
+                        An animal is in the herd while a non-fleeing herd-mate is within this
+                        distance.
+                      </td>
+                    </tr>
+                    <tr data-herd="rescueRadius" data-unit="m">
+                      <th scope="row">Rescue radius <code>rescueRadius</code></th>
+                      <td>m</td>
+                      <td>
+                        On each retarget (every 0.5 s) it goes for the nearest enemy holding on to a
+                        herd-mate within this distance.
+                      </td>
+                    </tr>
+                    <tr data-herd="herdSupport" data-unit="0-1">
+                      <th scope="row">Courage from numbers <code>herdSupport</code></th>
+                      <td>0–1</td>
+                      <td>
+                        Coefficient of
+                        <code>clamp(k × ln((herd-mates + 1) / (enemies + 1)), ±0.1)</code>, added
+                        for the rout check; counted within 40 m.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div
+                class="table-wrap"
+                role="region"
+                tabindex="0"
+                aria-labelledby="caption-free-herd-species"
+              >
+                <table class="species-table">
+                  <caption id="caption-free-herd-species">
+                    Herd traits per species (min · mode · max; the engine uses the mode)
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Species</th>
+                      <th scope="col"><code>herdRadius</code> (m)</th>
+                      <th scope="col"><code>rescueRadius</code> (m)</th>
+                      <th scope="col"><code>herdSupport</code> (0–1)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">African bush elephant</th>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="elephant"
+                          data-trait="herdRadius"
+                          data-ev="S"
+                          value="20 30 50"
+                          >20 · 30 · 50</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="elephant"
+                          data-trait="rescueRadius"
+                          data-ev="S"
+                          value="25 40 60"
+                          >25 · 40 · 60</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="elephant"
+                          data-trait="herdSupport"
+                          data-ev="S"
+                          value="0 0.05 0.1"
+                          >0 · 0.05 · 0.1</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">African buffalo</th>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="buffalo"
+                          data-trait="herdRadius"
+                          data-ev="S"
+                          value="20 30 50"
+                          >20 · 30 · 50</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="buffalo"
+                          data-trait="rescueRadius"
+                          data-ev="S"
+                          value="25 40 60"
+                          >25 · 40 · 60</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="buffalo"
+                          data-trait="herdSupport"
+                          data-ev="S"
+                          value="0 0.05 0.1"
+                          >0 · 0.05 · 0.1</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Woolly mammoth (inferred from elephants)</th>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="mammoth"
+                          data-trait="herdRadius"
+                          data-ev="S"
+                          value="20 30 50"
+                          >20 · 30 · 50</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="mammoth"
+                          data-trait="rescueRadius"
+                          data-ev="S"
+                          value="25 40 60"
+                          >25 · 40 · 60</data
+                        >
+                        <abbr class="ev ev-S" title="speculative">S</abbr>
+                      </td>
+                      <td>
+                        <data
+                          data-k="free-herd"
+                          data-species="mammoth"
+                          data-trait="herdSupport"
+                          data-ev="S"
+                          value="0 0.05 0.1"
+                          >0 · 0.05 · 0.1</data
                         >
                         <abbr class="ev ev-S" title="speculative">S</abbr>
                       </td>

@@ -646,6 +646,30 @@ export const ko = {
     '비사회성 종(호랑이, 불곰, 티라노 등)은 수가 많아도 이 효과가 없고, 같은 상대에게 몰리면 서로 방해합니다.',
   'free.stat.buff': '{side} 무리 버프 활성 (평균)',
   'free.stat.buffSub': '버프 받은 개체가 있던 시간 (중앙값) {t}',
+  'free.herd.title': '무리 방어',
+  'free.herd.help':
+    '무리 방어 종(코끼리, 아프리카물소, 털매머드)이 한 진영에 2마리 이상일 때만 적용됩니다(모델 5). 효과마다 따로 끌 수 있습니다.',
+  'free.herd.rescue': '구조',
+  'free.herd.morale': '수에 따른 사기',
+  'free.badge.herdActive': '무리 방어 적용',
+  'free.badge.herdOff': '무리 방어 꺼짐',
+  'free.herdRules.summary': '무리 방어 규칙',
+  'free.herdRules.activation':
+    '켜짐: 무리 방어 종(코끼리, 아프리카물소, 털매머드)이고, 효과가 하나 이상 켜져 있고, 도주 중이 아니며, 무리 반경(약 {r} m) 안에 살아 있는 동료가 있을 때. 개체마다 따로 판단합니다.',
+  'free.herdRules.rescue':
+    '구조: 약 {rescue} m 안에서 동료에게 매달린 공격자 중 가장 가까운 개체를 노리고, 자기에게 매달린 개체 다음으로 그런 개체를 먼저 공격합니다.',
+  'free.herdRules.morale':
+    '사기: 주변에 동료가 적보다 많으면 용기가 오르고 적으면 내립니다(최대 ±0.1).',
+  'free.herdRules.deactivation':
+    '꺼짐: 무리 반경 안에 동료가 약 {grace}초 넘게 없거나, 도주하거나 쓰러질 때. 혼자이거나 마지막 생존자는 자기 특성만으로 싸웁니다.',
+  'free.herdRules.noDamage':
+    '무리 방어는 피해량, 속도, 맷집을 올리지 않습니다. 누구를 공격하는지와 용기가 얼마나 버티는지만 바꿉니다.',
+  'free.herdRules.others':
+    '다른 종(흰코뿔소, 하마, 트리케라톱스 등)은 무리 방어가 없습니다. 집단 방어를 기록한 연구를 찾지 못했습니다.',
+  'free.herdRules.inferred': '털매머드 무리 방어 값은 코끼리 기록에서 추정했습니다.',
+  'free.stat.herd': '{side} 무리 방어 활성 (평균)',
+  'free.stat.herdSub': '무리 안에 있던 개체가 있던 시간 (중앙값) {t}',
+  'free.replay.ringHerd': '고리 = 무리 방어 적용',
   // Simple mode and the Advanced switch (#146, docs/design/RENEWAL-1.0.md §3.2)
   'view.advanced': '고급 설정',
   'view.advancedOff':

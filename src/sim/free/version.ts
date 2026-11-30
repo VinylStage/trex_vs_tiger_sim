@@ -12,10 +12,14 @@
  * - 4: retreat step (#237). An agent that wants to latch onto a target backing off in Recover
  *   closes the target's step of the same tick, so it can reach contact instead of hovering one
  *   step short until it is exhausted (docs/MODEL.md §3.10).
+ * - 5: hominin hit morale and herd defence (#167, #72). A free _H. erectus_ hit no longer scales
+ *   its morale effect twice (`intimidation` 1), with re-sourced morale (docs/SPECIES.md §4.10);
+ *   elephants, buffalo and woolly mammoths in a group go to a herd-mate's aid and draw courage
+ *   from numbers (docs/MODEL.md §3.11, docs/design/HERD-DEFENSE.md).
  *
  * Kept in its own module so the species registry can read it without importing the config.
  */
-export const FREE_MODEL_VERSION = 4;
+export const FREE_MODEL_VERSION = 5;
 
 /** Whether `v` is a model version this build runs: an integer from 1 to FREE_MODEL_VERSION. */
 export const isFreeModelVersion = (v: unknown): v is number =>

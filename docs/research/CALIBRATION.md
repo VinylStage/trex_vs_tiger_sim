@@ -6,6 +6,7 @@
 > - **티라노 vs 호랑이:** 자유 엔진의 결과는 클래식의 기본 전술 `flank`(뒤로 돌아 들어감)보다 `direct`(곧장 달려듦)에 훨씬 가깝습니다. 자유 모델에서 혼자 사는 호랑이는 포위하지 않기 때문입니다(설계 의도). 그래서 티라노 1 대 호랑이 20에서 호랑이 승률이 클래식 46.3%에서 자유 1.8%로 떨어집니다. 또 자유 모델의 호랑이는 거의 이탈하지 않고(이탈 비율 3–12%, 클래식 52–93%) 전투 불능이 될 때까지 싸웁니다. 앞의 것은 예상된 모델 차이이고, 뒤의 것은 보정 문제일 수 있어 #169로 올렸습니다(소유자 결정 필요).
 > - **구조 점검은 통과:** 같은 종 미러전 14개 모두 50:50(두 진영 승률 차이의 95% 구간이 모두 0을 포함), 진영 바꾸기 3쌍 모두 같음, 마릿수 4개 곡선 모두 단조 증가.
 > - **보정 문제로 보이는 것:** 호모 에렉투스 1마리가 어떤 육식동물과의 1:1에서도 한 번도 이기지 못하고 늘 이탈함(#167), 늑대 대 물소 곡선이 9–13마리에서 평평해지지 않음(#168), 혼자 사는 동물이 훨씬 큰 상대 앞에서도 거의 이탈하지 않음(#169). 파라미터 페이지에 자유 모델 항목이 없음(#170). 이미 알려진 1:1 이탈 100%와 보류 프리셋 3개(R4)는 그대로입니다.
+> - **자유 모델 5(#167, #72, §22):** 자유 대결의 호모 에렉투스 맨손 공격 사기 효과를 한 번만 줄이고(`intimidation` 1) 사기 범위를 다시 정했습니다. 1:1에서 늑대에게 0 → 8.8%, 하이에나에게 0 → 3.2% 이기고, 호랑이 · 사자에게는 여전히 0%입니다(두 모드 같음). 코끼리 · 물소 · 털매머드의 무리 방어는 팽팽한 소규모 무리 대진만 바꿉니다(물소 3 vs 사자 20: 47.0 → 54.0%, 물소 2 vs 사자 12: 37.0 → 46.0%). 나머지 머리기사 수치와 프리셋 승자는 그대로입니다.
 > - **북극곰(#184, §13):** 미러전 50:50(1:1, 3:3 모두 구간 안), 마릿수 곡선 3개 모두 단조, 진영 바꾸기 같음. 불곰보다 두 배 무거워 1:1에서 불곰에 83% 이기고, 호랑이 · 사자 · 늑대 · 물소 상대로 모두 불곰 이상입니다. 이 차이는 대부분 추정값(공격 힘 · 간격 · 정확도, 사기)에 달려 있습니다. 이탈 모델(#169)은 바꾸지 않았고, 북극곰도 훨씬 큰 티라노 앞에서는 진 경우의 28%만 이탈합니다.
 > - **하마(#186, §14):** 미러전 50:50(1:1, 3:3 모두 구간 안), 마릿수 곡선 4개 모두 단조, 진영 바꾸기 같음. 몸무게가 물소와 코끼리 사이(1.5톤)라 물소 · 곰에는 92–99% 이기고 코끼리에는 16%, 매머드에는 10%만 이깁니다. 사자는 16–20마리가 되어야 다 자란 하마와 비슷해지는데, 사자 무리가 어른 하마를 드물게만 사냥한다는 기록과 맞습니다. 검증되지 않은 두 값 중 최고 속도는 결과에 거의 영향이 없고(+1.7%p), 무는 힘은 가장 큰 영향 중 하나입니다(+29.9%p). 이탈 모델(#169)은 바꾸지 않았습니다.
 > - **흰코뿔소(#187, §16):** 미러전 50:50(1:1, 3:3 모두 구간 안), 마릿수 곡선 4개 모두 단조, 진영 바꾸기 같음. 몸무게(2톤)가 하마보다 조금 무거워 1:1에서 하마에 63%, 물소에 93% 이기고, 코끼리에는 26%, 매머드에는 18%만 이깁니다. 사자는 20마리가 되어도 56%로 아직 흰코뿔소가 앞서는데, 다 자란 흰코뿔소는 천적이 거의 없다는 기록과 맞습니다. 검증되지 않은 최고 속도는 결과에 거의 영향이 없고(코끼리 상대 +2.6%p, 하마 상대 0%p), 측정이 없는 뿔 힘 · 공격 간격 · 치명도 · 정확도가 가장 크게 흔듭니다(33–52%p). 이탈 모델(#169)은 바꾸지 않았습니다.
@@ -40,6 +41,8 @@ Every number below is a statement about the two models under their assumptions, 
 18. [_Triceratops_ (#189)](#18-triceratops-189)
 19. [Flight traits and model 2 (#169, #197)](#19-flight-traits-and-model-2-169-197)
 20. [Battle end and model 3 (#230)](#20-battle-end-and-model-3-230)
+21. [Retreat step and free model 4 (#237)](#21-retreat-step-and-free-model-4-237)
+22. [Hominin hit morale, herd defence and free model 5 (#167, #72)](#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72)
 
 ## 1. Questions
 
@@ -1812,3 +1815,91 @@ Measured 2026-11-18 at 8f0c6c8 with `--mv 4` (`allIn`, raw data `calibration-res
 - **Results barely move.** The headline shares stay within 2.1 pp of model 3 (tigers v one _T. rex_ at 30). The largest move is 3.8 pp, white rhino v 3 lions. No preset changes its winner, close tag or override.
 - **Classic keeps its stalemates as draws** by owner decision. The mechanism and a measured fix, not taken, are recorded on #237 and in [MODEL.md §3.10](../MODEL.md#310-retreat-step-free-model-4).
 - **Open:** #167, #168.
+
+## 22. Hominin hit morale, herd defence and free model 5 (#167, #72)
+
+Free model 5 bundles two owner-approved changes ([MODEL.md §3.11](../MODEL.md#311-hominin-hit-morale-and-herd-defence-free-model-5); owner decision 2026-11-20, "1번만 B안으로 가고 나머지는 권장으로 진행해", go-ahead 2026-11-30): the free _H. erectus_ hit morale is scaled once (`intimidation` 0.02 → 1) with a re-sourced `morale` row (0.3 / 0.5 / 0.75 → 0.45 / 0.65 / 0.85, **S**; `strikeLethality` kept at 0.2 / 0.5 / 1, [SPECIES.md §4.10](../SPECIES.md#410-homo-erectus-heavy-and-pack)), and the elephant, buffalo and woolly mammoth get herd defence (H2 rescue and H3 numbers-based morale, [design/HERD-DEFENSE.md](../design/HERD-DEFENSE.md)).
+
+Measured 2026-11-30 at 2377cb4 with `--mv 5` (`allIn`, raw data `calibration-results-mv5.json`) and `--mv 5 --flight realistic` (`calibration-results-mv5-realistic.json`), Node v22.23.5, seed 20261019, every other input at its preset (method §2). Two later commits only make the engine faster and change no result (every golden and preset fixture passes on both). Both files carry a new section, `mv5`: the #167 duels and hominin group fights, and the herd matrix of HERD-DEFENSE.md §5 with every herd switch combination. Classic runs model 3 (`classicMv`) and is byte-identical. Model 4 is §21.
+
+### 22.1 How much moved
+
+| Mode        | Free batches | Identical to model 4 | Moved > 1 pp | Moved > 2 pp | Time limits, model 4 → 5 |    Runs |
+| ----------- | -----------: | -------------------: | -----------: | -----------: | -----------------------: | ------: |
+| `allIn`     |          712 |                  694 |            4 |            4 |                    1 → 1 | 594,300 |
+| `realistic` |          814 |                  791 |            3 |            3 |                    0 → 0 | 645,300 |
+
+Every batch that moved has _H. erectus_ on a side or is a herd of two or more. The 1 v N herd batches (`buffalo-pride`, `mammoth-wolves`, the wolves-v-buffalo curve of #168, the lone elephant against lions) are bit-identical: a side of one never activates herd defence (guard 1 of HERD-DEFENSE.md §3.6, also a test).
+
+### 22.2 Headline numbers
+
+Unchanged from model 4 in both modes, to the run: tigers v one _T. rex_ (10 / 20 / 30 / 50 tigers: 0.0 / 1.2 / 10.1 / 61.3 % `allIn`), 10 _T. rex_ v 100 tigers, lions 27 v one elephant (7.0 %), lions 30 v one _T. rex_ (26.0 %), lions 6 v one buffalo (85.9 %), brown bear v tiger (21.9 %). Only durations of herd and hominin batches move:
+
+| Match-up (side A wins, `allIn`)                  | Model 4 | Model 5 |     Median, model 4 → 5 |
+| ------------------------------------------------ | ------: | ------: | ----------------------: |
+| 5 elephants v 30 lions (`elephants-pride`)       |   100 % |   100 % |             118 → 114 s |
+| 10 buffalo v 12 lions                            |  99.4 % |  99.4 % |               99 → 97 s |
+| _T. rex_ v 100 _H. erectus_ (`trex-erectus-100`) |   100 % |   100 % |             143 → 153 s |
+| _T. rex_ v 30 / 300 _H. erectus_                 |   100 % |   100 % | 144 → 156 / 143 → 155 s |
+| Elephant v 30 _H. erectus_                       |   100 % |   100 % |             160 → 176 s |
+
+### 22.3 The #167 duels and the hominin mirror
+
+500 runs each (mirrors 1,000), hominin win % with the 95 % interval; "rout" is the loser's fled ÷ (fled + incapacitated). The two flight modes give the same shares here (none of the four outweighs the hominin by its `threatRatio` of 2 except the big cats, which win every run in either mode).
+
+| Match-up                    | Model 4 (`allIn` = `realistic`) |                  Model 5 `allIn` | Model 5 `realistic` | #167 prototype B |
+| --------------------------- | ------------------------------: | -------------------------------: | ------------------: | ---------------: |
+| 1 v 1 wolf                  |                 0.0 % (0.0–0.8) | **8.8 %** (6.6–11.6), rout 100 % |               8.8 % |           21.4 % |
+| 1 v 1 spotted hyena         |                 0.0 % (0.0–0.8) | **3.2 %** (2.0–5.1), rout 98.8 % |               3.2 % |            9.8 % |
+| 1 v 1 tiger                 |                 0.0 % (0.0–0.8) |     0.0 % (0.0–0.8), rout 95.6 % |               0.0 % |            0.0 % |
+| 1 v 1 lion                  |                 0.0 % (0.0–0.8) |     0.0 % (0.0–0.8), rout 91.4 % |               0.0 % |            0.0 % |
+| 1 v 3 wolves                |                           0.0 % |                            0.0 % |               0.0 % |            0.0 % |
+| Mirror 1 v 1 (1,000 runs)   |         50.2 %, 233 s, rout 0 % |        50.2 %, 117 s, rout 100 % |              50.3 % |    51.6 %, 104 s |
+| 1 v 2 _H. erectus_          |                    7.8 %, 187 s |                    10.0 %, 103 s |              10.0 % |      9.2 %, 96 s |
+| Mirror 10 v 10 (1,000 runs) |      51.0 %, 199 s, rout 71.7 % |        50.2 %, 116 s, rout 100 % |              50.2 % |    50.8 %, 108 s |
+
+- **The double count is gone.** A hominin's blow now costs a wolf about 0.045 morale instead of 0.001, so two hominins break each other: the mirrors end in a rout after about 117 s instead of an incapacitation after about 230 s, still 50 / 50 within the interval.
+- **The sourced rows give a visible chance against canids, smaller than the prototype's.** 8.8 % against one wolf and 3.2 % against one hyena; the prototype B's 21.4 % / 9.8 % came mostly from its `strikeLethality` 0.3 / 0.8 / 1.5, which no source supports (SPECIES.md §4.10). Against a tiger or a lion nothing changes, as #167's analysis predicted (the time-to-kill gap is 50–60×). The §7 target "the hominin loses most runs" holds everywhere.
+- **Group fights against large animals barely move.** Buffalo v 20 _H. erectus_ 98.6 → 95.6 % buffalo wins (`allIn`; `realistic` 100 % both), the prototype B's 91.8 % not reached; elephant v 30, _T. rex_ v 30 / 100 / 300 stay at 100 %, the hominins holding on 10–16 s longer.
+
+### 22.4 Herd defence
+
+The matrix of HERD-DEFENSE.md §5, 500 runs each, seed 20261019, now with the shipped layer (grid queries, staggered refresh, `T_grace`). Herd win % (change against all switches off, which is bit-identical to model 4; median).
+
+| Match-up                    | Mode        | Off (= model 4) |                     On | H2 rescue only | H3 morale only |
+| --------------------------- | ----------- | --------------: | ---------------------: | -------------: | -------------: |
+| 1 buffalo v 6 lions         | `allIn`     |    16.0 (170 s) |            16.0 (+0.0) |    16.0 (+0.0) |    16.0 (+0.0) |
+| 5 buffalo v 6 lions         | `allIn`     |    98.8 (113 s) |     99.2 (+0.4; 110 s) |    99.0 (+0.2) |    99.2 (+0.4) |
+| 5 elephants v 30 lions      | `allIn`     |   100.0 (118 s) |    100.0 (+0.0; 114 s) |   100.0 (+0.0) |   100.0 (+0.0) |
+| 1 mammoth v 12 wolves       | `allIn`     |   100.0 (118 s) |           100.0 (+0.0) |   100.0 (+0.0) |   100.0 (+0.0) |
+| 3 mammoths v 30 wolves      | `allIn`     |    100.0 (75 s) |     100.0 (+0.0; 72 s) |   100.0 (+0.0) |   100.0 (+0.0) |
+| 2 buffalo v 12 lions        | `allIn`     |    37.0 (153 s) | **46.0 (+9.0; 138 s)** |   47.6 (+10.6) |    36.2 (−0.8) |
+| 3 buffalo v 20 lions        | `allIn`     |    47.0 (136 s) | **54.0 (+7.0; 122 s)** |   58.0 (+11.0) |    45.0 (−2.0) |
+| 3 buffalo v 30 hyenas       | `allIn`     |     93.2 (71 s) |      93.0 (−0.2; 69 s) |    94.6 (+1.4) |    92.4 (−0.8) |
+| 2 elephants v 60 lions      | `allIn`     |    98.0 (148 s) |     97.2 (−0.8; 144 s) |    98.0 (+0.0) |    97.2 (−0.8) |
+| 10 buffalo v 12 lions       | `allIn`     |     99.4 (99 s) |      99.4 (+0.0; 97 s) |    99.4 (+0.0) |    99.4 (+0.0) |
+| 3 buffalo v 60 _H. erectus_ | `allIn`     |   100.0 (146 s) |    100.0 (+0.0; 143 s) |   100.0 (+0.0) |   100.0 (+0.0) |
+| 1 buffalo v 6 lions         | `realistic` |    17.2 (165 s) |            17.2 (+0.0) |    17.2 (+0.0) |    17.2 (+0.0) |
+| 2 buffalo v 12 lions        | `realistic` |    38.8 (153 s) | **46.6 (+7.8; 137 s)** |    48.2 (+9.4) |    38.2 (−0.6) |
+| 3 buffalo v 20 lions        | `realistic` |    46.6 (134 s) | **53.4 (+6.8; 123 s)** |   57.0 (+10.4) |    44.4 (−2.2) |
+| 3 buffalo v 30 hyenas       | `realistic` |     99.6 (66 s) |            99.6 (+0.0) |   100.0 (+0.4) |    99.4 (−0.2) |
+| 2 elephants v 60 lions      | `realistic` |   100.0 (119 s) |     99.8 (−0.2; 120 s) |   100.0 (+0.0) |   100.0 (+0.0) |
+
+The other `realistic` rows (5 buffalo v 6 lions, the elephants, mammoths, 10 buffalo, 3 buffalo v 60 hominins) move by at most 0.4 pp, as in `allIn`. No run in any cell was a draw.
+
+- **The prototype's reading holds at full counts.** Lone animals are untouched; large herds that already won keep winning, a few seconds sooner; only a small herd close to even with a big pride moves, by 7–9 pp, in both modes alike. H2 rescue carries the effect (+9 to +11 pp alone); H3 cuts against an outnumbered herd (−0.6 to −2.2 pp alone), as the two-sided rule intends.
+- **Guard 3 of HERD-DEFENSE.md §3.6** (no new certainties, report any move above 10 pp): no matchup reaches 100 % that was not there already; the largest move with the shipped set is +9.0 pp (2 buffalo v 12 lions, `allIn`). Rescue alone would move 3 buffalo v 20 lions by +11.0 pp, but it does not ship alone.
+- **Owner rule O6.** 3 buffalo v 20 lions stays close (54.0 % / 53.4 %), so it is the new Simple preset `buffalo-herd-pride` ([PRESETS.md](../PRESETS.md#model-5-the-checked-fixture); 59.0 % at the fixture measure).
+- **Not measured:** the one-at-a-time sweep of `R_herd`, `R_rescue` and `k_h` (species constants, not config inputs); the prototype's `low` / `high` variants in HERD-DEFENSE.md §5 stand in for it.
+
+### 22.5 Presets and structural checks
+
+- **Presets:** `tests/fixtures/preset-shares-mv5.json`. Of the eighteen model 4 presets only `elephants-pride` (rout share 87.0 → 87.5 %) and `trex-erectus-100` (median 142.8 → 154.7 s, rout 94.6 → 93.5 %) differ at 200 runs; winners, checks, overrides and close tags are unchanged. At 500 runs neither changes its win share (100 % both).
+- **Mirror matches:** all 14 keep 0 inside the interval of the win-share difference in both modes; the hominin mirrors moved only in duration and rout share (above).
+- **Side swaps and monotonicity:** identical to model 4 (no hominin or herd of two in those batches).
+
+### 22.6 Verdicts
+
+- **#167:** the double count contradicting FREE-MATCHUPS.md §4.3 is removed, and the hominin's duels now give a small, sourced chance against canids and none against big cats. The owner's option B is taken with its rows re-sourced; the evidence supports the morale raise but not the lethality raise, so the result is smaller than the prototype's.
+- **#72:** herd defence behaves as designed and as prototyped, moves no headline or preset winner, and gives a new close preset.
+- **Open:** a sweep of the herd traits needs a test hook; shielding the young and stampede stay deferred (O4, O5).

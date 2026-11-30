@@ -415,3 +415,103 @@ export function captureAllMv4(capturedFrom: string): Mv2Golden {
     classic: [],
   };
 }
+
+/*
+ * Free model 5 (#167, #72): a free _H. erectus_ hit scales its morale effect once (`intimidation`
+ * 1) with re-sourced morale, and elephants, buffalo and woolly mammoths in a group get herd
+ * defence (H2 rescue, H3 numbers-based morale). The model 4 cases again under free model 5 (only
+ * the hominin cases change), plus herd cases in both flight modes, a herd with every switch off,
+ * each herd effect alone, the lone hominin duel and the hominin mirror. Classic is untouched, so
+ * no classic cases. Fixture tests/fixtures/mv5-golden.json, never regenerated.
+ */
+export const FREE_CASES_MV5: typeof FREE_CASES = [
+  ...FREE_CASES_MV4,
+  {
+    name: 'elephant 5 v lion 30 (herd defence)',
+    input: {
+      runs: 6,
+      maxTime: 600,
+      sides: [
+        { species: 'elephant', count: 5 },
+        { species: 'lion', count: 30 },
+      ],
+    },
+  },
+  {
+    name: 'buffalo 3 v lion 20 (herd defence, close)',
+    input: {
+      runs: 20,
+      sides: [
+        { species: 'buffalo', count: 3 },
+        { species: 'lion', count: 20 },
+      ],
+    },
+  },
+  {
+    name: 'buffalo 3 v lion 20 (realistic flight, herd defence)',
+    input: {
+      runs: 20,
+      flight: 'realistic',
+      sides: [
+        { species: 'buffalo', count: 3 },
+        { species: 'lion', count: 20 },
+      ],
+    },
+  },
+  {
+    name: 'buffalo 3 v lion 20 (every herd switch off)',
+    input: {
+      runs: 20,
+      herd: { rescue: false, morale: false },
+      sides: [
+        { species: 'buffalo', count: 3 },
+        { species: 'lion', count: 20 },
+      ],
+    },
+  },
+  {
+    name: 'buffalo 2 v lion 12 (rescue only)',
+    input: {
+      runs: 20,
+      herd: { morale: false },
+      sides: [
+        { species: 'buffalo', count: 2 },
+        { species: 'lion', count: 12 },
+      ],
+    },
+  },
+  {
+    name: 'mammoth 3 v wolf 30 (morale support only, inferred herd)',
+    input: {
+      runs: 10,
+      herd: { rescue: false },
+      sides: [
+        { species: 'mammoth', count: 3 },
+        { species: 'wolf', count: 30 },
+      ],
+    },
+  },
+  {
+    name: 'homoErectus 1 v wolf 1 (revised hominin)',
+    input: { runs: 60, sides: [{ species: 'homoErectus' }, { species: 'wolf' }] },
+  },
+  {
+    name: 'homoErectus 10 v homoErectus 10 (hominin mirror)',
+    input: {
+      runs: 10,
+      sides: [
+        { species: 'homoErectus', count: 10 },
+        { species: 'homoErectus', count: 10 },
+      ],
+    },
+  },
+];
+
+export function captureAllMv5(capturedFrom: string): Mv2Golden {
+  return {
+    capturedFrom,
+    math: captureMath(),
+    free: FREE_CASES_MV5.map((c) => captureFree(c.name, c.input, c.opts, 5)),
+    classic: [],
+  };
+}

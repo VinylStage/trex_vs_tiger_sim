@@ -297,6 +297,23 @@ export const FREE_PRESETS: readonly FreePreset[] = [
       en: 'They lived together in western North America about 68–66 million years ago. A Triceratops brow horn with a broken tip carries healed T. rex tooth marks: the horned animal survived the encounter (Happ 2008).',
     },
   },
+  // Herd defence, free model 5 (#72; owner rule O6, 2026-11-20: add it if it stays close).
+  {
+    id: 'buffalo-herd-pride',
+    name: { ko: '물소 셋 vs 사자 무리', en: 'Three buffalo vs pride' },
+    a: { sp: 'buffalo', n: 3 },
+    b: { sp: 'lion', n: 20 },
+    tags: ['documented', 'close'],
+    why: {
+      ko: '혼성 무리의 아프리카물소는 따로 다니는 수컷보다 사자에게 덜 잡히고(Hay 2008), 물소 무리가 사자를 쫓아낸 기록도 있습니다. 무리 방어가 들어간 이 싸움은 팽팽합니다.',
+      en: 'African buffalo in mixed herds are taken by lions less often than males in bachelor groups (Hay 2008), and herds are recorded driving lions off. With herd defence this fight is a close one.',
+    },
+    check: {
+      maxRoutShare: 1,
+      reason:
+        'Owner rule O6 (2026-11-20, #72): a pride that loses to the herd flees once its morale breaks, so the losing side routs in more than 90 % of decided runs, as in the other pride presets.',
+    },
+  },
 ];
 
 /** Presets Simple mode may show: every preset not on hold. */

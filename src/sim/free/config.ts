@@ -58,6 +58,15 @@ export const PACK_BUFF_EFFECTS = ['coordinate', 'focus', 'groupLatch', 'morale',
 export type PackBuffEffect = (typeof PACK_BUFF_EFFECTS)[number];
 export type PackBuffSwitches = Record<PackBuffEffect, boolean>;
 
+/**
+ * The herd-defence effects of free model 5 (#72, docs/design/HERD-DEFENSE.md §3.2), each
+ * switchable on its own: H2 rescue and H3 numbers-based morale support. The design's H1 (close
+ * ranks) is not shipped (owner decision O8, 2026-11-20).
+ */
+export const HERD_EFFECTS = ['rescue', 'morale'] as const;
+export type HerdEffect = (typeof HERD_EFFECTS)[number];
+export type HerdSwitches = Record<HerdEffect, boolean>;
+
 /** Sampled model constants shared by both sides (design §4.2, §4.3, §5.4, §5.6). */
 export const GLOBAL_IDS = [
   'latchRatio',
@@ -169,12 +178,24 @@ export const freeDefaultMaxTime = (mv: number): number =>
  */
 export const RETREAT_STEP_SINCE_MV = 4;
 
+/**
+ * The first model version with herd defence (#72, docs/MODEL.md §3.11) and with the revised free
+ * _H. erectus_ (#167). Below it the herd switches are ignored and always read as on, so a link of
+ * models 1–4 never carries them.
+ */
+export const HERD_SINCE_MV = 5;
+
+/** Whether the config's model version has herd defence (`mv` 5 or later). */
+export const hasHerd = (c: Pick<FreeConfig, 'mv'>): boolean => c.mv >= HERD_SINCE_MV;
+
 export interface FreeConfig {
   mode: 'free';
   /** Model version the config runs under (ADR-0008). */
   mv: number;
   sides: [SideConfig, SideConfig];
   packBuff: PackBuffSwitches;
+  /** Herd-defence switches (`mv` 5+; read as all on below it). */
+  herd: HerdSwitches;
   globals: Record<GlobalId, Triangular>;
   runs: number;
   seed: number;
@@ -220,6 +241,9 @@ export function defaultSide(
 export const defaultPackBuff = (): PackBuffSwitches =>
   Object.fromEntries(PACK_BUFF_EFFECTS.map((e) => [e, true])) as PackBuffSwitches;
 
+export const defaultHerd = (): HerdSwitches =>
+  Object.fromEntries(HERD_EFFECTS.map((e) => [e, true])) as HerdSwitches;
+
 export const globalPresets = (): Record<GlobalId, Triangular> =>
   Object.fromEntries(GLOBALS.map((g) => [g.id, { ...g.preset }])) as Record<GlobalId, Triangular>;
 
@@ -237,6 +261,7 @@ export function defaultFreeConfig(mv: number = FREE_MODEL_VERSION): FreeConfig {
       defaultSide(DEFAULT_FREE_SPECIES[1], 1, mv),
     ],
     packBuff: defaultPackBuff(),
+    herd: defaultHerd(),
     globals: globalPresets(),
     runs: d.runs,
     seed: d.seed,
@@ -341,6 +366,13 @@ export function sanitizeFreeConfig(input: unknown): FreeConfig {
     if (typeof rawBuff[e] === 'boolean') packBuff[e] = rawBuff[e];
   }
 
+  // Herd switches exist from model 5 on; an older model's config always reads them as on.
+  const rawHerd = record(o['herd']);
+  const herd = defaultHerd();
+  if (mv >= HERD_SINCE_MV) {
+    for (const e of HERD_EFFECTS) if (typeof rawHerd[e] === 'boolean') herd[e] = rawHerd[e];
+  }
+
   const rawGlobals = record(o['globals']);
   const globals = globalPresets();
   for (const g of GLOBALS) {
@@ -361,6 +393,7 @@ export function sanitizeFreeConfig(input: unknown): FreeConfig {
     mv,
     sides,
     packBuff,
+    herd,
     globals,
     runs,
     seed: num(o['seed'], d.seed, LIMITS.seed, true) >>> 0,

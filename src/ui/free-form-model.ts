@@ -1,11 +1,13 @@
 import {
   defaultSide,
+  hasHerd,
   sanitizeFreeConfig,
   type FreeConfig,
+  type HerdEffect,
   type PackBuffEffect,
   type SideConfig,
 } from '../sim/free/config';
-import { FREE_SPECIES_IDS, type FreeSpeciesId } from '../sim/free/species';
+import { FREE_SPECIES_IDS, freeSpeciesAt, type FreeSpeciesId } from '../sim/free/species';
 
 /*
  * The edits the free-mode form makes (src/ui/free-mode.ts), as pure functions: every edit returns
@@ -58,11 +60,35 @@ export function withBuffSwitch(c: FreeConfig, effect: PackBuffEffect, on: boolea
   return sanitizeFreeConfig({ ...c, packBuff: { ...c.packBuff, [effect]: on } });
 }
 
-/** What the badge of a side says about the pack buff (design §6). */
-export type SideBuffState = 'active' | 'off' | 'alone' | 'single';
+/** Switch one herd-defence effect on or off (model 5, docs/design/HERD-DEFENSE.md §6). */
+export function withHerdSwitch(c: FreeConfig, effect: HerdEffect, on: boolean): FreeConfig {
+  return sanitizeFreeConfig({ ...c, herd: { ...c.herd, [effect]: on } });
+}
 
-export function sideBuffState(c: FreeConfig, i: FreeSideIndex, social: boolean): SideBuffState {
+/** Whether each side's species has herd defence under the config's model version (5+). */
+export function herdSides(c: FreeConfig): [boolean, boolean] {
+  const on = (i: FreeSideIndex): boolean =>
+    hasHerd(c) && freeSpeciesAt(c.sides[i].species, c.mv).herd !== null;
+  return [on(0), on(1)];
+}
+
+/**
+ * What the badge of a side says about the pack buff (design §6), or about herd defence for a
+ * herd species under model 5 (HERD-DEFENSE.md §6): `herd` while any herd switch is on, `herdOff`
+ * with every one off.
+ */
+export type SideBuffState = 'active' | 'off' | 'alone' | 'single' | 'herd' | 'herdOff';
+
+export function sideBuffState(
+  c: FreeConfig,
+  i: FreeSideIndex,
+  social: boolean,
+  herd = false,
+): SideBuffState {
   if (c.sides[i].count < 2) return 'single';
+  if (!social && herd && hasHerd(c)) {
+    return Object.values(c.herd).some(Boolean) ? 'herd' : 'herdOff';
+  }
   if (!social) return 'alone';
   return Object.values(c.packBuff).some(Boolean) ? 'active' : 'off';
 }

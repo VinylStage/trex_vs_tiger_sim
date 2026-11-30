@@ -29,6 +29,8 @@ const budgets = JSON.parse(readFileSync('bench/budgets.json', 'utf8')) as {
   baseline: string;
   scenarios: Record<string, { msMedian: number; msP95: number }>;
   pages: Record<string, { gzipBytes: number }>;
+  /** Scenarios added after `baseline` was measured, each with the reason (#72). */
+  addedAfterBaseline?: Record<string, string>;
 };
 const sim = { FREE_PRESETS, FREE_SPECIES_IDS };
 const full = expandMatrix(spec, sim);
@@ -93,13 +95,20 @@ describe('bench scenario matrix', () => {
     }
   });
 
-  it('names a committed baseline that holds the full matrix', () => {
+  it('names a committed baseline that holds the full matrix, but for documented later rows', () => {
     const base = JSON.parse(readFileSync(budgets.baseline, 'utf8')) as {
       matrix: string;
       results: { id: string }[];
     };
     expect(base.matrix).toBe('full');
-    expect(ids(base.results).sort()).toEqual(ids(full).sort());
+    // A scenario added after the baseline (a new preset or species) carries its own ceiling and
+    // a reason (docs/PERFORMANCE.md, Updating budgets) until the next reset from a full run.
+    const later = Object.keys(budgets.addedAfterBaseline ?? {});
+    for (const [id, why] of Object.entries(budgets.addedAfterBaseline ?? {})) {
+      expect(why.length, id).toBeGreaterThan(10);
+      expect(ids(base.results), id).not.toContain(id);
+    }
+    expect([...ids(base.results), ...later].sort()).toEqual(ids(full).sort());
   });
 });
 

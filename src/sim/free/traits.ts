@@ -178,3 +178,26 @@ export const FLIGHT_TRAITS: readonly TraitDef<FlightTraitId>[] = [
   def('threatTime', 's', 1, false),
   def('soloShock', '0-1', 0.005, false),
 ];
+
+/**
+ * Herd traits (#72, docs/design/HERD-DEFENSE.md §3.3, docs/SPECIES.md §11.7), read by the engine
+ * from model version 5 on. Species constants, like the flight traits: not sampled, not in links
+ * and not in the design matrix. The engine reads each row's mode; the range is the sensitivity
+ * range swept in calibration. All **S**: no study measures bunching distance or rescue range.
+ *
+ * - `herdRadius` (`R_herd`): an agent is in the herd while a present, non-routed ally is within it.
+ * - `rescueRadius` (`R_rescue`): H2, a herded agent retargets to the nearest enemy latched onto a
+ *   herd-mate within this distance.
+ * - `herdSupport` (`k_h`): H3, the numbers-based morale support, as the pack buff's `k_c`.
+ *
+ * The design's H1 (close ranks, `leash`) is not shipped (owner decision O8, 2026-11-20), so it has
+ * no trait.
+ */
+export const HERD_TRAIT_IDS = ['herdRadius', 'rescueRadius', 'herdSupport'] as const;
+export type HerdTraitId = (typeof HERD_TRAIT_IDS)[number];
+
+export const HERD_TRAITS: readonly TraitDef<HerdTraitId>[] = [
+  def('herdRadius', 'm', 1, false),
+  def('rescueRadius', 'm', 1, false),
+  def('herdSupport', '0-1', 0.005, false),
+];

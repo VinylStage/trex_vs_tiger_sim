@@ -79,6 +79,11 @@ export interface FreeLoadOptions {
    */
   startAt?: number;
   /**
+   * Which sides are herd species under model 5 (#72): the ring then marks herd defence, and the
+   * legend says so. Absent means neither.
+   */
+  herd?: readonly [boolean, boolean];
+  /**
    * The species of the two sides, for the small character icon next to each side's glyph in the
    * legend (#172). The canvas itself stays abstract. Without it the legend shows glyphs only.
    */
@@ -148,6 +153,7 @@ export class FreeReplayView {
   /** Render-only glyph size factor per side (the Giant card, #177); physics is untouched. */
   private glyphScale: [number, number] = [1, 1];
   private sideNames: [string, string] = ['', ''];
+  private herdSides: readonly [boolean, boolean] = [false, false];
   private sideSpecies: readonly [FreeSpeciesId, FreeSpeciesId] | null = null;
   private time = 0;
   private playing = false;
@@ -302,6 +308,8 @@ export class FreeReplayView {
     });
     this.world = world;
     this.sideNames = sideNames;
+    // A swap (`startAt`) is the same battle, so it keeps the herd sides unless told otherwise.
+    this.herdSides = opts.herd ?? (opts.startAt === undefined ? [false, false] : this.herdSides);
     this.sideSpecies = opts.species ?? null;
     this.time = plan.time;
     world.update(plan.time);
@@ -811,8 +819,9 @@ export class FreeReplayView {
       if (w.buffSides[0] || w.buffSides[1]) {
         // In the colour of the (first) side that is ever buffed.
         const color = w.buffSides[0] ? theme.heavy : theme.pack;
+        const herdRing = this.herdSides[w.buffSides[0] ? 0 : 1];
         items.push({
-          label: t('free.replay.ring'),
+          label: t(herdRing ? 'free.replay.ringHerd' : 'free.replay.ring'),
           paint: (ctx) => {
             ctx.fillStyle = color;
             ctx.beginPath();

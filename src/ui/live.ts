@@ -17,6 +17,7 @@ import { cardKeys, createCardOffer, type CardChoice, type CardOffer } from './ca
 import { createChanceBar } from './chance-bar';
 import { clear, h, uniqueId } from './dom';
 import { formatDuration } from './format';
+import { herdSides } from './free-form-model';
 import type { FreeReplayView } from './free-replay';
 import { getLang, t, teamLabel, type MsgKey } from './i18n';
 import {
@@ -390,7 +391,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     clear(offerSlot);
     offer = null;
     m.baseSpeed = autoSpeed(duration(m.trace));
-    view.load(m.trace, names(m.config), { species: sidesOf(m.config) });
+    view.load(m.trace, names(m.config), { species: sidesOf(m.config), herd: herdSides(m.config) });
     view.setSpeed(m.baseSpeed);
     armPause(m);
     setStatus(null);

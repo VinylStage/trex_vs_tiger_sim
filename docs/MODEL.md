@@ -534,6 +534,26 @@ From free model 4 (`RETREAT_STEP_SINCE_MV` in `src/sim/free/config.ts`), when th
 
 **Classic stays as it is.** The classic engine's stalemates have another cause: with the `flank` tactic the pack animal sidesteps at the heavy's heading ± 90° inside the heavy's front cone. At 60–75° off the heavy's nose that step points mostly outward, so it never gets round, and a recovering animal then circles at the heavy's half-speed turning threshold. Most such runs (brown bear v tiger, 6.9 %) never see a single bite or latch. A fix (circling round after 5 s in the danger zone) removed them but moved the slow classic 1 v 1 duels by up to 42 pp, so the owner kept classic at model 3 with these runs as time-limit draws (2026-11-18).
 
+### 3.11 Hominin hit morale and herd defence (free model 5)
+
+**Free model 5 (#167, #72; owner decision 2026-11-20, "1번만 B안으로 가고 나머지는 권장으로 진행해", go-ahead 2026-11-30).** Two changes, both gated on `HERD_SINCE_MV` = 5 in `src/sim/free/config.ts`. Models 1–4 and the classic engine are unchanged, bit for bit.
+
+**Hominin hit morale (#167).** The free engine already scales the morale a hit costs by its damage (`woundMoraleLoss × intimidation × min(1, damage / (woundRef × max HP))`, [design/FREE-MATCHUPS.md §4.3](design/FREE-MATCHUPS.md#43-strikes)). Up to model 4 the free _H. erectus_ also carried the classic engine's `intimidation` 0.02, so its bare-hand blows were scaled down twice: a wolf lost about 0.001 morale per blow, and two hominins could never break each other. From model 5 the free hominin's `intimidation` is 1, as the design intended. In the free engine that changes only hit morale: a hominin rarely weighs twice its target (knock-back) and is never latched onto by a rider it could throw. The classic engine keeps 0.02, because it has no damage scaling. The hominin's `morale` row is re-sourced at the same time (0.3 / 0.5 / 0.75 → 0.45 / 0.65 / 0.85, **S**, [SPECIES.md §4.10](SPECIES.md#410-homo-erectus-heavy-and-pack)); its `strikeLethality` row (0.2 / 0.5 / 1) stays, because no source found supports a higher value. A lone hominin now wins 8.8 % against one wolf and 3.2 % against one hyena, and still none against a tiger or a lion ([research/CALIBRATION.md §22](research/CALIBRATION.md#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72)).
+
+**Herd defence (#72).** The herd layer of [design/HERD-DEFENSE.md](design/HERD-DEFENSE.md), in its recommended set:
+
+- **Species.** Elephant, buffalo and woolly mammoth (marked "inferred from elephants") have `herd` traits from model 5 (`freeSpeciesAt(id, 5).herd`, [SPECIES.md §11.7](SPECIES.md#117-herd-traits-model-5-72)). White rhino, hippo and _Triceratops_ get none. `herd` and `social` are exclusive.
+- **Activation.** The pack buff's status block runs for a herd side too, with `R_herd` (30 m) in place of the cohesion radius: an agent is herded while it is not routed and a present, non-routed ally is within `R_herd`, plus the `T_grace` hysteresis (`buffGrace`, 2 s). It is refreshed every 5 ticks, staggered, as the pack buff is. A side of one never activates it.
+- **H2 rescue.** On each retarget (0.5 s), a herded agent with rescue on targets the nearest enemy latched onto a herd-mate within `R_rescue` (40 m), and its nearest enemy if there is none. Its strike search scores a rider on itself `d − 1000` (as before), a rider on any herd-mate `d − 500`, every other enemy `d`. The search runs only while some enemy is latched onto the side. Targeting only: no damage, accuracy or reach bonus.
+- **H3 morale support.** Pack-buff E4a with `k_h` 0.05: `c = clamp(k_h × ln((a + 1) / (e + 1)), −0.1, +0.1)`, `a` herded allies and `e` active enemies within 40 m, both capped at 16, refreshed every 2 s. It counts both ways, so a herd facing a much larger group loses up to 0.1.
+- **Not shipped.** H1 (close ranks; owner decision O8), stampede or flight contagion (O4), and shielding the young (O5).
+- **Both flight modes.** The layer is active in `allIn` and `realistic` alike (O3).
+- **Switches.** `config.herd` = `{ rescue, morale }`, both on by default; with both off a herd side runs exactly as under model 4. Below model 5 the switches are always read as on and never written to a link ([SHARING.md](SHARING.md#model-version-mv)).
+- **Random numbers.** None: the layer changes only targets and the rout threshold.
+- **Stats and replay.** A herd side fills the pack buff's `BuffStats` (`activeFrac`, `anyTime`, `activations`, `support`; H2 rescue retargets are counted in `focus`), so the summary shape of every model stays as it was, and the trace's ring byte marks a herded agent.
+
+The layer moves only fights where a small herd is close to even with a large group: 3 buffalo v 20 lions 47.0 → 54.0 % herd wins, 2 buffalo v 12 lions 37.0 → 46.0 % (`allIn`; `realistic` alike). Every Simple preset keeps its winner, checks and close tag ([research/CALIBRATION.md §22](research/CALIBRATION.md#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72)).
+
 ## 4. Constants
 
 These are fixed in `engine.ts`. They are not sampled and not editable in the UI. The pack contact radius is a species constant (§2.7; 0.8 m for the tiger).
