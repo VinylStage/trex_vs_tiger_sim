@@ -59,6 +59,41 @@ export interface PatchNote {
 /** Every release, newest first. */
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.2.31',
+    date: '2026-12-01',
+    title: {
+      ko: '동물마다 얼굴이 생기고, 초식동물 무리가 서로를 지켜요 🐘',
+      en: 'Every animal gets a face, and herds now stand up for each other 🐘',
+    },
+    prs: [268, 265, 260, 267],
+    items: [
+      {
+        cat: 'new',
+        refs: [172, 265],
+        ko: '동물 16종에 귀여운 얼굴 아이콘이 생겼어요. 종 도감, 간단 모드의 종 선택과 대결 제목, 결과 화면에서 볼 수 있어요. 대결 화면 속 동물은 예전처럼 단순한 도형이에요.',
+        en: 'All 16 animals now have a friendly face icon, shown in the species guide, the Simple mode picker and matchup header, and the result header. Animals in the battle view keep their simple shapes.',
+      },
+      {
+        cat: 'new',
+        refs: [72, 268],
+        ko: '코끼리, 물소, 매머드 무리가 동료를 지켜요(모델 5). 동료에게 달라붙은 포식자를 먼저 떼어 내고, 수가 많으면 더 버텨요. 매머드는 코끼리 연구에서 추정한 값이에요. 새 대결 "물소 3 대 사자 20"도 간단 모드에 추가됐어요.',
+        en: 'Elephant, buffalo and mammoth herds now defend each other (model 5): they go after predators clinging to a herd-mate and hold out longer in numbers. Mammoth values are inferred from elephant studies. Simple mode gets a new matchup, 3 buffalo vs 20 lions.',
+      },
+      {
+        cat: 'fixed',
+        refs: [167, 268],
+        ko: '호모 에렉투스의 맨손 공격이 상대의 기세를 거의 꺾지 못하던 계산 오류를 고쳤어요. 이제 늑대 한 마리와 일대일이면 가끔 이기고, 에렉투스끼리 싸우면 진 쪽이 도망쳐요. 호랑이나 사자는 여전히 맨손으로 이길 수 없어요.',
+        en: 'Fixed a calculation that made bare-handed Homo erectus blows barely shake an opponent. A lone hominin now sometimes beats a single wolf, and in hominin-only fights the losing side runs. Tigers and lions still cannot be beaten bare-handed.',
+      },
+      {
+        cat: 'improved',
+        refs: [191, 260, 266, 267],
+        ko: '내 기기에서 실시간 대결 속도를 재 볼 수 있는 측정 페이지와, 곧 나올 "동물 최강전"의 토너먼트 엔진을 준비했어요. 예전에 공유한 링크는 예전 결과 그대로예요.',
+        en: 'Added a benchmark page for measuring live battles on your own device and the tournament engine behind the upcoming Animal Cup. Links shared before keep their old results.',
+      },
+    ],
+  },
+  {
     version: '0.2.30',
     date: '2026-11-19',
     title: {
