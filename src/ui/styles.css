@@ -1407,6 +1407,15 @@ input.param-input {
   border-radius: 4px;
 }
 
+/* The free replay's side rows add the species' character icon after the glyph (#172). The
+   canvas stays abstract (docs/REPLAY.md); the icon is decorative, the name is the label. */
+.legend-species-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
 /* Two lines are always reserved, so showing or hiding a note never shifts the page. */
 .replay-note {
   min-height: 4.5em;

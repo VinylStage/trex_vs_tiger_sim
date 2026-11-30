@@ -31,6 +31,7 @@ import {
   matchupClass,
 } from '../src/sim/species';
 import { routeLink } from '../src/ui/link-route';
+import { speciesIconSrc } from '../src/ui/species-icons';
 
 /*
  * The species guide (docs/PAGES.md#species-guide) against the registries it is rendered from:
@@ -243,9 +244,20 @@ describe.each(LANGS)('species guide (%s)', (lang) => {
     expect(tryOpponent(id)).not.toBe(id);
   });
 
-  it('draws only abstract glyphs: no images, only triangles and dots', () => {
+  // #172: the guide is UI chrome, so it may show the species character icons; anything else stays
+  // abstract. The only images are those icons (decorative, next to the name), the only SVGs the
+  // two replay glyph shapes.
+  it('shows only species icons as images and only abstract glyphs as SVG', () => {
     const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
-    expect(main).not.toMatch(/<img\b/);
+    const icons = new Set(GUIDE_SPECIES.map(speciesIconSrc));
+    const imgs = [...main.matchAll(/<img\b[^>]*>/g)].map((m) => attrs(m[0]));
+    expect(imgs.length).toBe(GUIDE_SPECIES.length * 2);
+    for (const img of imgs) {
+      expect(icons.has(img['src'] ?? '')).toBe(true);
+      expect(img['alt']).toBe('');
+      expect(img['aria-hidden']).toBe('true');
+      expect(img['width']).toBe(img['height']);
+    }
     for (const svg of main.matchAll(/<svg\b[\s\S]*?<\/svg>/g)) {
       const inner = svg[0].replace(/^<svg[^>]*>|<\/svg>$/g, '');
       expect(inner).toMatch(
@@ -253,6 +265,14 @@ describe.each(LANGS)('species guide (%s)', (lang) => {
       );
       expect(svg[0]).toContain('aria-hidden="true"');
     }
+  });
+
+  it.each(GUIDE_SPECIES)('shows the %s icon on its card and its overview row', (id) => {
+    const own = (chunk: string): string[] =>
+      [...chunk.matchAll(/<img\b[^>]*>/g)].map((m) => attrs(m[0])['src'] ?? '');
+    expect(own(card(html, id))).toEqual([speciesIconSrc(id)]);
+    const row = new RegExp(`<tr data-species="${id}">[\\s\\S]*?</tr>`).exec(html)?.[0] ?? '';
+    expect(own(row)).toEqual([speciesIconSrc(id)]);
   });
 
   it('keeps to the content framing rules', () => {
