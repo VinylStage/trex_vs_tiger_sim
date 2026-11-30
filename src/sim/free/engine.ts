@@ -489,7 +489,8 @@ export function simulateFreeBattle(
   // switch off runs exactly as under model 4.
   const hsw = config.herd;
   const herdOn = config.mv >= HERD_SINCE_MV && (hsw.rescue || hsw.morale);
-  const herd = [herdOn && spA.herd !== null, herdOn && spB.herd !== null];
+  // A side of one can never have a herd-mate (B4), so its status block is skipped outright.
+  const herd = [herdOn && spA.herd !== null && nA >= 2, herdOn && spB.herd !== null && nB >= 2];
   const herdLayer = (herd[0] as boolean) || (herd[1] as boolean);
   const herdRadius = [
     spA.herd?.traits.herdRadius.range.mode ?? 0,
