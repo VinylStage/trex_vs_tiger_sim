@@ -290,6 +290,14 @@
     "species-triceratops-v-trex": {
       "msMedian": 8.2,
       "msP95": 13.28
+    },
+    "preset-buffalo-herd-pride-allIn": {
+      "msMedian": 18.08,
+      "msP95": 53.72
+    },
+    "preset-buffalo-herd-pride-realistic": {
+      "msMedian": 16.97,
+      "msP95": 50.43
     }
   },
   "pages": {
@@ -377,5 +385,9 @@
     "species/index.html": {
       "gzipBytes": 1692
     }
+  },
+  "addedAfterBaseline": {
+    "preset-buffalo-herd-pride-allIn": "#72: new Simple preset (owner rule O6); measured with --only on the agent container and rescaled to the baseline machine by the buffalo-pride ratio (docs/PERFORMANCE.md, Updating budgets)",
+    "preset-buffalo-herd-pride-realistic": "#72: as the allIn row"
   }
 }

@@ -41,6 +41,9 @@
 //                 reference opponent and Spinosaurus as the second
 //   flight        the flight traits of model 2 (#169): every species in a matchup where they act,
 //                 and a one-at-a-time sweep of each flight trait over its sensitivity range
+//   mv5           free model 5 (#167, #72): the lone H. erectus duels and hominin group fights,
+//                 and the herd-defence matrix (docs/design/HERD-DEFENSE.md §5) with the herd
+//                 switches all on, all off, and each effect alone (needs --mv 5 or later)
 
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -224,10 +227,23 @@ function runClassic({ a, b, na, nb, runs, morale = true }, tactic = 'flank') {
   return record(`classic-${tactic}`, c.runs, rows, [c.heavyCount, c.packCount]);
 }
 
-function runFree({ a, b, na, nb, runs, morale = true, globals, seed = SEED, paramsA, buffA }) {
+function runFree({
+  a,
+  b,
+  na,
+  nb,
+  runs,
+  morale = true,
+  globals,
+  seed = SEED,
+  paramsA,
+  buffA,
+  herd,
+}) {
   const c = freeConfig.sanitizeFreeConfig({
     mv: MV,
     flight: FLIGHT,
+    ...(herd === undefined ? {} : { herd }),
     sides: [
       {
         species: a,
@@ -243,6 +259,9 @@ function runFree({ a, b, na, nb, runs, morale = true, globals, seed = SEED, para
     ...(globals === undefined ? {} : { globals }),
   });
   if (c.mv !== MV) throw new Error(`free model ${String(MV)} not accepted`);
+  if (herd !== undefined && JSON.stringify(c.herd) !== JSON.stringify(herd)) {
+    throw new Error('herd switches not accepted');
+  }
   const { summaries } = freeMc.runAllFree(c);
   const rows = summaries.map((s) => ({
     outcome: s.outcome === FreeOutcome.A ? 'a' : s.outcome === FreeOutcome.B ? 'b' : 'draw',
@@ -265,7 +284,16 @@ function runFree({ a, b, na, nb, runs, morale = true, globals, seed = SEED, para
 }
 
 const label = (m) =>
-  `${m.a} ${m.na} v ${m.b} ${m.nb}${m.morale === false ? ' (morale off)' : ''}${m.globals ? ' (globals)' : ''}${m.paramsA ? ` (${Object.keys(m.paramsA).join(', ')} pinned)` : ''}${m.buffA ? ` (${Object.keys(m.buffA).join(', ')} pinned)` : ''}${m.flight ? ` (${m.flight})` : ''}`;
+  `${m.a} ${m.na} v ${m.b} ${m.nb}${
+    m.herd
+      ? ` (herd ${
+          Object.entries(m.herd)
+            .filter(([, v]) => v)
+            .map(([k]) => k)
+            .join('+') || 'off'
+        })`
+      : ''
+  }${m.morale === false ? ' (morale off)' : ''}${m.globals ? ' (globals)' : ''}${m.paramsA ? ` (${Object.keys(m.paramsA).join(', ')} pinned)` : ''}${m.buffA ? ` (${Object.keys(m.buffA).join(', ')} pinned)` : ''}${m.flight ? ` (${m.flight})` : ''}`;
 
 function log(line) {
   stdout.write(`${line}\n`);
@@ -1042,6 +1070,55 @@ try {
 } catch {
   // not a git checkout; leave "unknown"
 }
+
+// Free model 5 (#167, #72). The hominin rows repeat the species-notes duels and the group fights
+// of the #167 analysis on the free engine only; the herd rows are the matrix of
+// docs/design/HERD-DEFENSE.md §5 with every switch combination. A side of one never activates the
+// herd layer, so its rows double as the guard of §3.6 item 1.
+sections['mv5'] = () => {
+  if (MV < 5) throw new Error('the mv5 section needs --mv 5 or later');
+  const one = (m) => {
+    const free = runFree(m);
+    logRow(label(m), free);
+    return { match: m, free };
+  };
+  const hominin = [
+    ['homoErectus', 1, 'wolf', 1, 500],
+    ['homoErectus', 1, 'hyena', 1, 500],
+    ['homoErectus', 1, 'tiger', 1, 500],
+    ['homoErectus', 1, 'lion', 1, 500],
+    ['homoErectus', 1, 'wolf', 3, 500],
+    ['homoErectus', 1, 'homoErectus', 1, 1000],
+    ['homoErectus', 1, 'homoErectus', 2, 500],
+    ['homoErectus', 10, 'homoErectus', 10, 1000],
+    ['buffalo', 1, 'homoErectus', 20, 500],
+    ['elephant', 1, 'homoErectus', 30, 500],
+    ['trex', 1, 'homoErectus', 30, 500],
+    ['trex', 1, 'homoErectus', 300, 200],
+  ].map(([a, na, b, nb, runs]) => one({ a, b, na, nb, runs: runsOf(runs) }));
+  const variants = [
+    { rescue: true, morale: true },
+    { rescue: false, morale: false },
+    { rescue: true, morale: false },
+    { rescue: false, morale: true },
+  ];
+  const herd = [
+    ['buffalo', 1, 'lion', 6],
+    ['buffalo', 5, 'lion', 6],
+    ['elephant', 5, 'lion', 30],
+    ['mammoth', 1, 'wolf', 12],
+    ['mammoth', 3, 'wolf', 30],
+    ['buffalo', 2, 'lion', 12],
+    ['buffalo', 3, 'lion', 20],
+    ['buffalo', 3, 'hyena', 30],
+    ['elephant', 2, 'lion', 60],
+    ['buffalo', 10, 'lion', 12],
+    ['buffalo', 3, 'homoErectus', 60],
+  ].flatMap(([a, na, b, nb]) =>
+    variants.map((v) => one({ a, b, na, nb, runs: runsOf(500), herd: v })),
+  );
+  return { hominin, herd };
+};
 
 const result = {
   generatedBy: 'scripts/calibration/run.mjs',

@@ -12,12 +12,14 @@ import {
 import {
   BUFF_TRAIT_IDS,
   FLIGHT_TRAIT_IDS,
+  HERD_TRAIT_IDS,
   LATCH_TRAIT_IDS,
   NEUTRAL,
   TRAIT_IDS,
   fixed,
   type BuffTraitId,
   type FlightTraitId,
+  type HerdTraitId,
   type TraitId,
 } from './traits.ts';
 import type { FreeConfig } from './config.ts';
@@ -90,6 +92,21 @@ export interface FreeSpecies {
    * The engine reads each row's mode; the range is the sensitivity range (SPECIES.md §11.6).
    */
   readonly flight: Readonly<Record<FlightTraitId, TraitPreset>> | null;
+  /**
+   * Herd defence (#72), from model version 5 on; null for every species without it and under
+   * models 1–4. Never set together with `social` (docs/design/HERD-DEFENSE.md §2.2).
+   */
+  readonly herd: HerdEntry | null;
+}
+
+/** Herd traits of a herd species (docs/SPECIES.md §11.7). */
+export interface HerdEntry {
+  readonly traits: Readonly<Record<HerdTraitId, TraitPreset>>;
+  /**
+   * Inferred from a related species rather than observed in this one (the woolly mammoth, from
+   * the elephant; owner decision O1, 2026-11-20). The UI says so.
+   */
+  readonly inferred: boolean;
 }
 
 const row = ([min, mode, max, evidence]: Row): TraitPreset => ({
@@ -216,6 +233,7 @@ function heavyBased(id: Exclude<HeavySpeciesId, 'homoErectus'>, extras: HeavyExt
     traits: complete(id, { ...fromHeavy(id), ...mapRows(extras), ...NO_LATCH }),
     buff: NO_BUFF,
     flight: null,
+    herd: null,
   };
 }
 
@@ -236,6 +254,7 @@ function packBased(
     traits: complete(id, { ...fromPack(id), ...mapRows(extras) }),
     buff: buff ? buffRows(buff) : NO_BUFF,
     flight: null,
+    herd: null,
   };
 }
 
@@ -286,6 +305,7 @@ export function defineFreeSpecies(id: FreeSpeciesId, sheet: FreeSpeciesSheet): F
     }),
     buff: sheet.buff ? buffRows(sheet.buff) : NO_BUFF,
     flight: null,
+    herd: null,
   };
 }
 
@@ -375,6 +395,7 @@ export const FREE_SPECIES: Readonly<Record<FreeSpeciesId, FreeSpecies>> = {
       reliefStamina: [0.2, 0.3, 0.5, 'S'],
     }),
     flight: null,
+    herd: null,
   },
   tiger: packBased(
     'tiger',
@@ -630,6 +651,8 @@ export interface SpeciesRevision {
   readonly constants?: Readonly<Partial<FreeSpecies['constants']>>;
   /** Rows of a non-social species; null rows (inactive) for a social species' `soloShock`. */
   readonly flight?: Readonly<Record<FlightTraitId, Row | null>>;
+  /** Herd traits (#72); only for a non-social species. */
+  readonly herd?: { readonly rows: Readonly<Record<HerdTraitId, Row>>; readonly inferred: boolean };
 }
 
 /** Shared flight rows (SPECIES.md §11.6): no study measures either, so one **S** value each. */
@@ -670,18 +693,59 @@ const MV2: Readonly<Record<FreeSpeciesId, SpeciesRevision>> = {
   triceratops: { flight: flight([1.2, 1.5, 3, 'S'], [15, 45, 120, 'S']) },
 };
 
+/**
+ * Herd rows of design §3.3 (docs/design/HERD-DEFENSE.md, docs/SPECIES.md §11.7): `R_herd`,
+ * `R_rescue`, `k_h`. All **S**; the elephant and buffalo share them, the mammoth borrows them.
+ */
+const HERD_ROWS: Readonly<Record<HerdTraitId, Row>> = {
+  herdRadius: [20, 30, 50, 'S'],
+  rescueRadius: [25, 40, 60, 'S'],
+  herdSupport: [0, 0.05, 0.1, 'S'],
+};
+
+/**
+ * Model version 5 (#167, #72):
+ *
+ * - _H. erectus_: `intimidation` 1, so a bare-hand hit's morale effect is scaled once, by its
+ *   damage (FREE-MATCHUPS.md §4.3), not twice; and `morale` re-sourced from the defensive
+ *   behaviour of unarmed apes and people against carnivores (docs/SPECIES.md §4.10). The
+ *   classic engine keeps the legacy 0.02 (it has no damage scaling).
+ * - Herd defence for the elephant, the buffalo and the woolly mammoth (inferred from the elephant).
+ *   White rhino, hippo and _Triceratops_ get none (owner decision O1, 2026-11-20).
+ */
+const MV5: Readonly<Partial<Record<FreeSpeciesId, SpeciesRevision>>> = {
+  homoErectus: {
+    constants: { intimidation: 1 },
+    traits: { morale: [0.45, 0.65, 0.85, 'S'] },
+  },
+  elephant: { herd: { rows: HERD_ROWS, inferred: false } },
+  buffalo: { herd: { rows: HERD_ROWS, inferred: false } },
+  mammoth: { herd: { rows: HERD_ROWS, inferred: true } },
+};
+
 /** Revisions per model version; version 1 is `FREE_SPECIES` itself. Append-only. */
 export const SPECIES_REVISIONS: Readonly<
   Record<number, Readonly<Partial<Record<FreeSpeciesId, SpeciesRevision>>>>
-> = { 2: MV2 };
+> = { 2: MV2, 5: MV5 };
 
 function revise(s: FreeSpecies, r: SpeciesRevision | undefined): FreeSpecies {
   if (!r) return s;
   const traits = { ...s.traits };
   for (const [k, v] of Object.entries(r.traits ?? {})) traits[k as TraitId] = row(v);
   const flightRows = r.flight;
+  const herd = r.herd;
+  if (herd && s.social) throw new Error(`free species ${s.id}: herd and social are exclusive`);
   return {
     ...s,
+    herd: herd
+      ? {
+          traits: Object.fromEntries(HERD_TRAIT_IDS.map((k) => [k, row(herd.rows[k])])) as Record<
+            HerdTraitId,
+            TraitPreset
+          >,
+          inferred: herd.inferred,
+        }
+      : s.herd,
     constants: { ...s.constants, ...r.constants },
     traits,
     flight: flightRows

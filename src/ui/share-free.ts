@@ -2,10 +2,12 @@ import {
   DEFAULT_FLIGHT_MODE,
   FREE_MODEL_VERSION,
   GLOBALS,
+  HERD_EFFECTS,
   PACK_BUFF_EFFECTS,
   defaultFreeConfig,
   globalPresets,
   hasFlightMode,
+  hasHerd,
   isFreeModelVersion,
   sanitizeFreeConfig,
   type FreeConfig,
@@ -46,6 +48,10 @@ import {
  * `flight: "realistic"` is the flight mode of `mv` 2 and later (docs/MODEL.md §3.8). Absent means
  * `allIn`, the default, and the encoder writes it only for `realistic`; under `mv` 1 the decoder
  * ignores it, since model 1 has no flight traits.
+ *
+ * `herd: {"rescue": false}` (`mv` 5 and later, #72) holds the herd-defence switches that are off,
+ * like `buff`. Absent means all on; the encoder writes it only when one is off and the model has
+ * herd defence, so every link of models 1–4 and every link with the default switches is unchanged.
  *
  * `live: {run, iv: [[tick, card, side], …]}` (#180, RENEWAL-1.0 §10.3) is the live battle of the
  * link: run `run` of the config, under the intervention log `iv`, which that `mv`'s card
@@ -142,6 +148,8 @@ export function freeConfigDiff(
   out['b'] = sideDiff(config.sides[1], config.mv);
   const off = PACK_BUFF_EFFECTS.filter((e) => !config.packBuff[e]);
   if (off.length > 0) out['buff'] = Object.fromEntries(off.map((e) => [e, false]));
+  const herdOff = hasHerd(config) ? HERD_EFFECTS.filter((e) => !config.herd[e]) : [];
+  if (herdOff.length > 0) out['herd'] = Object.fromEntries(herdOff.map((e) => [e, false]));
   const g = diffRanges(
     GLOBALS.map((x) => x.id),
     config.globals,
@@ -242,6 +250,7 @@ export function freeConfigFromObject(raw: Record<string, unknown>): FreeConfig {
     mv,
     sides: [sideInput(raw['a']), sideInput(raw['b'])],
     packBuff: isObject(raw['buff']) ? raw['buff'] : {},
+    herd: isObject(raw['herd']) ? raw['herd'] : {},
     globals: expandRanges(raw['g']),
   };
   for (const k of SCALARS) if (Object.hasOwn(raw, k)) input[k] = raw[k];

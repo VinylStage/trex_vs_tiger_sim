@@ -4,8 +4,10 @@
 //
 // `--from` sets the ceiling of every scenario in that run file to its measured median and p95
 // times `engineMargin`; scenarios the file does not hold keep their ceilings, so a run with
-// `--only <id>` refreshes just that scenario. `--dist` sets every built page's budget to its
-// startup JavaScript (gzip) times `pageMargin`. The margins live in the budgets file itself.
+// `--only <id>` refreshes just that scenario. A scenario the baseline does not hold (a preset or
+// species added since) is listed in `addedAfterBaseline` with its reason, by hand; a full run
+// clears that list. `--dist` sets every built page's budget to its startup JavaScript (gzip) times
+// `pageMargin`. The margins live in the budgets file itself.
 
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -37,6 +39,8 @@ if (FROM) {
   const run = readJson(path.resolve(FROM));
   if (run.matrix === 'full' && run.only === null) {
     budgets.baseline = path.relative(ROOT, path.resolve(FROM)).split(path.sep).join('/');
+    // A full run holds every scenario, so none is "added after the baseline" any more (#72).
+    delete budgets.addedAfterBaseline;
   }
   for (const r of run.results) {
     budgets.scenarios[r.id] = {
