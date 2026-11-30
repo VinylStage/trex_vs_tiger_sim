@@ -506,12 +506,6 @@ export function simulateFreeBattle(
   ];
   const herdMorale = hsw.morale && config.morale;
   const herdRescue = hsw.rescue;
-  // Group radius of each side's status block: the cohesion radius, or `R_herd` for a herd side.
-  const groupR = [
-    herd[0] ? (herdRadius[0] as number) : (cohesion[0] as number),
-    herd[1] ? (herdRadius[1] as number) : (cohesion[1] as number),
-  ];
-  const layer = buffLayer || herdLayer;
   const stats = [emptyBuffStats(), emptyBuffStats()] as const;
   const buffTicks = [0, 0];
   const activeTicks = [0, 0];
@@ -582,7 +576,7 @@ export function simulateFreeBattle(
   const wasBuffed = new Uint8Array(n);
   // Herd state (model 5): 1 while an agent's herd defence is active, fixed for the tick. Kept
   // apart from `buffed`, which switches the pack-buff effects on.
-  const herded = new Uint8Array(n);
+  const herded = new Uint8Array(herdLayer ? n : 0);
   // Enemy riders latched onto each side's agents this tick (H2 searches only when there are any).
   const riddenBy = [0, 0];
   const routedNow = new Uint8Array(n);
@@ -733,15 +727,31 @@ export function simulateFreeBattle(
   const routFields = [makeField(cohesion[0] as number), makeField(cohesion[1] as number)];
   // Active agents per coarse cell of size R_coh, rebuilt on refresh ticks: an empty 3×3 block
   // around an agent proves there is no ally within R_coh (exact reject, design §7).
-  const cohFields = [makeField(groupR[0] as number), makeField(groupR[1] as number)];
-  // Cells filled on the previous tick, so a refill clears only those instead of the whole field
-  // (up to 256 × 256 cells; a herd's 30 m radius gives 400 per side). Same counts, fewer writes.
-  const cohTouched = [new Int32Array(nA), new Int32Array(nB)];
-  const cohTouchedN = [0, 0];
+  const cohFields = [makeField(cohesion[0] as number), makeField(cohesion[1] as number)];
   const fillCohesion = (s: number): void => {
     const f = cohFields[s] as (typeof cohFields)[0];
-    const touched = cohTouched[s] as Int32Array;
-    let m = cohTouchedN[s] as number;
+    f.counts.fill(0);
+    const off = offOf(s);
+    for (let k = 0; k < cntOf(s); k++) {
+      const i = off + k;
+      if ((state[i] as number) >= FreeState.Routed) continue;
+      const c = cellOf(y[i] as number, f) * f.cols + cellOf(x[i] as number, f);
+      f.counts[c] = (f.counts[c] as number) + 1;
+    }
+  };
+  // The herd's own field of cell size `R_herd` (model 5). A refill clears only the cells it
+  // filled on the previous tick: a 30 m radius gives 400 cells per side, far more than a herd.
+  // Allocated only for a herd side: without a herd it would be a 256 × 256 field per battle.
+  const herdFields = [
+    makeField(herd[0] ? (herdRadius[0] as number) : L),
+    makeField(herd[1] ? (herdRadius[1] as number) : L),
+  ];
+  const herdTouched = herdLayer ? [new Int32Array(nA), new Int32Array(nB)] : [];
+  const herdTouchedN = [0, 0];
+  const fillHerd = (s: number): void => {
+    const f = herdFields[s] as (typeof herdFields)[0];
+    const touched = herdTouched[s] as Int32Array;
+    let m = herdTouchedN[s] as number;
     for (let t = 0; t < m; t++) f.counts[touched[t] as number] = 0;
     m = 0;
     const off = offOf(s);
@@ -752,7 +762,7 @@ export function simulateFreeBattle(
       if (f.counts[c] === 0) touched[m++] = c;
       f.counts[c] = (f.counts[c] as number) + 1;
     }
-    cohTouchedN[s] = m;
+    herdTouchedN[s] = m;
   };
   const blockCount = (i: number, f: (typeof cohFields)[0]): number => {
     const cx = cellOf(x[i] as number, f);
@@ -964,8 +974,6 @@ export function simulateFreeBattle(
   let striker = 0;
   let enemyOff = 0;
   let best: number;
-  // H2: the striker is herded with rescue on, so it ranks riders on herd-mates second.
-  let strikerRescues = false;
   const strikeVisit = (k: number): void => {
     const j = enemyOff + k;
     if ((state[j] as number) >= FreeState.Dead) return;
@@ -974,14 +982,23 @@ export function simulateFreeBattle(
     const d = Math.sqrt(dx * dx + dy * dy);
     if (d > (reach[striker] as number) + (scratch[ENEMY_R] as number)) return;
     if (Math.abs(wrap(atan2(dy, dx) - (h[striker] as number))) > (arc[striker] as number)) return;
-    const score =
-      state[j] === FreeState.Latched
-        ? host[j] === striker
-          ? d - 1000
-          : strikerRescues
-            ? d - 500
-            : d
-        : d;
+    const score = state[j] === FreeState.Latched && host[j] === striker ? d - 1000 : d;
+    if (score < (scratch[BEST_SCORE] as number)) {
+      scratch[BEST_SCORE] = score;
+      best = j;
+    }
+  };
+  // H2 (herd, model 5): a herded striker with rescue on ranks riders on its herd-mates second.
+  // A separate visitor, so a battle without a herd runs `strikeVisit` exactly as before.
+  const strikeVisitRescue = (k: number): void => {
+    const j = enemyOff + k;
+    if ((state[j] as number) >= FreeState.Dead) return;
+    const dx = (x[j] as number) - (x[striker] as number);
+    const dy = (y[j] as number) - (y[striker] as number);
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d > (reach[striker] as number) + (scratch[ENEMY_R] as number)) return;
+    if (Math.abs(wrap(atan2(dy, dx) - (h[striker] as number))) > (arc[striker] as number)) return;
+    const score = state[j] === FreeState.Latched ? (host[j] === striker ? d - 1000 : d - 500) : d;
     if (score < (scratch[BEST_SCORE] as number)) {
       scratch[BEST_SCORE] = score;
       best = j;
@@ -1034,8 +1051,11 @@ export function simulateFreeBattle(
       f[o + 4] = state[i] as number;
     }
     const b = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      b[i] = (buffed[i] || herded[i]) && (state[i] as number) < FreeState.Routed ? 1 : 0;
+    for (let i = 0; i < n; i++) b[i] = buffed[i] && (state[i] as number) < FreeState.Routed ? 1 : 0;
+    // A herded agent (model 5) wears the same ring.
+    if (herdLayer) {
+      for (let i = 0; i < n; i++)
+        if (herded[i] && (state[i] as number) < FreeState.Routed) b[i] = 1;
     }
     frames.push({ t, agents: f, buffed: b });
   };
@@ -1097,16 +1117,14 @@ export function simulateFreeBattle(
     );
     // Pack-buff status (design §5.1, §5.4), fixed for the whole tick. Two passes, so no agent
     // reads another's status from this tick before it is final. Draws no random numbers.
-    // Herd sides (model 5) run the same block with `R_herd` and write `herded` instead.
-    if (layer) {
+    if (buffLayer) {
       const R = F.buffRefreshTicks;
-      for (let s = 0; s < 2; s++) if (social[s] || herd[s]) fillCohesion(s);
+      for (let s = 0; s < 2; s++) if (social[s]) fillCohesion(s);
       for (let i = 0; i < n; i++) {
         const s = side[i] as number;
-        if (!social[s] && !herd[s]) continue;
-        const flag = social[s] ? buffed : herded;
+        if (!social[s]) continue;
         if ((state[i] as number) >= FreeState.Routed) {
-          flag[i] = 0;
+          buffed[i] = 0;
           cohesive[i] = 0;
           graceLeft[i] = 0;
           continue;
@@ -1118,7 +1136,7 @@ export function simulateFreeBattle(
             (grids[s] as SpatialGrid).hasWithin(
               x[i] as number,
               y[i] as number,
-              groupR[s] as number,
+              cohesion[s] as number,
               xs[s] as Float64Array,
               ys[s] as Float64Array,
               allyFilters[s] as (k: number) => boolean,
@@ -1127,27 +1145,10 @@ export function simulateFreeBattle(
           if (c) graceLeft[i] = buffGrace;
           else if (step > 0) graceLeft[i] = (graceLeft[i] as number) - R * DT;
         }
-        flag[i] = cohesive[i] || (graceLeft[i] as number) > 0 ? 1 : 0;
+        buffed[i] = cohesive[i] || (graceLeft[i] as number) > 0 ? 1 : 0;
       }
       for (let i = 0; i < n; i++) {
         const s = side[i] as number;
-        if (herd[s]) {
-          // H3 (design §3.2): pack-buff E4a's support with `k_h`, counting herded allies.
-          const st = stats[s as 0 | 1];
-          if (herded[i] && !wasBuffed[i]) st.activations += 1;
-          wasBuffed[i] = herded[i] as number;
-          if (!herded[i] || !herdMorale) {
-            support[i] = 0;
-          } else if (step === 0 || (i + step) % F.supportRefreshTicks === 0) {
-            const cap = F.supportCountCap;
-            const a = countAllies(i, C.moraleRadius, cap, herdedAllyFilters);
-            const e = countEnemies(i, C.moraleRadius, cap);
-            const c = (herdK[s] as number) * ln((a + 1) / (e + 1));
-            support[i] = Math.max(-F.supportCap, Math.min(F.supportCap, c));
-            if (support[i] !== 0) st.support += 1;
-          }
-          continue;
-        }
         if (!social[s]) continue;
         const st = stats[s as 0 | 1];
         if (buffed[i] && !wasBuffed[i]) st.activations += 1;
@@ -1170,17 +1171,74 @@ export function simulateFreeBattle(
       engagedBySide[0] = 0;
       engagedBySide[1] = 0;
     }
+    // Herd status (model 5, HERD-DEFENSE.md §3.1, §3.4): the same two passes for herd sides,
+    // with `R_herd`, writing `herded`. A side is never both social and a herd, so the two blocks
+    // touch different agents. Skipped entirely in a battle without a herd of two or more.
+    if (herdLayer) {
+      const R = F.buffRefreshTicks;
+      for (let s = 0; s < 2; s++) if (herd[s]) fillHerd(s);
+      for (let i = 0; i < n; i++) {
+        const s = side[i] as number;
+        if (!herd[s]) continue;
+        if ((state[i] as number) >= FreeState.Routed) {
+          herded[i] = 0;
+          cohesive[i] = 0;
+          graceLeft[i] = 0;
+          continue;
+        }
+        if (step === 0 || (i + step) % R === 0) {
+          self = i;
+          const c =
+            blockCount(i, herdFields[s] as (typeof herdFields)[0]) > 1 &&
+            (grids[s] as SpatialGrid).hasWithin(
+              x[i] as number,
+              y[i] as number,
+              herdRadius[s] as number,
+              xs[s] as Float64Array,
+              ys[s] as Float64Array,
+              allyFilters[s] as (k: number) => boolean,
+            );
+          cohesive[i] = c ? 1 : 0;
+          if (c) graceLeft[i] = buffGrace;
+          else if (step > 0) graceLeft[i] = (graceLeft[i] as number) - R * DT;
+        }
+        herded[i] = cohesive[i] || (graceLeft[i] as number) > 0 ? 1 : 0;
+      }
+      for (let i = 0; i < n; i++) {
+        const s = side[i] as number;
+        if (!herd[s]) continue;
+        // H3 (design §3.2): pack-buff E4a's support with `k_h`, counting herded allies.
+        const st = stats[s as 0 | 1];
+        if (herded[i] && !wasBuffed[i]) st.activations += 1;
+        wasBuffed[i] = herded[i] as number;
+        if (!herded[i] || !herdMorale) {
+          support[i] = 0;
+        } else if (step === 0 || (i + step) % F.supportRefreshTicks === 0) {
+          const cap = F.supportCountCap;
+          const a = countAllies(i, C.moraleRadius, cap, herdedAllyFilters);
+          const e = countEnemies(i, C.moraleRadius, cap);
+          const c = (herdK[s] as number) * ln((a + 1) / (e + 1));
+          support[i] = Math.max(-F.supportCap, Math.min(F.supportCap, c));
+          if (support[i] !== 0) st.support += 1;
+        }
+      }
+      // H2 searches only when an enemy rides one of the side's agents.
+      riddenBy[0] = 0;
+      riddenBy[1] = 0;
+      for (let i = 0; i < n; i++) {
+        if (state[i] !== FreeState.Latched) continue;
+        const hs = side[host[i] as number] as number;
+        riddenBy[hs] = (riddenBy[hs] as number) + 1;
+      }
+    }
 
     carry.fill(0);
     engaged.fill(0);
-    riddenBy[0] = 0;
-    riddenBy[1] = 0;
     for (let i = 0; i < n; i++) {
       const st = state[i] as number;
       if (st === FreeState.Latched) {
         const hst = host[i] as number;
         carry[hst] = (carry[hst] as number) + (mass[i] as number);
-        riddenBy[side[hst] as number] = (riddenBy[side[hst] as number] as number) + 1;
         if (crowdable[i]) engaged[hst] = (engaged[hst] as number) + 1;
         if (buffed[i]) {
           buffEngaged[hst] = (buffEngaged[hst] as number) + 1;
@@ -1252,7 +1310,7 @@ export function simulateFreeBattle(
           t = target[i] =
             buffed[i] && sw.focus
               ? focusTarget(i)
-              : herded[i] && herdRescue && (riddenBy[s] as number) > 0
+              : herdLayer && herded[i] && herdRescue && (riddenBy[s] as number) > 0
                 ? rescueTarget(i)
                 : nearestEnemy(i);
           retarget[i] = F.retarget;
@@ -1384,7 +1442,6 @@ export function simulateFreeBattle(
         cd[i] = (cd[i] as number) - DT;
         if ((cd[i] as number) <= 0) {
           striker = i;
-          strikerRescues = herded[i] === 1 && herdRescue;
           enemyOff = offOf(e);
           scratch[ENEMY_R] = radius[e] as number;
           best = -1;
@@ -1393,7 +1450,7 @@ export function simulateFreeBattle(
             x[i] as number,
             y[i] as number,
             (reach[i] as number) + scratch[ENEMY_R],
-            strikeVisit,
+            herdLayer && herdRescue && herded[i] === 1 ? strikeVisitRescue : strikeVisit,
           );
           if (best >= 0) {
             const j = best;
@@ -1615,19 +1672,36 @@ export function simulateFreeBattle(
       }
       routedNow.fill(0);
     }
-    if (layer) {
+    if (buffLayer) {
       for (let i = 0; i < n; i++) {
         const s = side[i] as number;
-        if ((!social[s] && !herd[s]) || (state[i] as number) >= FreeState.Routed) continue;
+        if (!social[s] || (state[i] as number) >= FreeState.Routed) continue;
         activeTicks[s] = (activeTicks[s] as number) + 1;
-        if (buffed[i] || herded[i]) buffTicks[s] = (buffTicks[s] as number) + 1;
+        if (buffed[i]) buffTicks[s] = (buffTicks[s] as number) + 1;
       }
       for (let s = 0; s < 2; s++) {
-        if (!social[s] && !herd[s]) continue;
+        if (!social[s]) continue;
         let any = false;
         for (let k = 0; k < cntOf(s) && !any; k++) {
           const j = offOf(s) + k;
-          any = (buffed[j] === 1 || herded[j] === 1) && (state[j] as number) < FreeState.Routed;
+          any = buffed[j] === 1 && (state[j] as number) < FreeState.Routed;
+        }
+        if (any) anyTicks[s] = (anyTicks[s] as number) + 1;
+      }
+    }
+    if (herdLayer) {
+      for (let i = 0; i < n; i++) {
+        const s = side[i] as number;
+        if (!herd[s] || (state[i] as number) >= FreeState.Routed) continue;
+        activeTicks[s] = (activeTicks[s] as number) + 1;
+        if (herded[i]) buffTicks[s] = (buffTicks[s] as number) + 1;
+      }
+      for (let s = 0; s < 2; s++) {
+        if (!herd[s]) continue;
+        let any = false;
+        for (let k = 0; k < cntOf(s) && !any; k++) {
+          const j = offOf(s) + k;
+          any = herded[j] === 1 && (state[j] as number) < FreeState.Routed;
         }
         if (any) anyTicks[s] = (anyTicks[s] as number) + 1;
       }
