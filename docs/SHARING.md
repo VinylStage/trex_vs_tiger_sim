@@ -10,6 +10,7 @@ Issue #51. Three ways to hand something on, all generated in the browser:
 | Result card            | PNG, 1080×1920 story or 1080×1080 square                                                        | rendered snapshot        | `src/ui/result-card.ts`                                                               |
 | Text share             | Wordle-style emoji text                                                                         | snapshot + result link   | `src/share/result-text.ts`                                                            |
 | Link preview (crawler) | rewritten `og:*` / `twitter:*` text on `/r/`                                                    | snapshot text            | `src/share/result-function.ts`, [ADR-0006](adr/0006-pages-function-share-previews.md) |
+| Cup link               | `/play/#cup=<payload>`, result page `/r/?c=<payload>` ([Cup links](#cup-links))                 | cup spec + inputs        | `src/share/cup-codec.ts`, `src/ui/cup/`                                               |
 
 The DOM-free core (`config-code.ts`, `result-codec.ts`, `result-text.ts`, `messages.ts`, `baseline.ts`) is shared by the simulator, the result page and the Pages Function, so all three accept and describe exactly the same links. Strings for these features live in `src/share/messages-ko.ts` and `messages-en.ts` (read through `sm()` in `src/share/messages.ts`), not in the app dictionaries, so the Function and the result page get only what they need; species names still come from the app dictionaries (`src/i18n/ko.ts`, `en.ts`). Each result page bundles only its own language (`src/share/result-page-ko.ts`, `-en.ts`, #79); the Function registers both.
 
@@ -217,6 +218,36 @@ Wording: the sides are named by species ("호랑이 1 vs 사자 1 — 호랑이 
 - Body: winner and win % as the `<h1>`, outcome tier, ± points vs the default matchup, matchup line, a win bar (CSSOM widths, no inline style attributes), the three rates with CIs, the optional means, the snapshot note, **Run it yourself**, **Try your own** (`/play/` or `/en/play/`), the card picker and buttons **Save image**, **Share**, **Copy link**, **Share as text**.
 - The language link in the header keeps the query (`/r/?r=…` ↔ `/en/r/?r=…`).
 - Mobile first: no horizontal overflow at 320 px (checked with Playwright at 320, 390 and 1280 px).
+
+## Cup links
+
+#277, [RENEWAL-1.0 §10.3](design/RENEWAL-1.0.md#103-intervention-log-and-share-link-versioning), [CUP.md §14](CUP.md#14-cup-link-and-bracket-card). One link reproduces every battle of an Animal Cup.
+
+**Payload** (`src/share/cup-codec.ts`, base64url of JSON, the §10.3 shape plus `cv`):
+
+```json
+{"v":3,"m":"cup","cv":1,"mv":5,"f":"std16","d":"live","e":[["trex",1],["raptor",12],…],"seed":2302480421,
+ "x":[[0,[[812,8,0]],[0]],[1,[],[]],…],"w":[0,3,4,6,8,11,12,14,0,4,8,12,0,8,0]}
+```
+
+| Key         | Meaning                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v`, `m`    | payload version 3 and the mode marker `"cup"`                                                                                                         |
+| `cv`        | **cup rules version** (`CUP_RULES_VERSION`, 1): the bracket shapes, seeds, live-run draw, batch size, tiebreak and event-match offer it replays under |
+| `mv`        | the free model version every battle runs under (the cup's, fixed at creation)                                                                         |
+| `f`, `d`    | format (`std16`, `q8`, `q8bo3`, `long`) and decider (`live`, `pick`)                                                                                  |
+| `e`, `seed` | entries `[species, count]` in bracket order, and the cup seed                                                                                         |
+| `x`         | one entry per played battle: `[battle, iv, rr]`, plus `cnt` (`[side, count]` or `null`) and `pick` when present; `battle` equals the position         |
+| `w`         | the winning entry of every match (`null` while undecided): **a checksum only**                                                                        |
+
+- **Versioning.** A change to anything the cup replays beyond the engine and the entries bumps `cv`: the bracket shape of a format, `CUP_BATCH_RUNS`, the match seed or live-run derivation, the tiebreak salt or order, `STRENGTH_TIE`, the event-match offer. An engine change bumps `mv` as for every free link ([Model version](#model-version-mv)). A build refuses a link whose `cv` or `mv` is newer than it runs (`newer`: "made with a newer version", never replayed under the wrong rules). An older `cv` would be replayed under its own rules, kept beside the new ones, as old model versions are; there is only `cv` 1 so far.
+- **Validation.** Length ≤ `MAX_SHARE_LENGTH` (8192), base64url, JSON, the shape, `isCupSpec`, every `x` entry through `isBattleInput` with the decider (the pick format needs every pick), at most three battles per match, and `w` consistent with the bracket (`winnersConsistent`: each winner an entrant of its match as the earlier winners place them, nothing decided after an undecided match). Anything else is one error for the whole link.
+- **Size.** A finished Standard 16 cup with a card per battle is about 1 KB; the longest `long` cup with 4 cards per battle stays under half the limit (`tests/cup-link.test.ts`).
+- **Opening on `/play/`.** `#cup=<payload>` opens the cup over the app (`cupFragment`), re-simulates every battle in order on the live worker (with the batch where the tiebreak needs it) through the cup model, and compares the winners with `w`: "같습니다 / matches" or "다릅니다 / differ". Then the champion and the bracket; selecting a match replays its battles in Live battle mode under the recorded cards. The address keeps the link while it is shown; **새 대회 / New cup** sets `#cup=play`.
+- **Result page `/r/?c=<payload>`.** The result page loads a chunk of its own for `c` (`src/ui/cup/cup-result.ts`) and shows the record without simulating: the champion as the `<h1>`, the bracket from `w` with species icons, the bracket result card ([Result card](#result-card) sizes and palette, PNG, story or square) with save, share and copy, and **대회 다시 보기 / Replay the cup** (the `/play/` link above). The Pages Function previews it as "동물 최강전 · 우승 …" (`src/share/cup-meta.ts`, imported by the Function only).
+- **From the cup.** The result and champion beats carry **대회 링크 복사 / Copy cup link** and **결과 카드 / Result card** (opens `/r/?c=` in a new tab).
+- **Not encoded.** Viewer names (none exist yet) and the beat timings.
+- **Test.** `tests/cup-link.test.ts` plays a Standard 16 cup, a Quick 8 best-of-3 cup and a Quick 8 opinion-pick cup with a count override on the free engine with a card in every battle, encodes each, decodes it and replays it from the link alone: the same log, the same games and the same winners.
 
 ## Outcome tiers
 

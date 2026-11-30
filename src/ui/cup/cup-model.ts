@@ -2,6 +2,7 @@ import { FreeOutcome, type FreeRunSummary } from '../../sim/free/engine';
 import { BRACKETS, bracketMatches } from '../../sim/cup/bracket';
 import {
   matchBestOf,
+  type MatchView,
   type CupBattleSlot,
   type CupEntry,
   type CupSpec,
@@ -117,4 +118,34 @@ export function upcomingPairs(
     for (const b of options(1)) out.push({ matchIndex: next.matchIndex, entrants: [a, b] });
   }
   return out;
+}
+
+/**
+ * A bracket view from a winner checksum alone (a cup link's `w`, the result page): entrants and
+ * winners, no games. Enough for `renderBracket`, which shows no score without games.
+ */
+export function viewFromWinners(spec: CupSpec, w: readonly (number | null)[]): CupView {
+  const matches: MatchView[] = [];
+  for (const m of bracketMatches(spec.format)) {
+    const entrant = (k: 0 | 1): number | null => {
+      const f = m.feeds[k];
+      return f.kind === 'entry' ? f.entry : (matches[f.match]?.winner ?? null);
+    };
+    matches.push({
+      matchIndex: m.matchIndex,
+      round: m.round,
+      slot: m.slot,
+      bestOf: matchBestOf(spec.decider, m.bestOf),
+      entrants: [entrant(0), entrant(1)],
+      games: [],
+      wins: [0, 0],
+      winner: w[m.matchIndex] ?? null,
+    });
+  }
+  return {
+    matches,
+    next: null,
+    champion: matches[matches.length - 1]?.winner ?? null,
+    agreement: { agree: 0, total: 0 },
+  };
 }

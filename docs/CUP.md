@@ -1,6 +1,6 @@
 # Animal Cup model (동물 최강전)
 
-The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). The cup link, the banners and checkpoint storage are later M5 items (epic #128) that build on it.
+The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). A cup link reproduces every battle and has a bracket result card (#277, [§14](#14-cup-link-and-bracket-card)). The banners and checkpoint storage are later M5 items (epic #128) that build on it.
 
 The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and the bracket choices of [§11](#11-curated-brackets) (grouped order, _H. erectus_ left out, the rout-override rule) on 2026-11-30.
 
@@ -19,6 +19,7 @@ The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and th
 - [11. Curated brackets](#11-curated-brackets)
 - [12. Cup runner on /play/](#12-cup-runner-on-play)
 - [13. Length presets](#13-length-presets)
+- [14. Cup link and bracket card](#14-cup-link-and-bracket-card)
 
 ## 1. Modules
 
@@ -321,3 +322,13 @@ These fill gaps in the design and are recorded in [IMPLEMENTATION_AUDIT.md](../I
 The page shows the rounded minutes and the expected battles from the table `CUP_LENGTHS`; `tests/cup-lengths.test.ts` recomputes both from the fixture and fails when a list, a beat length or the measurement changes without the table. A new model version's fixture therefore updates the estimates in the same change.
 
 **Against the dry run and §4.2.** The dry run's Standard 16 cup took 38.8 min for 17 battles without setup and ceremony, 2.3 min per battle; the estimate's 44 min is 16.4 battles at 2.4 min plus 4 min. Standard and Long are close to §4.2's estimates. Short (21 against 15 min) and the variant (42 against 28 min) are longer: §4.2 gave Quick 8 shorter beats (1.4–1.6 min per battle), while the runner uses the same beats for every preset. The expected battle counts are close to the design's (variant 15.8 against 17.5: the measured Quick 8 pairs are lopsided after the first round, so most later series end 2–0). Shorter beats for 짧게 would be a later change of `BEAT_MS`.
+
+## 14. Cup link and bracket card
+
+#277. The payload, its validation and its versioning are in [SHARING.md, Cup links](SHARING.md#cup-links); this section is what it means for the cup.
+
+- **What reproduces.** The [reproduction contract](#8-reproduction-contract) made concrete: the link carries the spec and every battle's inputs (`x`), and the battles are re-simulated from them. The winners `w` are only a checksum, compared after the replay. Anything the runner adds that is not derived from the seed would have to be in `x`; the event-match offer and the live run are derived, so they are not.
+- **Rules version `cv`.** The cup reproduces under more than the engine: `CUP_BATCH_RUNS` (the live run is a run of that batch), the derivation of the match seed, the live run and the coin, the tiebreak's order and `STRENGTH_TIE`, the bracket shapes, and the event-match rule. They are cup rules version 1. A change to any of them is a new `cv`, and a build keeps every older `cv` it can replay, as model versions are kept (ADR-0008).
+- **Opening a link** re-simulates each battle on the live worker, in order, through `recordBattle`; a drawn battle near even asks for the batch, as in play. The check is the whole bracket at once: every winner equal to `w`, or the "다릅니다" notice.
+- **Bracket view** (`src/ui/cup/bracket-view.ts`): one column per round on wide screens, stacked on narrow ones, each match with both teams, their species icons (#172, decorative) and the series score; the winner bold with a check mark. In a link, a played match is a button that replays its battles.
+- **Bracket result card** (`src/ui/cup/cup-card.ts`): the result card's sizes, palette, fonts and safe zones; brand, title, the list and format, the champion, then the last rounds that fit (story: the last three, square: the last two) with each winner marked, the disclaimer and the domain. No species icons, like every share card (docs/ICONS.md). It is drawn from `w`, so the result page never simulates.

@@ -708,7 +708,14 @@ export function startApp(root: HTMLElement): void {
   const mainEl = root.querySelector<HTMLElement>('#main');
   function loadCup(): Promise<CupMode> {
     cupMode ??= import('./cup/cup-mode').then(({ createCupMode }) => {
-      const c = createCupMode({ pool, showToast, onExit: closeCup });
+      const c = createCupMode({
+        pool,
+        showToast,
+        onExit: closeCup,
+        setAddress: (hash) => {
+          if (location.hash !== hash) history.replaceState(history.state, '', hash);
+        },
+      });
       mainEl?.prepend(c.el);
       return c;
     });
@@ -725,9 +732,13 @@ export function startApp(root: HTMLElement): void {
     holdNewerLink(false);
     c.el.hidden = false;
     applyMode();
-    if (cupFragment(location.hash) !== 'play') {
-      history.replaceState(history.state, '', '#cup=play');
+    // A cup link (#277) keeps its address while it is shown, so a reload reopens it.
+    const fragment = cupFragment(location.hash);
+    if (fragment !== null && fragment !== '' && fragment !== 'play') {
+      c.openLink(fragment);
+      return;
     }
+    if (fragment !== 'play') history.replaceState(history.state, '', '#cup=play');
     c.open();
   }
   function closeCup(): void {
