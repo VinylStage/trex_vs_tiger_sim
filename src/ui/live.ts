@@ -4,6 +4,7 @@ import { aggregateFree } from '../sim/free/aggregate';
 import { CARD_IDS, drawCards } from '../sim/free/cards';
 import type { FreeConfig } from '../sim/free/config';
 import type { FreeRunSummary, FreeTrace } from '../sim/free/engine';
+import type { FreeSpeciesId } from '../sim/free/species';
 import { spliceForkTrace } from '../sim/free/fork';
 import type { Intervention } from '../sim/free/interventions';
 import {
@@ -185,6 +186,10 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   );
   el.hidden = true;
 
+  const sidesOf = (c: FreeConfig): [FreeSpeciesId, FreeSpeciesId] => [
+    c.sides[0].species,
+    c.sides[1].species,
+  ];
   const names = (c: FreeConfig): [string, string] => [
     teamLabel(c.sides[0].species, c.sides[0].count),
     teamLabel(c.sides[1].species, c.sides[1].count),
@@ -385,7 +390,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     clear(offerSlot);
     offer = null;
     m.baseSpeed = autoSpeed(duration(m.trace));
-    view.load(m.trace, names(m.config));
+    view.load(m.trace, names(m.config), { species: sidesOf(m.config) });
     view.setSpeed(m.baseSpeed);
     armPause(m);
     setStatus(null);
@@ -562,7 +567,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
         return;
       }
       phase = 'playing';
-      view.load(m.trace, sideNames, { startAt: time });
+      view.load(m.trace, sideNames, { startAt: time, species: sidesOf(m.config) });
       if (scale !== undefined && c.side !== 2) view.setGlyphScale(c.side, scale);
       m.baseSpeed = autoSpeed(duration(m.trace) - time);
       view.stopAt(null);

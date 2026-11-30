@@ -168,3 +168,26 @@
 .mk-buff {
   background: var(--accent);
 }
+
+/* Species character icons (#172, docs/ICONS.md): the matchup header of Simple and the verdict
+   header. Decorative; the size comes from the width/height attributes, so loading shifts nothing. */
+.matchup-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.matchup-icons .species-icon {
+  display: block;
+}
+
+.matchup-icons-vs {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.verdict-matchup {
+  margin-bottom: 8px;
+}

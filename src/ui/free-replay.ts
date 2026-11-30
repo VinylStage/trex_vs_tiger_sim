@@ -1,7 +1,9 @@
 import { FreeState, type FreeTrace } from '../sim/free/engine';
+import type { FreeSpeciesId } from '../sim/free/species';
 import { h, uniqueId } from './dom';
 import { formatDuration, formatFixed } from './format';
 import { t } from './i18n';
+import { speciesIconEl } from './species-icons';
 import { makeViewport, type Viewport } from './replay/draw';
 import {
   FreeWorld,
@@ -76,6 +78,11 @@ export interface FreeLoadOptions {
    * `autoplay` is not consulted then.
    */
   startAt?: number;
+  /**
+   * The species of the two sides, for the small character icon next to each side's glyph in the
+   * legend (#172). The canvas itself stays abstract. Without it the legend shows glyphs only.
+   */
+  species?: readonly [FreeSpeciesId, FreeSpeciesId];
 }
 
 /** What `load` does to the view state; pure, so the no-options path is pinned by a test. */
@@ -141,6 +148,7 @@ export class FreeReplayView {
   /** Render-only glyph size factor per side (the Giant card, #177); physics is untouched. */
   private glyphScale: [number, number] = [1, 1];
   private sideNames: [string, string] = ['', ''];
+  private sideSpecies: readonly [FreeSpeciesId, FreeSpeciesId] | null = null;
   private time = 0;
   private playing = false;
   private readonly autoPause = new AutoPause();
@@ -294,6 +302,7 @@ export class FreeReplayView {
     });
     this.world = world;
     this.sideNames = sideNames;
+    this.sideSpecies = opts.species ?? null;
     this.time = plan.time;
     world.update(plan.time);
     this.slider.max = String(world.duration);
@@ -745,7 +754,12 @@ export class FreeReplayView {
   private buildLegend(): void {
     const w = this.world;
     const theme = this.theme ?? readReplayTheme();
-    const items: { label: string; paint: (ctx: CanvasRenderingContext2D) => void }[] = [];
+    const items: {
+      label: string;
+      paint: (ctx: CanvasRenderingContext2D) => void;
+      /** A side row's species: its character icon follows the glyph (#172). */
+      species?: FreeSpeciesId;
+    }[] = [];
     const glyph = (
       ctx: CanvasRenderingContext2D,
       g: FreeSideGlyph,
@@ -768,7 +782,12 @@ export class FreeReplayView {
     for (const s of sides) {
       const g = (w as FreeWorld).glyphs[s];
       const color = s === 0 ? theme.heavy : theme.pack;
-      items.push({ label: this.sideNames[s], paint: (ctx) => glyph(ctx, g, color, 'fill') });
+      const species = this.sideSpecies?.[s];
+      items.push({
+        label: this.sideNames[s],
+        paint: (ctx) => glyph(ctx, g, color, 'fill'),
+        ...(species ? { species } : {}),
+      });
     }
     if (w) {
       const g = w.glyphs[0];
@@ -821,7 +840,13 @@ export class FreeReplayView {
           ctx.fillRect(0, 0, 30, 18);
           it.paint(ctx);
         }
-        return h('li', {}, c, h('span', { text: it.label }));
+        return h(
+          'li',
+          {},
+          c,
+          it.species ? speciesIconEl(it.species, 18, 'legend-species-icon') : null,
+          h('span', { text: it.label }),
+        );
       }),
     );
   }
