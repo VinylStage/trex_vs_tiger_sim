@@ -60,7 +60,7 @@ export interface PatchNote {
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
     version: '0.2.31',
-    date: '2026-12-01',
+    date: '2026-11-30',
     title: {
       ko: '동물마다 얼굴이 생기고, 초식동물 무리가 서로를 지켜요 🐘',
       en: 'Every animal gets a face, and herds now stand up for each other 🐘',
