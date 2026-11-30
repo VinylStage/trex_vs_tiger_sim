@@ -244,7 +244,7 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 #275, design §4.2; owner decisions R7 and R31. Details in [CUP.md §12](CUP.md#12-cup-runner-on-play).
 
 - **Where.** **동물 최강전 / Animal Cup** in the app header (before **설정 링크 복사**) opens the cup over the Simple and Advanced views (`src/ui/cup/`, a lazy chunk warmed on hover); the address is `#cup=play` while it is open, so a reload reopens it. **나가기 / Leave** returns to Simple. The settings-link button and the cup button are hidden while the cup is shown.
-- **Setup.** Bracket (Standard 16 or Quick 8), format, decider (one live battle, or opinion pick), a fresh seed, and the bracket preview with each entrant's species icon.
+- **Setup.** Length (짧게 · 기본 · 길게 and the Quick 8 best-of-3 variant, each with its estimate, "기본 · 약 40분", #276, [CUP.md §13](CUP.md#13-length-presets)), decider (one live battle, or opinion pick), a fresh seed, and the bracket preview with each entrant's species icon.
 - **Play.** Beats with a running countdown: intro and prediction (30 s, 예상 승률 from the 100-run batch), the battle in Live battle mode (embedded: no Close, New battle, Start, what-if pack, share or banners), the card pause (20 s, then no card), result (15 s, 판정승 only for a drawn battle), recap (10 s, the bracket), then the champion. The next match's batch runs on the workers while a match plays.
 - **Text.** The required "가상 시뮬레이션 · 실제 동물 싸움과 무관 / Simulation only, not real animal fighting" line sits under the title (design §3.3). Words: `cup.open` in both dictionaries, the rest in `src/ui/cup/cup-words.ts`, checked against the banned-words list (`tests/cup-runner.test.ts`).
 
