@@ -57,6 +57,7 @@ Node: see `.node-version` (24).
 | [docs/STREAMING.md](docs/STREAMING.md)             | Streaming setup (Korean): OBS, legibility, viewer formats, checklist      |
 | [docs/VERSIONING.md](docs/VERSIONING.md)           | Version badge, update detection, cache/storage reset                      |
 | [docs/BRANDING.md](docs/BRANDING.md)               | Title, OG cards, icon set and how to re-render them                       |
+| [docs/ICONS.md](docs/ICONS.md)                     | Species character icons: scope, style sheet, palette, do and don't        |
 | [docs/ADSENSE.md](docs/ADSENSE.md)                 | AdSense readiness gates, owner actions, checklist                         |
 | [docs/research/](docs/research/README.md)          | Research records (UX, performance, SEO/GEO, AdSense, species, animation)  |
 | [ROADMAP.md](ROADMAP.md)                           | Planned work                                                              |

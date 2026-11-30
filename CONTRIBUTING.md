@@ -59,6 +59,7 @@ Do:
 - Keep the educational disclaimer, including that the site does not promote or endorse real animal fighting.
 - Use neutral, technical words: 전투 불능 / incapacitated, 이탈 / fled, 교전 / engagement, 물기 판정 / bite check.
 - Draw agents as abstract glyphs only (dots, triangles, diamonds, rings, arrows, lines, squares). Mark incapacitated agents with a grey cross or a fade.
+- Species character icons are for UI chrome only (species guide, Simple picker and matchup header, verdict header, replay legend) and follow [docs/ICONS.md](docs/ICONS.md): friendly faces, no teeth, claws, attack poses, blood or weapons.
 
 Do not:
 
