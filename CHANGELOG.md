@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.31](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.30...trex-vs-tiger-sim-v0.2.31) (2026-11-30)
+
+
+### Features
+
+* **bench:** live re-simulation benchmark kit at /bench/ ([#191](https://github.com/VinylStage/trex_vs_tiger_sim/issues/191)) ([#260](https://github.com/VinylStage/trex_vs_tiger_sim/issues/260)) ([d90a036](https://github.com/VinylStage/trex_vs_tiger_sim/commit/d90a036d068b63aeb3b67792b831d620779fd94d))
+* **sim:** free model 5, hominin hit morale and herd defence ([#167](https://github.com/VinylStage/trex_vs_tiger_sim/issues/167), [#72](https://github.com/VinylStage/trex_vs_tiger_sim/issues/72)) ([#268](https://github.com/VinylStage/trex_vs_tiger_sim/issues/268)) ([88aef8d](https://github.com/VinylStage/trex_vs_tiger_sim/commit/88aef8d4486d96539470c9cf1f48553e4da728a9))
+* **sim:** pure cup model, seeds, deciders, tiebreak and opinion picks ([#266](https://github.com/VinylStage/trex_vs_tiger_sim/issues/266)) ([#267](https://github.com/VinylStage/trex_vs_tiger_sim/issues/267)) ([c76741f](https://github.com/VinylStage/trex_vs_tiger_sim/commit/c76741ff440df62e683be1f1818e60607cb11c3e))
+* **ui:** cute character icon per species ([#172](https://github.com/VinylStage/trex_vs_tiger_sim/issues/172)) ([#265](https://github.com/VinylStage/trex_vs_tiger_sim/issues/265)) ([5e5d3bd](https://github.com/VinylStage/trex_vs_tiger_sim/commit/5e5d3bd18e6bcb1e7e8f70ae5726c675fb0729c3))
+
 ## [0.2.30](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.29...trex-vs-tiger-sim-v0.2.30) (2026-11-19)
 
 
