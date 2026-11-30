@@ -42,7 +42,9 @@ import { BANNER_KEYS } from '../live-model';
 import { createLiveMode, type LiveEnd, type LiveMode } from '../live';
 import { Priority, type SimPool } from '../pool';
 import { matchupIconsEl, speciesIconEl } from '../species-icons';
+import { localStorageOrNull } from '../../pages/legacy-storage';
 import { renderBracket } from './bracket-view';
+import { clearCheckpoint, readCheckpoint, writeCheckpoint } from './cup-store';
 import { CUP_LENGTHS, DEFAULT_LENGTH, LENGTH_PRESETS } from './cup-estimate';
 import {
   BEAT_MS,
@@ -139,6 +141,7 @@ function battlesText(format: CupFormat, decider: CupDecider): string {
 
 export function createCupMode(opts: CupModeOptions): CupMode {
   const { pool } = opts;
+  const storage = localStorageOrNull();
   let format: CupFormat = LENGTH_PRESETS.find((p) => p.id === DEFAULT_LENGTH)?.format ?? 'std16';
   let decider: CupDecider = 'live';
   let seed = newSeed();
@@ -351,6 +354,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
 
   function renderSetup(): void {
     setBeat('setup');
+    redraw = null;
     slot = null;
     const lang = getLang();
     const preview = createCup({ format, decider, entries: curatedEntries(format), seed });
@@ -413,6 +417,84 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     durations.clear();
     recapSlot = null;
     state = createCup({ format, decider, entries: curatedEntries(format), seed });
+    writeCheckpoint(storage, state);
+    nextBattle();
+  }
+
+  // ------------------------------------------------------------------ checkpoint (#279)
+
+  /**
+   * The setup, or first the saved cup: resume it at its next battle or start over. A checkpoint
+   * that does not validate is never half-loaded; the page says so and offers to start over.
+   */
+  function renderEntry(): void {
+    const cp = readCheckpoint(storage);
+    if (cp.kind === 'none') {
+      renderSetup();
+      return;
+    }
+    setBeat('setup');
+    bracketBox.hidden = true;
+    const restart = h('button', {
+      class: cp.kind === 'ok' ? 'btn' : 'btn btn-primary',
+      text: ct('cup.resume.restart'),
+      attrs: { type: 'button', 'data-cup-restart': '' },
+    });
+    restart.addEventListener('click', () => {
+      clearCheckpoint(storage);
+      renderSetup();
+    });
+    if (cp.kind === 'unreadable') {
+      show(
+        h('p', { class: 'cup-status cup-error', text: ct('cup.resume.unreadable') }),
+        h('div', { class: 'cup-actions' }, restart),
+      );
+      redraw = renderEntry;
+      return;
+    }
+    const s = cp.state;
+    const view = viewCup(s);
+    const preset = LENGTH_PRESETS.find((p) => p.format === s.spec.format);
+    const resume = h('button', {
+      class: 'btn btn-primary',
+      text: ct('cup.resume.go'),
+      attrs: { type: 'button', 'data-cup-resume': '' },
+    });
+    resume.addEventListener('click', () => resumeCup(s));
+    show(
+      h('p', {
+        class: 'cup-status',
+        text: ct('cup.resume.found', {
+          length: preset ? ct(`cup.length.${preset.id}`) : s.spec.format,
+          done: s.log.length,
+        }),
+      }),
+      view.next
+        ? h('p', {
+            class: 'cup-next-match',
+            text: ct('cup.resume.next', {
+              match: matchTitle(s, view.next.matchIndex),
+              a: nameOf(s, view.next.entrants[0]),
+              b: nameOf(s, view.next.entrants[1]),
+            }),
+          })
+        : null,
+      h('p', { class: 'cup-basis', text: ct('cup.resume.note') }),
+      h('div', { class: 'cup-actions' }, resume, restart),
+      renderBracket(s.spec, view, { current: view.next?.matchIndex ?? null }),
+    );
+    redraw = renderEntry;
+  }
+
+  function resumeCup(s: CupState): void {
+    opts.setAddress('#cup=play');
+    banners.clear();
+    durations.clear();
+    recapSlot = null;
+    format = s.spec.format;
+    decider = s.spec.decider;
+    seed = s.spec.seed;
+    state = s;
     nextBattle();
   }
 
@@ -719,6 +801,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       return;
     }
     state = next;
+    writeCheckpoint(storage, next);
     const my = token;
     void bannersOf(next, sl, b, end.trace, end.log).then(
       (list) => {
@@ -962,6 +1045,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   function showChampion(s: CupState, view: CupView): void {
     token++;
     stopTimer();
+    // A finished cup is not resumed; its link keeps it.
+    clearCheckpoint(storage);
     slot = null;
     setBeat('champion');
     bracketBox.hidden = true;
@@ -1075,7 +1160,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       seed = newSeed();
       live?.close();
       opts.setAddress('#cup=play');
-      renderSetup();
+      renderEntry();
     });
     return h('div', { class: 'cup-actions' }, b);
   }
@@ -1179,7 +1264,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     titleEl.textContent = ct('cup.title');
     exitBtn.textContent = ct('cup.exit');
     disclaimer.textContent = ct('cup.disclaimer');
-    if (beat === 'setup') renderSetup();
+    if (beat === 'setup') (redraw === renderEntry ? renderEntry : renderSetup)();
     else if (beat === 'prep') renderPrep();
     else if (beat === 'error') renderError();
     else if (beat === 'intro' || beat === 'wait') rerenderIntro();
@@ -1206,7 +1291,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   return {
     el,
     open() {
-      if (beat === 'setup') renderSetup();
+      if (beat === 'setup') renderEntry();
       el.scrollIntoView({ block: 'start' });
     },
     openLink(text) {

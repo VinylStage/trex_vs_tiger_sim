@@ -1,6 +1,6 @@
 # Animal Cup model (동물 최강전)
 
-The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). A cup link reproduces every battle and has a bracket result card (#277, [§14](#14-cup-link-and-bracket-card)). Its banners, late-joiner strip and recap card are rules over reproducible data (#278, [§15](#15-banners-late-joiner-strip-and-recap-card)). Checkpoint storage is a later M5 item (epic #128).
+The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). A cup link reproduces every battle and has a bracket result card (#277, [§14](#14-cup-link-and-bracket-card)). Its banners, late-joiner strip and recap card are rules over reproducible data (#278, [§15](#15-banners-late-joiner-strip-and-recap-card)). A checkpoint in `localStorage` resumes a cup after a reload (#279, [§16](#16-checkpoint-and-resume)).
 
 The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and the bracket choices of [§11](#11-curated-brackets) (grouped order, _H. erectus_ left out, the rout-override rule) on 2026-11-30.
 
@@ -21,6 +21,7 @@ The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and th
 - [13. Length presets](#13-length-presets)
 - [14. Cup link and bracket card](#14-cup-link-and-bracket-card)
 - [15. Banners, late-joiner strip and recap card](#15-banners-late-joiner-strip-and-recap-card)
+- [16. Checkpoint and resume](#16-checkpoint-and-resume)
 
 ## 1. Modules
 
@@ -361,3 +362,14 @@ The page shows the rounded minutes and the expected battles from the table `CUP_
 ### 15.3 Late-joiner strip
 
 A line under the disclaimer for viewers who join mid-stream, rebuilt on every beat (`renderStrip`): "동물 최강전 · {round and match} · {A} vs {B}" (a best-of series as "{A} 1 : 0 {B}") " · {n}경기 치름 · 직전 승자 {team}". Shown from the first match to the last result; hidden in the setup, the champion beat and a link view.
+
+## 16. Checkpoint and resume
+
+#279, RENEWAL-1.0 §11 M5 ("`localStorage` with try/catch"). `src/ui/cup/cup-store.ts`.
+
+- **What is stored.** One `localStorage` key, `trexsim.cup`: `{"v":1,"state":<CupState>}`, the model's state ([§6](#6-cup-state): the spec and the log of played battles with their inputs and results). Nothing else: batches, banners and the beat are derived again. Viewer names are never stored (none exist yet; R9 keeps them out of links and the checkpoint alike).
+- **When.** Written when a cup starts and after every recorded battle; removed when the champion is shown or the streamer picks **새로 시작 / Start over**. **나가기 / Leave** keeps it, so the cup can be resumed later. A cup link (`#cup=<payload>`) never reads or writes it.
+- **Resume.** Opening the cup (the header button, or `#cup=play` after a reload) reads the key. A valid checkpoint offers **이어하기 / Resume** and **새로 시작 / Start over** with the length, the battles played, the next match and the bracket. Resume continues at the next battle: its batch is computed again, and a battle that was playing when the page went away starts again from its intro. The state is the model's, so the resumed cup reproduces the same results and its link is the same as if it had never stopped.
+- **Corrupt or old.** `readCheckpoint` re-validates the stored text: the envelope version, then `parseCupState`, which checks the state version and the spec (a model version this build does not run fails `isCupSpec`) and replays every record through `recordBattle`. Anything that fails is reported as unreadable, never half-loaded: the page says the saved cup cannot be read and offers only **새로 시작**, which removes it. A different envelope version is never migrated in place.
+- **Blocked storage.** Every access is inside try/catch (`localStorageOrNull`); with storage blocked or full the cup plays as before and simply cannot be resumed.
+- **Tests.** `tests/cup-store.test.ts` (round trip, corrupt JSON, other versions, a record that does not validate, too many battles, a newer model, blocked storage); the browser check in the #279 PR plays part of a cup, reloads, resumes and finishes it.

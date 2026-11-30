@@ -72,6 +72,14 @@ const ko = {
   'cup.tbd': '미정',
   'cup.failed': '전투를 준비하지 못했습니다: {msg}',
   'cup.retry': '다시 시도',
+  'cup.resume.found': '저장된 대회가 있습니다: {length} · {done}경기 치름.',
+  'cup.resume.next': '다음 경기: {match} · {a} 대 {b}',
+  'cup.resume.go': '이어하기',
+  'cup.resume.restart': '새로 시작',
+  'cup.resume.unreadable':
+    '저장된 대회를 읽을 수 없습니다. 손상되었거나 다른 버전에서 저장된 것 같습니다. 새로 시작해 주세요.',
+  'cup.resume.note':
+    '대회 진행 상황은 이 브라우저에만 저장됩니다. 하던 경기는 소개부터 다시 시작합니다.',
   'cup.strip.played': '{n}경기 치름',
   'cup.strip.last': '직전 승자 {name}',
   'cup.recap.last': '방금 경기',
@@ -177,6 +185,14 @@ const en: Readonly<Record<CupKey, string>> = {
   'cup.tbd': 'TBD',
   'cup.failed': 'The battle could not be prepared: {msg}',
   'cup.retry': 'Try again',
+  'cup.resume.found': 'A saved cup is waiting: {length} · {done} battles played.',
+  'cup.resume.next': 'Next: {match} · {a} vs {b}',
+  'cup.resume.go': 'Resume',
+  'cup.resume.restart': 'Start over',
+  'cup.resume.unreadable':
+    'The saved cup cannot be read. It is damaged or was saved by another version. Please start over.',
+  'cup.resume.note':
+    'Progress is saved in this browser only. The match that was on starts again from its intro.',
   'cup.strip.played': '{n} battles played',
   'cup.strip.last': 'last winner {name}',
   'cup.recap.last': 'Just played',
