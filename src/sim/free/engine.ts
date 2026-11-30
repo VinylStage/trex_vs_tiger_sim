@@ -733,16 +733,25 @@ export function simulateFreeBattle(
   // Active agents per coarse cell of size R_coh, rebuilt on refresh ticks: an empty 3×3 block
   // around an agent proves there is no ally within R_coh (exact reject, design §7).
   const cohFields = [makeField(groupR[0] as number), makeField(groupR[1] as number)];
+  // Cells filled on the previous tick, so a refill clears only those instead of the whole field
+  // (up to 256 × 256 cells; a herd's 30 m radius gives 400 per side). Same counts, fewer writes.
+  const cohTouched = [new Int32Array(nA), new Int32Array(nB)];
+  const cohTouchedN = [0, 0];
   const fillCohesion = (s: number): void => {
     const f = cohFields[s] as (typeof cohFields)[0];
-    f.counts.fill(0);
+    const touched = cohTouched[s] as Int32Array;
+    let m = cohTouchedN[s] as number;
+    for (let t = 0; t < m; t++) f.counts[touched[t] as number] = 0;
+    m = 0;
     const off = offOf(s);
     for (let k = 0; k < cntOf(s); k++) {
       const i = off + k;
       if ((state[i] as number) >= FreeState.Routed) continue;
       const c = cellOf(y[i] as number, f) * f.cols + cellOf(x[i] as number, f);
+      if (f.counts[c] === 0) touched[m++] = c;
       f.counts[c] = (f.counts[c] as number) + 1;
     }
+    cohTouchedN[s] = m;
   };
   const blockCount = (i: number, f: (typeof cohFields)[0]): number => {
     const cx = cellOf(x[i] as number, f);
