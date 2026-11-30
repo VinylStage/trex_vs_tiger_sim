@@ -50,6 +50,7 @@ Node: see `.node-version` (24).
 | [docs/SPECIES.md](docs/SPECIES.md)                 | Species roster, presets, bounds, sources, calibration                     |
 | [docs/PRESETS.md](docs/PRESETS.md)                 | Simple-mode matchup presets, measured fixture, rout check, banned words   |
 | [docs/REPLAY.md](docs/REPLAY.md)                   | Replay renderer v2: glyphs, camera, timeline, accessibility               |
+| [docs/CUP.md](docs/CUP.md)                         | Animal Cup model: brackets, seeds, deciders, tiebreak, cup state          |
 | [docs/SEO.md](docs/SEO.md)                         | URL languages, head tags, sitemap/robots/llms, IndexNow, owner actions    |
 | [docs/PAGES.md](docs/PAGES.md)                     | Static content pages, URL scheme, drift guard                             |
 | [docs/TUTORIAL.md](docs/TUTORIAL.md)               | Guided tour steps, accessibility, deep link                               |

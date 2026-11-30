@@ -1,13 +1,8 @@
 import { DT } from '../sim/engine';
 import type { FreeConfig } from '../sim/free/config';
-import {
-  BRANCH_SALT_MIN,
-  FREE_FRAME_STRIDE,
-  FreeOutcome,
-  FreeState,
-  type FreeTrace,
-} from '../sim/free/engine';
+import { BRANCH_SALT_MIN, FreeOutcome, type FreeTrace } from '../sim/free/engine';
 import type { Intervention } from '../sim/free/interventions';
+import { strengthRatio } from '../sim/strength';
 import { MAX_CHUNK_RUNS } from './chunks';
 import type { WinChancePoint } from './replay/free-events';
 import { CancelledError, Priority, type Scheduler, type TaskRequest } from './scheduler';
@@ -160,26 +155,8 @@ export function submitLiveChance(
   return { promise, cancel: job.cancel };
 }
 
-/**
- * "전력 비율" of one frame: side A's share of Σ (HP fraction × mass) over the animals still
- * fighting (not fled, not incapacitated). 0.5 when neither side has any. A strength share, not a
- * probability.
- */
-export function strengthRatio(trace: FreeTrace, frameIndex: number): number {
-  const f = trace.frames[frameIndex];
-  if (!f) return 0.5;
-  const nA = trace.counts[0];
-  const n = nA + trace.counts[1];
-  const sum = [0, 0];
-  for (let i = 0; i < n; i++) {
-    const o = i * FREE_FRAME_STRIDE;
-    if ((f.agents[o + 4] as number) >= FreeState.Routed) continue;
-    const s = i < nA ? 0 : 1;
-    sum[s] = (sum[s] as number) + (f.agents[o + 3] as number) * (trace.meta.mass[i] as number);
-  }
-  const total = (sum[0] as number) + (sum[1] as number);
-  return total > 0 ? (sum[0] as number) / total : 0.5;
-}
+/** "전력 비율" of one frame (moved to `src/sim/strength.ts` so the cup tiebreak shares it). */
+export { strengthRatio };
 
 /** `strengthRatio` at each tick, from the last frame at or before `tick × dt` (never ahead). */
 export function strengthTimeline(trace: FreeTrace, ticks: readonly number[]): StrengthPoint[] {

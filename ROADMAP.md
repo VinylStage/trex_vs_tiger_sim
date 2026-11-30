@@ -84,6 +84,18 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 | What-if shift display                                   | #182  | Done in review                                                                                         |
 | Live battle mode                                        | #183  | Done in review (with the live win-chance bar, #222)                                                    |
 
+### M5 — Animal Cup (epic #128)
+
+| Item                                                                 | Issue | Status                                                                                                                                                  |
+| -------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pure cup model (seeds, deciders, tiebreak, opinion picks)            | #266  | Done in review: `src/sim/cup/`, [docs/CUP.md](docs/CUP.md); decisions where the design is silent are in IMPLEMENTATION_AUDIT (2026-11-30) for the owner |
+| Cup runner with beats and next-match precompute                      | –     | Open                                                                                                                                                    |
+| Curated Standard 16 and Quick 8 brackets, with an all-pairs test     | –     | Open; after the next free model version                                                                                                                 |
+| Length presets 짧게 / 기본 / 길게 with estimates                     | –     | Open                                                                                                                                                    |
+| Full cup link and bracket result card                                | –     | Open                                                                                                                                                    |
+| Late-joiner strip, recap card, UPSET / COMEBACK / CARD SWING banners | –     | Open                                                                                                                                                    |
+| Bracket checkpoint and resume                                        | –     | Open                                                                                                                                                    |
+
 ### M6 — animals batch A
 
 | Item                                                                           | Issue | Status                                                                                                                                                                                                                                                                                                          |
