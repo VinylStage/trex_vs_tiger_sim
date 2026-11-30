@@ -239,6 +239,15 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 - **Text and accessibility.** Text nodes only; the bar's value is announced politely only when its checkpoint changes; captions (첫 접촉, 포위, 기세, 승부처) and banners are in polite live regions; everything is a native button or checkbox. Words: `live.*` and `whatIf.*` in both dictionaries, checked against the banned-words list.
 - **Not yet.** Predictions and votes, names on entities, sound and the stream overlay are M4; the re-simulation p95 on the owner's reference streamer PC is still open (#126).
 
+### Animal Cup
+
+#275, design §4.2; owner decisions R7 and R31. Details in [CUP.md §12](CUP.md#12-cup-runner-on-play).
+
+- **Where.** **동물 최강전 / Animal Cup** in the app header (before **설정 링크 복사**) opens the cup over the Simple and Advanced views (`src/ui/cup/`, a lazy chunk warmed on hover); the address is `#cup=play` while it is open, so a reload reopens it. **나가기 / Leave** returns to Simple. The settings-link button and the cup button are hidden while the cup is shown.
+- **Setup.** Bracket (Standard 16 or Quick 8), format, decider (one live battle, or opinion pick), a fresh seed, and the bracket preview with each entrant's species icon.
+- **Play.** Beats with a running countdown: intro and prediction (30 s, 예상 승률 from the 100-run batch), the battle in Live battle mode (embedded: no Close, New battle, Start, what-if pack, share or banners), the card pause (20 s, then no card), result (15 s, 판정승 only for a drawn battle), recap (10 s, the bracket), then the champion. The next match's batch runs on the workers while a match plays.
+- **Text.** The required "가상 시뮬레이션 · 실제 동물 싸움과 무관 / Simulation only, not real animal fighting" line sits under the title (design §3.3). Words: `cup.open` in both dictionaries, the rest in `src/ui/cup/cup-words.ts`, checked against the banned-words list (`tests/cup-runner.test.ts`).
+
 ### The guide's Advanced settings manual
 
 The guide (`guide/index.html`, `en/guide/index.html`, written separately in each language) carries the manual the app links (#158). Its anchors are part of the app's contract: `manualHref` in `src/ui/tour-model.ts` links `#advanced`, `#advanced-free` and `#advanced-classic`, and `tests/tour.test.ts` fails if one is missing on either page. The sections, in order: `#simple` (Simple mode), `#advanced` with the subsections `#advanced-free` (form), `#advanced-traits` (min / mode / max), `#advanced-buff` (pack buff), `#advanced-globals`, `#advanced-settings`, `#advanced-budget` (work budget), `#advanced-classic` (the classic lab), `#advanced-results` (result cards and replay), `#advanced-share` (links, codes, result links, reproduction check), `#advanced-live` (Live battle mode and variable cards, #183) and `#advanced-limits` (limits and the provisional calibration), then the classic steps 1–7 (`#presets` … `#share`, ids unchanged), the tutorial, FAQ and troubleshooting. When the free form, its defaults or its result cards change, update these sections in both languages.

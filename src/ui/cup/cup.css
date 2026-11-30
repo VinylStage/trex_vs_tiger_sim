@@ -1,0 +1,287 @@
+/* The Animal Cup on /play/ (src/ui/cup/, #275). Tokens come from styles.css. */
+
+.cup-section {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.cup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cup-head h2 {
+  margin: 0;
+}
+
+.cup-disclaimer {
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.cup-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 12rem;
+}
+
+.cup-section[data-beat='battle'] .cup-stage,
+.cup-section[data-beat='pause'] .cup-stage,
+.cup-section[data-beat='resim'] .cup-stage {
+  min-height: 0;
+}
+
+.cup-matchup-small {
+  font-size: 1rem;
+}
+
+.cup-stage > p {
+  margin: 0;
+}
+
+.cup-intro,
+.cup-basis,
+.cup-seed {
+  color: var(--muted);
+}
+
+.cup-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 12px;
+}
+
+.cup-choice {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  min-width: 0;
+}
+
+.cup-choice legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.cup-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.cup-option input {
+  margin-top: 0.25em;
+}
+
+.cup-option > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.cup-countdown,
+.cup-status {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.cup-error {
+  color: var(--error-fg);
+}
+
+.cup-progress {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.cup-round-label {
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cup-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.cup-chance {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cup-event {
+  padding: 6px 10px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-small);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.cup-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cup-pick-lead {
+  font-weight: 700;
+}
+
+.cup-winner,
+.cup-champion {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.cup-champion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cup-decision {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+.cup-decision-detail,
+.cup-agreement,
+.cup-pick-result {
+  color: var(--muted);
+}
+
+.cup-recap-title {
+  margin: 0;
+}
+
+.cup-live .live-section {
+  margin-top: 12px;
+}
+
+.cup-bracket-box {
+  margin-top: 12px;
+}
+
+.cup-bracket-box summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ bracket */
+
+.cup-bracket {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.cup-round {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cup-round-name {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.cup-match {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.cup-match-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.cup-match-button {
+  cursor: pointer;
+}
+
+.cup-match-button:hover {
+  background: var(--surface-2);
+}
+
+.cup-match-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  color: var(--muted);
+}
+
+.cup-row-won {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.cup-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cup-team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-team-tbd {
+  font-style: italic;
+}
+
+.cup-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.cup-check {
+  color: var(--c-latched);
+}

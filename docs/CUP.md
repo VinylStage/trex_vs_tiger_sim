@@ -1,6 +1,8 @@
 # Animal Cup model (동물 최강전)
 
-The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner with match beats, the length presets, the cup link, the banners and checkpoint storage are later M5 items (epic #128) that build on it.
+The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. The length presets, the cup link, the banners and checkpoint storage are later M5 items (epic #128) that build on it.
+
+The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and the bracket choices of [§11](#11-curated-brackets) (grouped order, _H. erectus_ left out, the rout-override rule) on 2026-11-30.
 
 ## Contents
 
@@ -15,6 +17,7 @@ The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of 
 - [9. Decisions not in the design](#9-decisions-not-in-the-design)
 - [10. Tests](#10-tests)
 - [11. Curated brackets](#11-curated-brackets)
+- [12. Cup runner on /play/](#12-cup-runner-on-play)
 
 ## 1. Modules
 
@@ -26,6 +29,7 @@ The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of 
 | `src/sim/cup/cup.ts`         | `CupSpec`, `BattleInput`, `CupState`, `createCup`, `viewCup`, `recordBattle`, `playCup`, `replayCup`, …                       |
 | `src/sim/cup/free-runner.ts` | `freeCupRunner`, `cupFreeConfig`: the real runner on the free engine                                                          |
 | `src/sim/cup/curated.ts`     | `CURATED_BRACKETS`, `curatedEntries`, `entryPairs`, `meetingRound`, `FIRST_ROUND_LIMIT`, `cupPairOverride`, `cupPairProblems` |
+| `src/sim/cup/event.ts`       | `isEventMatch`, `EVENT_BUFF_CARDS`, `eventCards`, `underdogSide`: event matches ([§12.4](#124-event-matches))                 |
 | `src/sim/strength.ts`        | `strengthRatio`, the "전력 비율" of one trace frame, shared with the live bar (`src/ui/live-chance.ts`)                       |
 
 The model imports from `src/sim/free/` and `src/sim/rng.ts` only; nothing in `src/sim/free/` imports the cup.
@@ -113,7 +117,7 @@ The same spec and the same inputs, played by a deterministic runner, give the sa
 
 ## 9. Decisions not in the design
 
-These choices fill gaps in RENEWAL-1.0 and are recorded for the owner in [IMPLEMENTATION_AUDIT.md](../IMPLEMENTATION_AUDIT.md) (2026-11-30 rows):
+These choices fill gaps in RENEWAL-1.0 and are recorded in [IMPLEMENTATION_AUDIT.md](../IMPLEMENTATION_AUDIT.md) (2026-11-30 rows). The owner accepted them as implemented on 2026-11-30:
 
 - Standard 16 plays its final as best of 3, from the 기본 row of §4.2's session budget; §4.2's bracket list does not say.
 - `long` (R31 길게) is a format of its own, as in the §10.3 `f` list.
@@ -124,7 +128,7 @@ These choices fill gaps in RENEWAL-1.0 and are recorded for the owner in [IMPLEM
 - In the pick format one pick decides a whole match, even in a best-of round, and the agreement score compares the pick with the commentary battle's winner (with the tiebreak), not with the pre-match favourite.
 - The count override is stored as `[side, count]`.
 - Entries are placed in list order; the cup seed does not shuffle the bracket.
-- Event matches (every 4th match, §4.2) are left to the cup runner item.
+- Event matches (every 4th match, §4.2) are left to the cup runner item; it gives them a guaranteed buff card and does not double counts ([§12.4](#124-event-matches)).
 
 ## 10. Tests
 
@@ -219,3 +223,62 @@ npx prettier --write tests/fixtures/cup-pairs-mv5.json
 ```
 
 The variable rewrites the newest model's file only. When a model version ships, add its `cup-pairs-mv<mv>.json` and re-read §11.1 to §11.3: a list that no longer passes, or whose order no longer splits the titans, is re-curated in the same change.
+
+## 12. Cup runner on /play/
+
+#275, [RENEWAL-1.0 §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup) (match beats) and §10.7 (P3 next-match batch). The cup plays on the play page itself, on the streamer's own screen. The stream overlay of M4 (`/overlay/`, `/studio/`, epic #127) does not exist yet; when it does, it drives the same steps.
+
+### 12.1 Opening the cup
+
+- **동물 최강전 / Animal Cup** in the play page's header opens it over the other views, and the address becomes `/play/#cup=play` (`cupFragment` in `src/ui/link-route.ts`), so a reload or a copied address opens the cup again. **나가기 / Leave** returns to Simple mode and drops the fragment. A fragment holding `cup=` counts as app state, so the lobby forwards `/#cup=play` to the play page like any settings link ([SHARING.md](SHARING.md#link-routing)).
+- The cup is a lazy chunk of its own (`src/ui/cup/`: `cup-mode.ts`, `cup-model.ts`, `bracket-view.ts`, `cup-words.ts`, `cup.css`), loaded on the first click (warmed on hover), so the `/play/` startup budget only carries the button. Its words ship in the chunk in both languages (`cup-words.ts`); species and team names still come from the dictionaries.
+- **Setup.** The bracket (Standard 16 or Quick 8, [§11](#11-curated-brackets)), the format of that list (`std16` or `long`; `q8` or `q8bo3`), the decider (`live`, or the opinion pick `pick`, [§4](#4-deciders)) and a fresh cup seed (`crypto.getRandomValues`). The bracket preview shows every entrant with its species icon (#172).
+
+### 12.2 Beats
+
+Every beat runs a countdown on screen and ends by itself, so a cup plays to the end with nothing but the streamer's card picks; **바로 시작 / Start now** and **다음 경기 / Next match** cut a beat short. Lengths are `BEAT_MS` in `cup-model.ts` (**S**, from §4.2's table):
+
+| Beat                 | Default | Shows                                                                                                                                                               | Engine work                                                                    |
+| -------------------- | ------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Prep                 |       – | Only when the match's batch is not ready yet (the first match): a progress bar over the 100 runs                                                                    | This match's batch (P1)                                                        |
+| Intro and prediction |    30 s | Round and match, both teams with icons, 예상 승률 from the batch, the event note, in the pick format the two pick buttons, the countdown                            | The live battle on the live worker (P0), its live chance (P2); next batch (P3) |
+| Battle               |       – | Live battle mode, embedded: the replay at auto speed, the chance bar, captions                                                                                      | Trace playback; next batch (P3)                                                |
+| Card pause           |    20 s | Live battle mode's offer with a countdown; when it runs out the battle goes on without a card                                                                       | What-if shifts (P1), re-simulation (P0)                                        |
+| Result               |    15 s | Winner (or the series score), 판정승 and the tiebreak step only for a drawn battle, in the pick format the pick against the battle's winner and the agreement score | –                                                                              |
+| Recap                |    10 s | The bracket as it stands and the next match                                                                                                                         | Next batch (P3)                                                                |
+| Champion             |       – | The champion, the agreement score (pick format), the bracket, **새 대회 / New cup**                                                                                 | –                                                                              |
+
+In the pick format the intro does not end without a pick: at zero it says so and waits. When the battle is not simulated yet as the intro ends, the cup waits for it (beat `wait`). The root element carries the beat as `data-beat`, which the dry run reads ([§12.5](#125-dry-run)).
+
+### 12.3 Battles through Live battle mode
+
+Each battle is a battle of Live battle mode (`createLiveMode({ embedded: true })`, `LiveMode.cup`), so it is the same replay, card pause, gates and live bar. The cup supplies:
+
+- **The battle.** `cupFreeConfig(battleRequest(slot, input))` and the slot's live run ([§3](#3-seeds)): exactly what `freeCupRunner` plays, on the warm live worker.
+- **Cards.** Drawn with the match seed and the game of the match (`cupCardDraw`), the realistic pack only (the what-if pack is not offered in a cup), one card pause per battle as in Live battle mode. An event match uses `eventCards` ([§12.4](#124-event-matches)).
+- **The result.** `outcome` and `endReason` of the run's summary, and `strengthA` = `strengthRatio` of the trace's last frame (after a card, the spliced trace ends with the re-simulated frames). The input is the card log as `[tick, card, side]` tuples, `rr` = the reroll count of the one pause when an offer was shown, and the pick. `recordBattle` decides the game, the series and the tiebreak; the runner never decides anything itself.
+- **What embedding hides.** Close, New battle, Start (the beats start the battle), the what-if pack switch, the share button and Live battle mode's own banners.
+
+### 12.4 Event matches
+
+§4.2: "every 4th match is an event match with a guaranteed underdog-buff card". `isEventMatch(matchIndex)`: matches 3, 7, 11 of Standard 16, match 3 of Quick 8 (play order from 0). Its offer is the normal draw; if that holds no one-side buff (`EVENT_BUFF_CARDS`: 숨 고르기, 응원 함성, 집중력, 괴력, 아드레날린, 재정비), its last card is replaced by an eligible one drawn from `Rng(deriveSeed(cardDrawSeed(d), 0, EVENT_SALT))`, so a link reproduces the offer from the seed. The intro names the underdog (fewer batch wins). The streamer still chooses the side, as for every one-side card.
+
+**Not applied: doubled counts.** §4.2 doubles the counts of an event match "only when neither side is a social species and the doubled match still passes the work budget and both live gates". The live gates are measured on the viewer's machine, so the doubled match would differ between machines and a cup link could not reproduce it. Every event match therefore keeps the curated counts.
+
+### 12.5 Dry run
+
+The acceptance run of #128: a Standard 16 cup on the live decider, played to the champion in Chromium (Playwright) at the default beat lengths, with only streamer card picks (the first card button of every offer, 5 s into the pause). The script (`m5/drive.cjs` in the agent scratchpad) records every `data-beat` change with its time.
+
+DRY_RUN_TABLE
+
+### 12.6 Decisions
+
+These fill gaps in the design and are recorded in [IMPLEMENTATION_AUDIT.md](../IMPLEMENTATION_AUDIT.md) (2026-11-30, #275):
+
+- The cup runs on `/play/` behind `#cup=play` until the M4 overlay exists.
+- Beats end by themselves (countdowns of 30, 20, 15 and 10 s); a card pause that runs out continues without a card.
+- One card pause per battle, as in Live battle mode; §4.2's two cards for the quarterfinals and semifinals are not added.
+- The realistic pack only; the what-if pack is not offered in a cup.
+- The semifinal count pick (`cnt`) has no control yet; the model and the link carry it.
+- Event matches guarantee a buff card and keep their counts ([§12.4](#124-event-matches)).
+- The next match's batch runs at P3 for both candidate pairs when the match being played decides one of its sides.
