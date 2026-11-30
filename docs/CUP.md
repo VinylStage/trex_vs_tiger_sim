@@ -1,6 +1,6 @@
 # Animal Cup model (동물 최강전)
 
-The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The cup runner with match beats, the curated brackets, the length presets, the cup link, the banners and checkpoint storage are later M5 items (epic #128) that build on it.
+The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner with match beats, the length presets, the cup link, the banners and checkpoint storage are later M5 items (epic #128) that build on it.
 
 ## Contents
 
@@ -14,17 +14,19 @@ The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of 
 - [8. Reproduction contract](#8-reproduction-contract)
 - [9. Decisions not in the design](#9-decisions-not-in-the-design)
 - [10. Tests](#10-tests)
+- [11. Curated brackets](#11-curated-brackets)
 
 ## 1. Modules
 
-| File                         | What                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/sim/cup/bracket.ts`     | Formats, `BRACKETS`, `bracketMatches` (play order and feeds), `battleRange`, `winsNeeded`               |
-| `src/sim/cup/seeds.ts`       | `CUP_BATCH_RUNS`, `TIEBREAK_SALT`, `matchSeed`, `liveRunIndex`, `tiebreakCoin`, `cupCardDraw`           |
-| `src/sim/cup/decide.ts`      | Deciders, `CupBattleResult`, `BatchCounts`, `needsBatch`, `decideBattle`, `isWinOnDecision`             |
-| `src/sim/cup/cup.ts`         | `CupSpec`, `BattleInput`, `CupState`, `createCup`, `viewCup`, `recordBattle`, `playCup`, `replayCup`, … |
-| `src/sim/cup/free-runner.ts` | `freeCupRunner`, `cupFreeConfig`: the real runner on the free engine                                    |
-| `src/sim/strength.ts`        | `strengthRatio`, the "전력 비율" of one trace frame, shared with the live bar (`src/ui/live-chance.ts`) |
+| File                         | What                                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/sim/cup/bracket.ts`     | Formats, `BRACKETS`, `bracketMatches` (play order and feeds), `battleRange`, `winsNeeded`                                     |
+| `src/sim/cup/seeds.ts`       | `CUP_BATCH_RUNS`, `TIEBREAK_SALT`, `matchSeed`, `liveRunIndex`, `tiebreakCoin`, `cupCardDraw`                                 |
+| `src/sim/cup/decide.ts`      | Deciders, `CupBattleResult`, `BatchCounts`, `needsBatch`, `decideBattle`, `isWinOnDecision`                                   |
+| `src/sim/cup/cup.ts`         | `CupSpec`, `BattleInput`, `CupState`, `createCup`, `viewCup`, `recordBattle`, `playCup`, `replayCup`, …                       |
+| `src/sim/cup/free-runner.ts` | `freeCupRunner`, `cupFreeConfig`: the real runner on the free engine                                                          |
+| `src/sim/cup/curated.ts`     | `CURATED_BRACKETS`, `curatedEntries`, `entryPairs`, `meetingRound`, `FIRST_ROUND_LIMIT`, `cupPairOverride`, `cupPairProblems` |
+| `src/sim/strength.ts`        | `strengthRatio`, the "전력 비율" of one trace frame, shared with the live bar (`src/ui/live-chance.ts`)                       |
 
 The model imports from `src/sim/free/` and `src/sim/rng.ts` only; nothing in `src/sim/free/` imports the cup.
 
@@ -127,3 +129,93 @@ These choices fill gaps in RENEWAL-1.0 and are recorded for the owner in [IMPLEM
 ## 10. Tests
 
 `tests/cup.test.ts`: bracket shapes and battle counts, seeds (match seed, distinct live runs, the coin stream), every tiebreak path, best of 3, opinion picks and the agreement score, input and spec validation, a 16-entrant cup completing with a stub runner, every format completing, determinism, replay from inputs (all formats, both deciders), the JSON round trip at every step and rejected checkpoints, and a Quick 8 cup on the free engine that replays identically.
+
+`tests/cup-brackets.test.ts`: the curated lists and their all-pairs test ([§11.4](#114-all-pairs-test)).
+
+## 11. Curated brackets
+
+R7 ships curated brackets only. `src/sim/cup/curated.ts` (#272) holds two entrant lists as data, each entry a free species and a count (`CupEntry`):
+
+| List        | Formats         | Entrants |
+| ----------- | --------------- | -------: |
+| Standard 16 | `std16`, `long` |       16 |
+| Quick 8     | `q8`, `q8bo3`   |        8 |
+
+`curatedEntries(format)` gives a fresh copy for `createCup`. No UI, runner or link uses the lists yet; those are later M5 items.
+
+### 11.1 Standard 16
+
+Strength is the round-robin mean win share of an entrant against the other fifteen, draws counted half, from the [measurement](#114-all-pairs-test) (model 5).
+
+| #   | Entrant          | Quarter | Strength | First-round match |    Favourite share | Median | Rout share |
+| --- | ---------------- | ------: | -------: | ----------------- | -----------------: | -----: | ---------: |
+| 0   | _T. rex_ 1       |       1 |   96.1 % | v _Utahraptor_ 12 |      88 % _T. rex_ |  279 s |     70.5 % |
+| 1   | _Utahraptor_ 12  |       1 |   65.7 % |                   |                    |        |            |
+| 2   | woolly mammoth 1 |       1 |   71.9 % | v buffalo 4       |       71 % buffalo |  194 s |     84.0 % |
+| 3   | buffalo 4        |       1 |   70.8 % |                   |                    |        |            |
+| 4   | lion 3           |       2 |   25.7 % | v tiger 3         |         51 % lions |   60 s |      100 % |
+| 5   | tiger 3          |       2 |   24.3 % |                   |                    |        |            |
+| 6   | hippo 1          |       2 |   50.5 % | v lion 6          |         73 % hippo |  386 s |     83.4 % |
+| 7   | lion 6           |       2 |   42.1 % |                   |                    |        |            |
+| 8   | _Triceratops_ 1  |       3 |   93.6 % | v _Spinosaurus_ 1 | 88 % _Triceratops_ |  211 s |     70.0 % |
+| 9   | _Spinosaurus_ 1  |       3 |   81.7 % |                   |                    |        |            |
+| 10  | white rhino 1    |       3 |   54.6 % | v elephant 1      |      77 % elephant |  210 s |     95.0 % |
+| 11  | elephant 1       |       3 |   68.3 % |                   |                    |        |            |
+| 12  | polar bear 1     |       4 |   17.3 % | v brown bear 1    |    71 % polar bear |  106 s |     96.0 % |
+| 13  | brown bear 1     |       4 |   10.0 % |                   |                    |        |            |
+| 14  | wolf 10          |       4 |   10.3 % | v spotted hyena 8 |        54 % wolves |   46 s |     99.8 % |
+| 15  | spotted hyena 8  |       4 |   17.0 % |                   |                    |        |            |
+
+### 11.2 Quick 8
+
+Eight of the Standard 16 entrants in the same relative order: _T. rex_ 1, _Utahraptor_ 12, lion 3, tiger 3, _Triceratops_ 1, _Spinosaurus_ 1, polar bear 1, brown bear 1. Its first round is _T. rex_ v the raptor pack (88 %), lion 3 v tiger 3 (51 %), _Triceratops_ v _Spinosaurus_ (88 %) and polar bear v brown bear (71 %). Because it is a sub-list in the same order, every Quick 8 pair is a Standard 16 pair with the same sides, measured once. Two of its first-round matches are Simple presets (`raptors-trex`, `polar-bear-brown-bear`), and lions v tigers is `pride-five-tigers` at three a side.
+
+### 11.3 Why these entrants and this order
+
+**The hierarchy is steep.** Under model 5 a lone _T. rex_ beats 30 tigers (95 % of 40 runs) and 80 wolves or spotted hyenas (97–100 %; the packs flee in more than 90 % of their losses, [MODEL.md](MODEL.md#24-outcomes)). Trial runs of 40 at the preset seed. No group size within the preset limit makes every entrant even with it. The lists therefore do two things instead:
+
+1. **Size each first-round pair to be a contest.** Counts come from the preset fixture and the CALIBRATION.md sweeps, then were measured as pairs: the raptor pack of `raptors-trex` (12) against _T. rex_; 3 lions v 3 tigers, the smaller form of `pride-five-tigers`, at 51 %; 4 buffalo against a mammoth, where herd defence ([MODEL.md §3.11](MODEL.md#311-hominin-hit-morale-and-herd-defence-free-model-5)) makes the herd the favourite at 71 %; 6 lions against a hippo (73 %); 10 wolves v 8 spotted hyenas (54 %). Lone lions and tigers were tried and dropped: a lone cat against _T. rex_ or _Triceratops_ lasts 26–29 s (median), under the preset limit of 30 s, while three of them last 36 s or more. A pride of 30 lions as _T. rex_'s opponent (72 % _T. rex_) was dropped for cost: one of its live battles took 334 ms in a loaded trial run, at the gate (a) limit.
+2. **Split the two titans, group the rest by strength.** _T. rex_ and _Triceratops_ win at least 86 % against every other entrant. They lead opposite halves, so they meet only in the final (62 % _T. rex_, the `trex-triceratops` preset's documented pair), and each opens against the strongest challenger the list has for it: the raptor pack, and _Spinosaurus_ (the third strongest). Everyone else shares a quarter with animals of similar strength: the heavy herbivores and the raptors with _T. rex_, the big cats and the hippo, the rhino and elephant with _Triceratops_, the bears and canids.
+
+The obvious alternative is standard seeding: the four strongest one per quarter and the first and fourth in one half. It was measured on the same pairs and rejected. The table gives, per round, the expected favourite share of a battle and the expected number of **contested** matches (favourite under 80 %), propagating each match's measured shares through the bracket (one battle per match, the final best of 3 as a series; cards and the tiebreak ignored):
+
+| Order                            | Round of 16            | Quarterfinals          | Semifinals              | Final              | Contested, of 15 | Champion                                                   |
+| -------------------------------- | ---------------------- | ---------------------- | ----------------------- | ------------------ | ---------------: | ---------------------------------------------------------- |
+| **Chosen**                       | 6.0 of 8 · fav. 71.6 % | 1.0 of 4 · fav. 88.9 % | 0.05 of 2 · fav. 98.9 % | 0.76 · fav. 70.0 % |          **7.8** | _T. rex_ 61.9 %, _Triceratops_ 36.2 %, _Spinosaurus_ 1.3 % |
+| Standard seeding (same entrants) | 4.0 of 8 · fav. 75 %   | 0.12 of 4 · fav. 97 %  | 0.04 of 2 · fav. 93 %   | 0.70 · fav. 72 %   |              4.9 | _T. rex_ 64 %, _Triceratops_ 33 %, _Spinosaurus_ 2 %       |
+
+Spreading the strong entrants puts each of them against a much weaker quarter, so nearly every quarterfinal is foregone. Grouping by strength keeps three quarters of the round of 16 and the bears-and-canids quarterfinal contested, and still gives the final the closest pair the list has. The semifinals stay foregone either way: a titan against anyone else. A random-restart search over orders with the titans in opposite halves found nothing above 7.8. Quick 8 keeps the same idea; its semifinals are foregone (a titan against a cat or a bear) and its final contested (0.79). Expected champions: Quick 8 _T. rex_ 58.2 %, _Triceratops_ 39.2 %; `q8bo3` 66.2 % / 33.6 %; `long` 62.8 % / 35.6 %.
+
+**One species is listed twice.** There are 16 free species and _H. erectus_ is left out: its presets are tagged thought experiment and carry a disclaimer, which does not suit a bracket of 동물 최강전. That leaves 15 for 16 places, so lions appear as two groups, 3 against 3 tigers and 6 against the hippo. Each list still holds each species and count once.
+
+### 11.4 All-pairs test
+
+In single elimination any two entrants can meet, in the round where their halves of the bracket join (`meetingRound(i, j)`, the highest bit of `i xor j`). `tests/cup-brackets.test.ts` therefore checks every unordered pair of each list: 120 for Standard 16 and 28 for Quick 8, all of them among the 120. Side A is always the lower entry index, as in `bracketMatches`.
+
+**Measurement.** Each pair runs the cup's own match config (`cupFreeConfig`) at the default seed 20261019 with `CUP_BATCH_RUNS` = 100 runs, the size of the pre-match batch, and records the wins, the median duration, the rout share (`routShare`, as for presets) and the longest run. A real cup match uses its match seed instead, so its 예상 승률 differs from this row by sampling noise.
+
+**Cache.** The rows are a committed fixture per model version, `tests/fixtures/cup-pairs-mv5.json`. A model version is frozen by its goldens ([ADR-0008](adr/0008-live-interventions-and-model-version.md)), so its rows cannot drift without a golden failing first. The default suite checks every row, recomputes the 8 first-round pairs (Quick 8's first round is part of Standard 16's) and times every pair; `CUP_PAIRS=all` recomputes all 120. A new model version or a changed list needs a new fixture (below); the test fails until it exists and covers exactly the pairs of the lists.
+
+| Check           | Rule                                                                                                                                                                                                                                                                                                                                                                     | Result (model 5)                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Size and budget | `a.n + b.n ≤ 5,500` and `cupFreeConfig` accepts 100 runs (work budget)                                                                                                                                                                                                                                                                                                   | Largest pairs 18 animals (raptor 12 v lion 6, wolf 10 v spotted hyena 8); every pair keeps 100 runs                                            |
+| Live gate (a)   | `resimGate`: the live battle × 1.5 ≤ 500 ms. Each pair's longest run of the batch, the costliest one the cup can draw, is played as `freeCupRunner` plays a live battle (with a trace), after a warm-up, best of three timings                                                                                                                                           | Every pair passes. Node, the 4 vCPU container: median 11 ms, slowest _T. rex_ v raptor 12 at 60 ms (its 817 s run) against the 333 ms limit    |
+| Rout check      | As presets ([PRESETS.md](PRESETS.md#checks)): median ≥ 30 s and rout share ≤ 90 %, with a documented override (`cupPairOverride`). A one-on-one pair takes the presets' one-on-one reason; a pair with a group on either side takes the group reason, which extends the owner-accepted pride and herd overrides (2026-11-18, #230; O6, #72). Neither loosens the median. | No pair under 30 s (shortest _T. rex_ v tiger 3, 36 s). 38 of 120 pairs are over 90 % rout and pass by override: 6 one on one, 32 with a group |
+| First round     | Favourite share (wins plus half the draws) **below 95 %** (`FIRST_ROUND_LIMIT`, **S**)                                                                                                                                                                                                                                                                                   | Most lopsided 88 % (_T. rex_ v raptor 12, _Triceratops_ v _Spinosaurus_); mean 71.6 % (Standard 16), 74.5 % (Quick 8)                          |
+| Spread          | The two strongest entrants lead opposite halves                                                                                                                                                                                                                                                                                                                          | _T. rex_ and _Triceratops_ in both lists                                                                                                       |
+| Lists           | Right size for every format, valid `createCup`, each species and count once, social groups ≤ 100 (the preset limit), Quick 8 a same-order sub-list, names free of banned words                                                                                                                                                                                           | Pass                                                                                                                                           |
+
+Later rounds are not bounded: 75 of the 120 pairs are at or above 95/5 and 48 are 100/0 at 100 runs, 70 of them won by a dinosaur, a heavy herbivore or the raptor pack against a smaller animal. No pair is drawn in any run. The longest run of any pair is 1,932 s, under the 3,600 s time limit.
+
+**Runtime** (the 4 vCPU container): the test file takes about 12.5 s in the default suite, about 5.7 s of it recomputing the first round and 6.9 s timing gate (a). `CUP_PAIRS=all` takes about 71 s; rewriting the fixture about 70 s.
+
+**Not covered.** The semifinal count pick of §4.2 (`BattleInput.cnt`, a side's count within a preset range) and the doubled counts of event matches change a pair's counts; the runner items that add them check those counts against the same gates.
+
+### 11.5 Updating the fixture
+
+```bash
+UPDATE_CUP_FIXTURE=1 npx vitest run tests/cup-brackets.test.ts
+npx prettier --write tests/fixtures/cup-pairs-mv5.json
+```
+
+The variable rewrites the newest model's file only. When a model version ships, add its `cup-pairs-mv<mv>.json` and re-read §11.1 to §11.3: a list that no longer passes, or whose order no longer splits the titans, is re-curated in the same change.
