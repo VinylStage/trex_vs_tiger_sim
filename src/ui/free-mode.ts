@@ -5,12 +5,13 @@ import {
   FLIGHT_MODES,
   FREE_LIMITS,
   GLOBALS,
+  HERD_EFFECTS,
   PACK_BUFF_EFFECTS,
   hasFlightMode,
   sanitizeFreeConfig,
   type FreeConfig,
 } from '../sim/free/config';
-import { FREE_SPECIES, FREE_SPECIES_IDS } from '../sim/free/species';
+import { FREE_SPECIES, FREE_SPECIES_IDS, freeSpeciesAt } from '../sim/free/species';
 import type { Interval } from '../sim/stats';
 import { copyText } from '../share/share-ui';
 import { pagePath } from '../pages/routes';
@@ -34,8 +35,10 @@ import {
 } from './simple-model';
 import { formatBound, formatShare } from './verdict';
 import {
+  herdSides,
   sideBuffState,
   withBuffSwitch,
+  withHerdSwitch,
   withFlightMode,
   withMorale,
   withNumber,
@@ -398,19 +401,24 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
   function badges(i: SideIndex): HTMLElement {
     const species = cfg.sides[i].species;
     const s = FREE_SPECIES[species];
-    const buff = sideBuffState(cfg, i, s.social);
+    const buff = sideBuffState(cfg, i, s.social, herdSides(cfg)[i]);
     const buffKey: MsgKey | null =
       buff === 'active'
         ? 'free.badge.buffActive'
         : buff === 'off'
           ? 'free.badge.buffOff'
-          : buff === 'alone'
-            ? 'free.badge.alone'
-            : null;
+          : buff === 'herd'
+            ? 'free.badge.herdActive'
+            : buff === 'herdOff'
+              ? 'free.badge.herdOff'
+              : buff === 'alone'
+                ? 'free.badge.alone'
+                : null;
+    const lit = buff === 'active' || buff === 'herd';
     return h(
       'ul',
       { class: 'free-badges' },
-      buffKey ? h('li', { class: buff === 'active' ? 'is-buff' : '', text: t(buffKey) }) : null,
+      buffKey ? h('li', { class: lit ? 'is-buff' : '', text: t(buffKey) }) : null,
       h('li', {
         class: s.social ? 'is-social' : '',
         text: t(s.social ? 'free.badge.social' : 'free.badge.solitary'),
@@ -448,6 +456,71 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
           h('li', { text: t(k, { r: formatInt(radius), grace: formatNum(grace, 0) }) }),
         ),
       ),
+    );
+  }
+
+  /**
+   * The herd-defence rules (model 5, docs/design/HERD-DEFENSE.md §6) as a disclosure next to the
+   * pack-buff rules; shown when either side is a herd species under the config's model.
+   */
+  function herdRules(): HTMLElement | null {
+    const herd = herdSides(cfg);
+    const species = cfg.sides
+      .filter((_, i) => herd[i])
+      .map((x) => freeSpeciesAt(x.species, cfg.mv));
+    const first = species[0]?.herd;
+    if (!first) return null;
+    const grace = GLOBALS.find((g) => g.id === 'buffGrace')?.preset.mode ?? 2;
+    const vars = {
+      r: formatInt(first.traits.herdRadius.range.mode),
+      rescue: formatInt(first.traits.rescueRadius.range.mode),
+      grace: formatNum(grace, 0),
+    };
+    const keys: MsgKey[] = [
+      'free.herdRules.activation',
+      'free.herdRules.rescue',
+      'free.herdRules.morale',
+      'free.herdRules.deactivation',
+      'free.herdRules.noDamage',
+      'free.herdRules.others',
+    ];
+    if (species.some((x) => x.herd?.inferred)) keys.push('free.herdRules.inferred');
+    return h(
+      'details',
+      { class: 'free-rules free-herd-rules' },
+      h('summary', { text: t('free.herdRules.summary') }),
+      h('ul', {}, ...keys.map((k) => h('li', { text: t(k, vars) }))),
+    );
+  }
+
+  /** One checkbox per herd-defence effect; shown when either side is a herd species (mv 5+). */
+  function herdSwitches(): HTMLElement | null {
+    if (!herdSides(cfg).some(Boolean)) return null;
+    const list = h('div', { class: 'free-buff-switches' });
+    for (const e of HERD_EFFECTS) {
+      const id = nextId(`free-herd-${e}`);
+      const box = h('input', { id, attrs: { type: 'checkbox' } });
+      box.checked = cfg.herd[e];
+      box.addEventListener('change', () => {
+        cfg = withHerdSwitch(cfg, e, box.checked);
+        commit(id);
+      });
+      list.append(
+        h(
+          'label',
+          { class: 'check', attrs: { for: id } },
+          box,
+          h('span', { text: t(`free.herd.${e}`) }),
+        ),
+      );
+    }
+    const hintId = nextId('free-herd-hint');
+    return h(
+      'fieldset',
+      { class: 'free-shared free-buff', attrs: { 'aria-describedby': hintId } },
+      h('legend', { text: t('free.herd.title') }),
+      list,
+      h('small', { class: 'hint', id: hintId, text: t('free.herd.help') }),
     );
   }
 
@@ -625,7 +698,9 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         h('div', { class: 'free-sides' }, sideFieldset(0), sideFieldset(1)),
         ...matchupNotes(),
         rules(),
-        ...[buffSwitches()].filter((e): e is HTMLElement => e !== null),
+        ...[herdRules(), buffSwitches(), herdSwitches()].filter(
+          (e): e is HTMLElement => e !== null,
+        ),
         sharedSettings(),
       );
       if (focusIndex >= 0) {
@@ -804,7 +879,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       if (token !== replayToken) return;
       replayState = { kind, run, loading: false };
       renderReplayInfo();
-      v.load(trace, [team(res.config, 0), team(res.config, 1)]);
+      v.load(trace, [team(res.config, 0), team(res.config, 1)], { herd: herdSides(res.config) });
       // How this run ended, over the arena once playback reaches the end (#230).
       const s = res.summaries.find((x) => x.run === run);
       v.setEndText(
@@ -1007,14 +1082,19 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         card(t('free.stat.routed', { side }), formatNum(s.routed, 1), part(i, s.routed)),
         card(t('free.stat.killed', { side }), formatNum(s.killed, 1), part(i, s.killed)),
       ];
-      // Pack buff (design §6): only where it could apply, a social side of two or more.
-      if (sideBuffState(c, i, FREE_SPECIES[c.sides[i].species].social) === 'active') {
+      // Pack buff (design §6): only where it could apply, a social side of two or more. Herd
+      // defence (model 5) fills the same fields for a herd side of two or more.
+      const state = sideBuffState(c, i, FREE_SPECIES[c.sides[i].species].social, herdSides(c)[i]);
+      if (state === 'active' || state === 'herd') {
         const b = i === 0 ? agg.buffA : agg.buffB;
+        const herd = state === 'herd';
         out.push(
           card(
-            t('free.stat.buff', { side }),
+            t(herd ? 'free.stat.herd' : 'free.stat.buff', { side }),
             formatPct(b.mean.activeFrac, 0),
-            t('free.stat.buffSub', { t: formatDuration(b.anyTimeMedian) }),
+            t(herd ? 'free.stat.herdSub' : 'free.stat.buffSub', {
+              t: formatDuration(b.anyTimeMedian),
+            }),
             'mk-buff',
           ),
         );

@@ -652,6 +652,30 @@ export const en: Dictionary = {
     'Non-social species (tiger, brown bear, T. rex and others) never get these effects, however many there are, and get in each other’s way at the same target.',
   'free.stat.buff': '{side} pack buff active (mean)',
   'free.stat.buffSub': 'Median time with a buffed member: {t}',
+  'free.herd.title': 'Herd defence',
+  'free.herd.help':
+    'Applies only to elephants, buffalo and woolly mammoths with 2 or more on a side (model 5). Each effect can be switched off.',
+  'free.herd.rescue': 'Rescue',
+  'free.herd.morale': 'Morale support (numbers)',
+  'free.badge.herdActive': 'Herd defence active',
+  'free.badge.herdOff': 'Herd defence off',
+  'free.herdRules.summary': 'Herd-defence rules',
+  'free.herdRules.activation':
+    'On: a herd species (elephant, buffalo, woolly mammoth), at least one effect on, not fleeing, and a living herd-mate within the herd radius (about {r} m). Decided for each animal separately.',
+  'free.herdRules.rescue':
+    'Rescue: an animal goes for the nearest attacker holding on to a herd-mate within about {rescue} m, and strikes such riders before any other opponent, after one riding itself.',
+  'free.herdRules.morale':
+    'Morale: outnumbering the enemy nearby raises courage, being outnumbered lowers it (at most ±0.1).',
+  'free.herdRules.deactivation':
+    'Off: no herd-mate within the herd radius for more than about {grace} s, or when it flees or falls. A lone animal or a last survivor fights with its own traits only.',
+  'free.herdRules.noDamage':
+    'Herd defence adds no damage, speed or toughness: it changes only whom an animal strikes and how long its courage lasts.',
+  'free.herdRules.others':
+    'Other species (white rhino, hippo, Triceratops and the rest) get no herd defence: no study found records it for them.',
+  'free.herdRules.inferred': 'Woolly mammoth: inferred from elephants.',
+  'free.stat.herd': '{side} herd defence active (mean)',
+  'free.stat.herdSub': 'Median time with a member in the herd: {t}',
+  'free.replay.ringHerd': 'Ring = herd defence active',
   // Simple mode and the Advanced switch (#146, docs/design/RENEWAL-1.0.md §3.2)
   'view.advanced': 'Advanced',
   'view.advancedOff':

@@ -76,6 +76,11 @@ export interface FreeLoadOptions {
    * `autoplay` is not consulted then.
    */
   startAt?: number;
+  /**
+   * Which sides are herd species under model 5 (#72): the ring then marks herd defence, and the
+   * legend says so. Absent means neither.
+   */
+  herd?: readonly [boolean, boolean];
 }
 
 /** What `load` does to the view state; pure, so the no-options path is pinned by a test. */
@@ -141,6 +146,7 @@ export class FreeReplayView {
   /** Render-only glyph size factor per side (the Giant card, #177); physics is untouched. */
   private glyphScale: [number, number] = [1, 1];
   private sideNames: [string, string] = ['', ''];
+  private herdSides: readonly [boolean, boolean] = [false, false];
   private time = 0;
   private playing = false;
   private readonly autoPause = new AutoPause();
@@ -294,6 +300,8 @@ export class FreeReplayView {
     });
     this.world = world;
     this.sideNames = sideNames;
+    // A swap (`startAt`) is the same battle, so it keeps the herd sides unless told otherwise.
+    this.herdSides = opts.herd ?? (opts.startAt === undefined ? [false, false] : this.herdSides);
     this.time = plan.time;
     world.update(plan.time);
     this.slider.max = String(world.duration);
@@ -792,8 +800,9 @@ export class FreeReplayView {
       if (w.buffSides[0] || w.buffSides[1]) {
         // In the colour of the (first) side that is ever buffed.
         const color = w.buffSides[0] ? theme.heavy : theme.pack;
+        const herdRing = this.herdSides[w.buffSides[0] ? 0 : 1];
         items.push({
-          label: t('free.replay.ring'),
+          label: t(herdRing ? 'free.replay.ringHerd' : 'free.replay.ring'),
           paint: (ctx) => {
             ctx.fillStyle = color;
             ctx.beginPath();
