@@ -103,6 +103,7 @@ flowchart LR
         spatial@{ shape: rect, label: "spatial.ts<br/>uniform grid" }
         mc@{ shape: rect, label: "montecarlo.ts<br/>batch + aggregate" }
         stats@{ shape: rect, label: "stats.ts<br/>Wilson, Spearman" }
+        cup@{ shape: rect, label: "cup/* · strength.ts<br/>Animal Cup model" }
     end
     app --> form & charts & replay & pool & share & i18n
     app --> nav & tour & version
@@ -119,6 +120,7 @@ flowchart LR
     sampling --> rng & params
     engine --> spatial & rng & events & detmath
     rng --> detmath
+    cup --> rng
     config & engine --> species
     seo --> routes
     app --> xfer
@@ -217,8 +219,9 @@ sequenceDiagram
   | 3, 4     | the free engine's two sides, one stream each (`deriveSeed(S, i, 3)`/`4`) | `src/sim/free/engine.ts`                          |
   | 5        | reserved for randomized card effects (none use it yet)                   |                                                   |
   | 6 and up | live-chance branches (`BRANCH_SALT_MIN`)                                 | `src/sim/free/engine.ts`, `src/ui/live-chance.ts` |
+  | `0x0c0f` | cup tiebreak coin (`deriveSeed(cupSeed, matchIndex, TIEBREAK_SALT)`)     | `src/sim/cup/seeds.ts`                            |
 
-  Card draws fold their inputs through `deriveSeed` separately: `cardDrawSeed` is `deriveSeed(deriveSeed(seed, matchIndex, pauseIndex), rerollCount)` (`src/sim/free/cards.ts`, [MODEL.md §3.9](docs/MODEL.md#39-variable-cards-free-model)).
+  Card draws fold their inputs through `deriveSeed` separately: `cardDrawSeed` is `deriveSeed(deriveSeed(seed, matchIndex, pauseIndex), rerollCount)` (`src/sim/free/cards.ts`, [MODEL.md §3.9](docs/MODEL.md#39-variable-cards-free-model)). A cup match's seed is `deriveSeed(cupSeed, matchIndex)` with salt 0 and is the match config's `seed` `S`; the cup's other draws are listed in [CUP.md §3](docs/CUP.md#3-seeds).
 
 - A run's seed depends only on `(S, i)`, not on which worker runs it, which chunk it falls in or what ran before it on that worker, and the design row `i` is rebuilt from `S` in every worker. Therefore, within one JavaScript engine, results are identical for a given URL regardless of the number of workers or chunk boundaries. The scheduler also returns the summaries in run order, whatever order the chunks finish in. Across engines, only model version 2 and later are bit-identical ([#197](https://github.com/VinylStage/trex_vs_tiger_sim/issues/197), [MODEL.md §2.2](docs/MODEL.md#22-random-numbers-and-determinism)).
 - Free-model links also name the model version they run under (`mv`, absent means 1), so a link's results are identical per model version ([ADR-0008](docs/adr/0008-live-interventions-and-model-version.md), [SHARING.md](docs/SHARING.md#model-version-mv)).
@@ -273,6 +276,8 @@ The free model's matchup presets (`src/sim/free/presets.ts`) are pure data. A te
 **Retreat step, free model 4 (#237).** The free engine's newest version (`mv` 4, `RETREAT_STEP_SINCE_MV`) lets an agent that wants to latch add its target's cruise step to its own when the target is in Recover, so it reaches contact instead of hovering one step short ([MODEL.md §3.10](docs/MODEL.md#310-retreat-step-free-model-4)). Classic stays at model 3, so from here the two engines' model numbers differ.
 
 **Hominin hit morale and herd defence, free model 5 (#167, #72).** `SPECIES_REVISIONS[5]` sets the free _H. erectus_'s `intimidation` to 1 (the free engine already scales hit morale by damage) with a re-sourced `morale` row, and gives the elephant, buffalo and woolly mammoth a `herd` entry (`FreeSpecies.herd`, traits `HERD_TRAITS` in `src/sim/free/traits.ts`; exclusive with `social`). In the engine (`HERD_SINCE_MV`) a herd side runs the pack buff's status block with `R_herd` and writes `herded` instead of `buffed`, so none of the pack-buff effects fire for it; H2 rescue is a grid search among riders on herd-mates at retarget (only while the side has riders) plus a `d − 500` rank in `strikeVisit`, and H3 fills the same `support` array the rout check already reads. It draws no random numbers, fills the existing `BuffStats` fields (rescue retargets in `focus`), and writes the trace's ring byte. `FreeConfig.herd` holds the two switches (ignored and never written below model 5). The UI reuses the pack-buff badge, rules disclosure, switches, results line and replay ring (`herdSides`, `sideBuffState` in `src/ui/free-form-model.ts`). Goldens: `tests/fixtures/mv5-golden.json` (V8 and JavaScriptCore), `preset-shares-mv5.json`; every older fixture is unchanged.
+
+**Animal Cup model (#266).** `src/sim/cup/` is the pure model of the 동물 최강전 bracket ([CUP.md](docs/CUP.md), RENEWAL-1.0 §4.2): bracket shapes, seeds from the cup seed, the live and opinion-pick deciders, the §4.2 tiebreak, and a cup state that is the spec plus a log of played battles, plain JSON for a later checkpoint. It never runs a battle itself: it takes a `CupRunner`, which tests stub and `freeCupRunner` (`src/sim/cup/free-runner.ts`) implements on the free engine at the cup's model version. The tiebreak's remaining-strength share is `strengthRatio` (`src/sim/strength.ts`), the same measure the live bar falls back to (`src/ui/live-chance.ts` re-exports it). The same spec and inputs give the same cup (`replayCup`), which the later cup link relies on.
 
 The free model's variable cards (`src/sim/free/cards.ts`, #173) are pure data too: append-only card ids whose index is the wire code, a catalogue per model version (`CARDS_BY_MV`, ADR-0008) and a seeded draw of 3 eligible cards per pause. `src/sim/free/interventions.ts` (#174) sanitizes an intervention log (`{tick, card, side}`) and compiles it. `simulateFreeBattle(…, { interventions })` applies it at the top of the tick loop: instant ops once, and trait multipliers recomputed from base copies on every start or expiry. An empty log changes nothing ([MODEL.md §3.9](docs/MODEL.md#39-variable-cards-free-model)). A link carries one live battle as `live: {run, iv}` beside the v3 config, never inside `FreeConfig`, and a free result link of that battle is version 3 (#180, [SHARING.md](docs/SHARING.md#live-battle-live)).
 

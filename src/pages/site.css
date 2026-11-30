@@ -886,8 +886,22 @@ tbody tr:last-child > * {
 }
 
 .sp-glyph {
-  flex: none;
   fill: var(--accent);
+  vertical-align: -0.15em;
+}
+
+/* Species character icons (#172, docs/ICONS.md): decorative, next to the name. */
+.sp-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.sp-row-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 .sp-sci {

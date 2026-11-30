@@ -102,6 +102,33 @@
   color: var(--accent-fill-fg);
 }
 
+/* Species character icons (#172, docs/ICONS.md). */
+.simple-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.simple-species-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.simple-species-pick .species-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.simple-species-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
 .simple-side .field + .field {
   margin-top: 10px;
 }

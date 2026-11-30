@@ -140,6 +140,8 @@ Every run records how it ended (`endReason`, `EndReason` in `src/sim/engine.ts`,
 |    2 | `TimeLimit` | `maxTime` reached with both sides in play; always a draw               | 시간 초과 무승부 / Draw: time limit       |
 |    3 | `Mutual`    | both sides out in the same tick; a draw (free engine only, see rule 1) | 동시 종료 무승부 / Draw: both out at once |
 
+In the Animal Cup a drawn live battle (time limit or both out) goes to the §4.2 tiebreak: remaining strength, then the pre-match batch, then a seeded coin ([CUP.md §5](CUP.md#5-tiebreak)).
+
 The free results show the share of runs per reason (a "How runs ended" card in Advanced, a line under Simple's breakdown, a line on the result page from the link's `e` key), and the replay names the shown run's reason in its info line and, once playback reaches the last frame, over the arena. The classic replay's info line names it too. Remaining time-limit draws come from a slow attrition the model allows: two tired animals that keep backing off from each other while they recover (#237).
 
 Each run returns a `RunSummary`:

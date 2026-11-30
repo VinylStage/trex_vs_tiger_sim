@@ -50,6 +50,7 @@ Node: see `.node-version` (24).
 | [docs/SPECIES.md](docs/SPECIES.md)                 | Species roster, presets, bounds, sources, calibration                     |
 | [docs/PRESETS.md](docs/PRESETS.md)                 | Simple-mode matchup presets, measured fixture, rout check, banned words   |
 | [docs/REPLAY.md](docs/REPLAY.md)                   | Replay renderer v2: glyphs, camera, timeline, accessibility               |
+| [docs/CUP.md](docs/CUP.md)                         | Animal Cup model: brackets, seeds, deciders, tiebreak, cup state          |
 | [docs/SEO.md](docs/SEO.md)                         | URL languages, head tags, sitemap/robots/llms, IndexNow, owner actions    |
 | [docs/PAGES.md](docs/PAGES.md)                     | Static content pages, URL scheme, drift guard                             |
 | [docs/TUTORIAL.md](docs/TUTORIAL.md)               | Guided tour steps, accessibility, deep link                               |
@@ -57,6 +58,7 @@ Node: see `.node-version` (24).
 | [docs/STREAMING.md](docs/STREAMING.md)             | Streaming setup (Korean): OBS, legibility, viewer formats, checklist      |
 | [docs/VERSIONING.md](docs/VERSIONING.md)           | Version badge, update detection, cache/storage reset                      |
 | [docs/BRANDING.md](docs/BRANDING.md)               | Title, OG cards, icon set and how to re-render them                       |
+| [docs/ICONS.md](docs/ICONS.md)                     | Species character icons: scope, style sheet, palette, do and don't        |
 | [docs/ADSENSE.md](docs/ADSENSE.md)                 | AdSense readiness gates, owner actions, checklist                         |
 | [docs/research/](docs/research/README.md)          | Research records (UX, performance, SEO/GEO, AdSense, species, animation)  |
 | [ROADMAP.md](ROADMAP.md)                           | Planned work                                                              |

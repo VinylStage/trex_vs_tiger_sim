@@ -33,6 +33,7 @@ import {
   simpleRuns,
   withRequestedRuns,
 } from './simple-model';
+import { matchupIconsEl } from './species-icons';
 import { formatBound, formatShare } from './verdict';
 import {
   herdSides,
@@ -259,6 +260,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     attrs: { 'data-tour': 'simple-results-empty' },
   });
   const provisionalEl = h('p', { class: 'free-provisional' });
+  // Verdict header (#172): the two species' character icons, decorative (the verdict names them).
+  const verdictHeadEl = h('div', { class: 'verdict-matchup' });
   const verdictEl = h('p', { class: 'verdict' });
   const precisionEl = h('p', { class: 'verdict-precision' });
   // Rout notice (design §3.2, #42): a rout should read as a rout, not as a bug.
@@ -311,6 +314,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         class: 'verdict-box',
         attrs: { 'aria-live': 'polite', 'aria-atomic': 'true', 'data-tour': 'simple-result' },
       },
+      verdictHeadEl,
       provisionalEl,
       simple.bar,
       verdictEl,
@@ -879,7 +883,10 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       if (token !== replayToken) return;
       replayState = { kind, run, loading: false };
       renderReplayInfo();
-      v.load(trace, [team(res.config, 0), team(res.config, 1)], { herd: herdSides(res.config) });
+      v.load(trace, [team(res.config, 0), team(res.config, 1)], {
+        species: [res.config.sides[0].species, res.config.sides[1].species],
+        herd: herdSides(res.config),
+      });
       // How this run ended, over the arena once playback reaches the end (#230).
       const s = res.summaries.find((x) => x.run === run);
       v.setEndText(
@@ -1020,6 +1027,12 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     resultShare.update(
       result ? { config: result.config, agg: result.agg, simple: result.simple } : null,
     );
+    const shown = skeleton ?? result?.config;
+    if (shown) {
+      verdictHeadEl.replaceChildren(
+        matchupIconsEl(shown.sides[0].species, shown.sides[1].species, 40),
+      );
+    }
     if (skeleton) {
       simple.renderPending(skeleton);
       verdictEl.textContent = t('results.pending');

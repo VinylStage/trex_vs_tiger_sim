@@ -14,6 +14,7 @@ import { HEAVY_SPECIES_IDS, PACK_SPECIES_IDS, erasNeverMet, type Era } from '../
 import type { Triangular } from '../sim/params.ts';
 import { freeSideGlyph, type FreeGlyph } from '../ui/replay/free-world.ts';
 import { hashFromFreeConfig } from '../ui/share-free.ts';
+import { speciesIconHtml } from '../ui/species-icons.ts';
 import { SIMPLE_DEFAULT_PRESET, simpleCanShow, simpleRunConfig } from '../ui/simple-model.ts';
 import { playPagePath } from './routes.ts';
 import type { HeaderRoute } from './site-header.ts';
@@ -259,13 +260,16 @@ function eraText(era: Era, lang: Lang): string {
 const rangeText = (k: string, r: Triangular, unit: string): string =>
   `${num(`${k}.min`, r.min)}–${num(`${k}.max`, r.max)} ${unit}`;
 
-/** The abstract glyph: a triangle or a dot, never an animal shape (CONTRIBUTING.md). */
+/**
+ * The replay glyph of the species, small, next to the "drawn as … in the replay" fact: a triangle
+ * or a dot, never an animal shape (docs/REPLAY.md). The character icon is the card's picture.
+ */
 function glyphSvg(glyph: FreeGlyph): string {
   const shape =
     glyph === 'triangle'
       ? '<path d="M6 34 L20 6 L34 34 Z" />'
       : '<circle cx="20" cy="20" r="11" />';
-  return `<svg class="sp-glyph sp-glyph-${glyph}" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">${shape}</svg>`;
+  return `<svg class="sp-glyph sp-glyph-${glyph}" viewBox="0 0 40 40" width="16" height="16" aria-hidden="true" focusable="false">${shape}</svg>`;
 }
 
 const speciesName = (id: FreeSpeciesId, lang: Lang): string => DICTIONARIES[lang][`species.${id}`];
@@ -293,7 +297,7 @@ function overviewTable(lang: Lang): string {
       : '';
     return [
       `              <tr data-species="${id}">`,
-      `                <th scope="row"><a href="#${speciesAnchor(id)}">${escapeHtml(speciesName(id, lang))}</a></th>`,
+      `                <th scope="row"><a href="#${speciesAnchor(id)}">${speciesIconHtml(id, 24, 'sp-row-icon')}${escapeHtml(speciesName(id, lang))}</a></th>`,
       `                <td>${eraText(s.era, lang)}${tag}</td>`,
       `                <td>${num('mass.min', m.min)}–${num('mass.max', m.max)}</td>`,
       `                <td>${groupWord(id, w)}</td>`,
@@ -360,7 +364,7 @@ function speciesSection(id: FreeSpeciesId, lang: Lang): string {
   const lines = [
     `          <section id="${anchor}" class="sp-card" data-species="${id}" aria-labelledby="${anchor}-title">`,
     '            <div class="sp-card-head">',
-    `              ${glyphSvg(glyph)}`,
+    `              ${speciesIconHtml(id, 64, 'sp-icon')}`,
     '              <div>',
     `                <h2 id="${anchor}-title">${escapeHtml(speciesName(id, lang))}${whatIf ? ` <span class="tag tag-speculative sp-whatif">${w.whatIf}</span>` : ''}</h2>`,
     `                <p class="sp-sci" lang="la"><i>${escapeHtml(g.scientific)}</i></p>`,
@@ -387,7 +391,7 @@ function speciesSection(id: FreeSpeciesId, lang: Lang): string {
     `              <dt>${w.mass}</dt>`,
     `              <dd>${rangeText('mass', mass.range, 'kg')} (${w.massMode(num('mass.mode', mass.range.mode))}; <abbr data-k="mass.evidence" title="${w.evidence[evidence]}">${evidence}</abbr>)</dd>`,
     `              <dt>${w.size}</dt>`,
-    `              <dd>${size}; ${w.glyph[glyph]}</dd>`,
+    `              <dd>${size}; ${glyphSvg(glyph)} ${w.glyph[glyph]}</dd>`,
     `              <dt>${groupWord(id, w)}</dt>`,
     `              <dd data-k="social" data-value="${s.social}" data-herd="${herd !== null}">${herd === null ? (s.social ? w.socialNote : w.solitaryNote) : `${w.herdNote}${herd.inferred ? w.herdInferred : ''}`}</dd>`,
     `              <dt>${w.latch}</dt>`,

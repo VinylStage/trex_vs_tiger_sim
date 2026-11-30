@@ -8,6 +8,7 @@ import { formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
 import { withSideCount, withSideSpecies, type FreeSideIndex } from './free-form-model';
 import { countChips, hasHiddenEdits, matchingPreset } from './simple-model';
+import { matchupIconsEl, speciesIconEl } from './species-icons';
 import { formatShare } from './verdict';
 import './simple-mode.css';
 
@@ -185,7 +186,13 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
         'div',
         { class: 'field' },
         h('label', { attrs: { for: sid }, text: t('free.species') }),
-        focusable(select, `species-${i}`),
+        // The picked species' character icon next to the picker (#172); the select is the label.
+        h(
+          'div',
+          { class: 'simple-species-pick' },
+          speciesIconEl(s.species, 32, 'simple-species-icon'),
+          focusable(select, `species-${i}`),
+        ),
       ),
       h(
         'div',
@@ -240,10 +247,25 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     return out;
   }
 
+  /** The matchup header (#172): both character icons and the two teams, as text. */
+  function matchupHead(c: FreeConfig): HTMLElement {
+    const [a, b] = c.sides;
+    return h(
+      'p',
+      { class: 'simple-matchup' },
+      matchupIconsEl(a.species, b.species, 40),
+      h('span', {
+        class: 'simple-matchup-text',
+        text: `${teamLabel(a.species, a.count)} vs ${teamLabel(b.species, b.count)}`,
+      }),
+    );
+  }
+
   function render(c: FreeConfig, focusKey?: string): void {
     cfg = c;
     form.replaceChildren(
       presets(c),
+      matchupHead(c),
       h(
         'div',
         { class: 'free-sides simple-sides', attrs: { 'data-tour': 'simple-pick' } },

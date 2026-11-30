@@ -64,6 +64,7 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 | Usability test (5–8 people, 18–35) and anonymous survey | #166      | Kit ready in [docs/research/USABILITY.md](docs/research/USABILITY.md); the owner runs it, results not in yet                                                                                                                                                                                                                                   |
 | Free-model calibration follow-ups                       | #167–#169 | #169 done in review with #197 (model 2: deterministic math; per-species flight traits in the opt-in `realistic` flight mode, `allIn` "Fight to the end" the default by owner decision 2026-11-16); #167 done in review with #72 (free model 5: hominin hit morale scaled once, morale re-sourced; owner decision 2026-11-20); #168 done (#263) |
 | Battle ends only when a side is out (model 3)           | #230      | Done in review: free `mv` 3 and classic model 3; routed animals stay in the battle until they escape (fleeing unchanged; owner decision 2026-11-18), time limit is a 3,600 s cap reported as a draw; end reason shown everywhere. Follow-up: stalemate dance #237                                                                              |
+| Species character icons (UI chrome only)                | #172      | Done in review: 16 sticker-head icons ([docs/ICONS.md](docs/ICONS.md)) on the species guide, Simple picker and matchup header, verdict header and replay legend; replay canvas, OG cards and brand stay abstract (owner decision 2026-11-20)                                                                                                   |
 | Free stalemates: retreat step (free model 4)            | #237      | Done in review: a latcher closes the step of a retreating target; free time limits 11 → 1 in 594,300 runs; classic keeps its stalemates as draws (owner decision 2026-11-18)                                                                                                                                                                   |
 | Hominin hit morale and herd defence (free model 5)      | #167, #72 | Done in review: free _H. erectus_ `intimidation` 1 with re-sourced morale (wins 8.8 % v one wolf); herd defence for elephant, buffalo, mammoth; models 1–4 unchanged ([CALIBRATION.md §22](docs/research/CALIBRATION.md#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72))                                                           |
 
@@ -83,6 +84,18 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 | Re-simulation gate, card-pause budget, pre-battle cards | #181  | Done in review                                                                                         |
 | What-if shift display                                   | #182  | Done in review                                                                                         |
 | Live battle mode                                        | #183  | Done in review (with the live win-chance bar, #222)                                                    |
+
+### M5 — Animal Cup (epic #128)
+
+| Item                                                                 | Issue | Status                                                                                                                                                  |
+| -------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pure cup model (seeds, deciders, tiebreak, opinion picks)            | #266  | Done in review: `src/sim/cup/`, [docs/CUP.md](docs/CUP.md); decisions where the design is silent are in IMPLEMENTATION_AUDIT (2026-11-30) for the owner |
+| Cup runner with beats and next-match precompute                      | –     | Open                                                                                                                                                    |
+| Curated Standard 16 and Quick 8 brackets, with an all-pairs test     | –     | Open; after the next free model version                                                                                                                 |
+| Length presets 짧게 / 기본 / 길게 with estimates                     | –     | Open                                                                                                                                                    |
+| Full cup link and bracket result card                                | –     | Open                                                                                                                                                    |
+| Late-joiner strip, recap card, UPSET / COMEBACK / CARD SWING banners | –     | Open                                                                                                                                                    |
+| Bracket checkpoint and resume                                        | –     | Open                                                                                                                                                    |
 
 ### M6 — animals batch A
 
