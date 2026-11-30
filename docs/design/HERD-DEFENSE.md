@@ -2,14 +2,25 @@
 
 > **한국어 요약**
 >
-> - 이슈 [#72](https://github.com/VinylStage/trex_vs_tiger_sim/issues/72)의 설계 제안입니다. #50의 무리 버프(포식자용)와 같은 형식(켜짐 조건, 효과, 꺼짐 조건)으로, 무리 지어 사는 초식동물의 집단 방어를 자유 대결 엔진에 넣는 방법을 정리합니다. 코드는 아직 바꾸지 않습니다.
+> - **구현됨(자유 모델 5).** 소유자가 2026-11-20 권장안을 승인했고("1번만 B안으로 가고 나머지는 권장으로 진행해", 2026-11-30 진행 지시) 자유 모델 5로 구현했습니다: 코끼리·아프리카물소·털매머드(추정), H2 구조와 H3 수에 따른 사기, H1·우르르 도주·새끼 보호는 없음, 두 도주 모드 모두에서 작동. 실제 측정은 [CALIBRATION.md §22](../research/CALIBRATION.md#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72)에 있습니다.
+> - 이슈 [#72](https://github.com/VinylStage/trex_vs_tiger_sim/issues/72)의 설계 제안입니다. #50의 무리 버프(포식자용)와 같은 형식(켜짐 조건, 효과, 꺼짐 조건)으로, 무리 지어 사는 초식동물의 집단 방어를 자유 대결 엔진에 넣는 방법을 정리합니다.
 > - **종별 근거:** 코끼리와 아프리카물소는 집단 방어 기록이 충분합니다(코끼리: 사자 울음 재생 실험에서 무리가 뭉치고 우두머리가 다가감; 물소: 큰 무리일수록 사자에게 덜 잡힘). 털매머드는 코끼리와의 계통 비교와 화석 성비로 추정할 뿐이라 근거가 약합니다. 흰코뿔소는 암컷·새끼 무리가 있지만 집단 방어를 다룬 동료 심사 연구를 찾지 못해 약함, 하마는 땅 위에서는 없음, 트리케라톱스는 없음입니다. 혼자 사는 종은 아무 효과도 받지 않습니다.
 > - **규칙:** `herd` 종이고 결속 반경 안에 동료가 1마리 이상 있으면 켜집니다. 효과는 세 가지이며 각각 끌 수 있습니다. H1 대열 유지(무리 중심에서 너무 멀리 쫓아가지 않음), H2 구조(동료에게 매달린 포식자를 먼저 공격), H3 수에 따른 사기(무리 버프 E4a와 같은 식). 피해량을 직접 올리는 효과는 없습니다. 새끼 보호는 나이 구분이 없어 이번 범위에서 뺍니다.
 > - **영향(시험 구현, 푸시하지 않음):** 지금 프리셋에서는 이미 무리 쪽이 거의 다 이기거나(코끼리 5 vs 사자 30, 매머드 vs 늑대 12) 혼자라서 규칙이 켜지지 않아(물소 1 vs 사자 6) 변화가 거의 없습니다. 차이는 승부가 팽팽한 소규모 무리 대 큰 무리에서만 나타납니다: 물소 3 vs 사자 20에서 물소 승률 +8%p, 물소 2 vs 사자 12에서 +6~7%p(두 모드 모두). 효과 대부분은 H2 구조에서 나오고, H1 대열 유지는 어느 경우에도 결과를 바꾸지 않아 이번 버전에서는 빼기를 권합니다(§5, O8).
 > - **출시:** 새 자유 모델 버전(ADR-0008)으로 내고, 기존 링크는 비트 단위로 그대로입니다. 프리셋은 다시 측정하고 보정 문서에 새 절을 씁니다.
 > - **소유자 결정 사항**은 §8에 있습니다: 대상 종, 수치, "끝까지 싸우기"와 "현실 모드"에서 기본으로 켤지.
 
-Status: **Proposal** for owner review. Issue: [#72](https://github.com/VinylStage/trex_vs_tiger_sim/issues/72), split out of #50 by owner decision D2 ([FREE-MATCHUPS.md §9](FREE-MATCHUPS.md#9-decisions)). Base: `main` at v0.2.30 (free model 4). This document changes no code; implementation follows once the owner answers §8.
+Status: **Implemented** in free model 5. Issue: [#72](https://github.com/VinylStage/trex_vs_tiger_sim/issues/72), split out of #50 by owner decision D2 ([FREE-MATCHUPS.md §9](FREE-MATCHUPS.md#9-decisions)). The proposal was written against `main` at v0.2.30 (free model 4); §1–§6 below keep its wording and its prototype numbers.
+
+**Owner decision (2026-11-20, go-ahead 2026-11-30).** "1번만 B안으로 가고 나머지는 권장으로 진행해" ("only item 1 [#167] goes with option B; carry on with the recommendations for the rest"): every question of §8 takes its recommendation. What shipped ([MODEL.md §3.11](../MODEL.md#311-hominin-hit-morale-and-herd-defence-free-model-5)):
+
+- **O1** elephant, buffalo and woolly mammoth, the mammoth labelled "inferred from elephants"; white rhino, hippo and _Triceratops_ get nothing.
+- **O2** the §3.3 modes (`R_herd` 30 m, `R_rescue` 40 m, `k_h` 0.05, `c_max` 0.1), H3 two-sided.
+- **O3** on by default in both flight modes; one switch per effect in Advanced (`config.herd`).
+- **O4** no stampede; **O5** no young; **O7** free model 5, older models unchanged.
+- **O6** after calibration 3 buffalo v 20 lions stayed close (54.0 % herd wins, `allIn`), so it is the Simple preset `buffalo-herd-pride`.
+- **O8** H1 (close ranks) is not shipped; its rule stays written in §3.2 for the calf work. The `leash` column of §3.3 is therefore not in the code.
+- The §7 sweep of the herd traits over their ranges was not run: they are species constants, not config inputs, so a sweep needs a code hook. The §3.6 guards are tests (`tests/herd.test.ts`), and the measured matrix with every switch combination is [CALIBRATION.md §22](../research/CALIBRATION.md#22-hominin-hit-morale-herd-defence-and-free-model-5-167-72).
 
 ## Contents
 
