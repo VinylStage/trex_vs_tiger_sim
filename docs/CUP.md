@@ -284,7 +284,7 @@ Run on 2026-11-30 against the #275 build served with the production headers (CSP
 | Result / recap                  | 255 s (15 s each) / 160 s (10 s each, 16 recaps)                                                                           |
 | Prep                            | 2.2 s in all: only the first match's batch (2.1 s with a progress bar); every later batch was ready from the P3 precompute |
 
-The longest stretch without a countdown or motion is far under §4.1's 8 s. About 44 % of the session is frozen (intro, result, recap), close to §4.2's "about half". A battle plays for 77 s on average rather than the 45–60 s of §4.4's auto speed: Live battle mode re-paces the rest of the battle after a card (`autoSpeed` of the remaining time), so a battle with a card runs about 20–25 s longer. The length estimates of #276 take that into account.
+The longest stretch without a countdown or motion is far under §4.1's 8 s. About 44 % of the session is frozen (intro, result, recap), close to §4.2's "about half". A battle plays for 77 s on average rather than the 45–60 s of §4.4's auto speed: Live battle mode re-paces the rest of the battle after a card (`autoSpeed` of the remaining time), so a battle with a card runs about 20–25 s longer. The length estimates ([§13](#13-length-presets)) take that into account.
 
 `m5/drive.cjs --bracket std16 --format std16 --decider live --pickDelay 5000` reproduces the run; `m5/analyze.py` turns its log into this table.
 
@@ -302,22 +302,22 @@ These fill gaps in the design and are recorded in [IMPLEMENTATION_AUDIT.md](../I
 
 ## 13. Length presets
 
-#276, owner decision R31 ([RENEWAL-1.0 §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup) "Session time budget"). The setup's first choice is the length; each preset is one format and plays that format's curated list. The label shows the estimate ("기본 · 약 40분"), never a promise, and a note under the choices says so.
+#276, owner decision R31 ([RENEWAL-1.0 §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup) "Session time budget"). The setup's first choice is the length; each preset is one format and plays that format's curated list. The label shows the estimate ("기본 · 약 44분"), never a promise, and a note under the choices says so.
 
 | Preset (`LENGTH_PRESETS`) | Format  | List        | Battles (live) | Live decider | Opinion pick | §4.2 estimate |
 | ------------------------- | ------- | ----------- | -------------: | -----------: | -----------: | ------------: |
-| 짧게 / Short              | `q8`    | Quick 8     |              7 |   **20 min** |       20 min |        15 min |
-| 기본 / Standard (default) | `std16` | Standard 16 |   16–17 (16.4) |   **40 min** |       37 min |     39–41 min |
-| 길게 / Long               | `long`  | Standard 16 |   22–29 (23.1) |   **55 min** |       37 min |        60 min |
-| 8강 3판 2선승 / variant   | `q8bo3` | Quick 8     |   14–21 (15.8) |   **40 min** |       20 min |        28 min |
+| 짧게 / Short              | `q8`    | Quick 8     |              7 |   **21 min** |       21 min |        15 min |
+| 기본 / Standard (default) | `std16` | Standard 16 |   16–17 (16.4) |   **44 min** |       41 min |     39–41 min |
+| 길게 / Long               | `long`  | Standard 16 |   22–29 (23.1) |   **60 min** |       41 min |        60 min |
+| 8강 3판 2선승 / variant   | `q8bo3` | Quick 8     |   14–21 (15.8) |   **42 min** |       21 min |        28 min |
 
 **How the estimate is computed** (`estimateCup` in `src/ui/cup/cup-estimate.ts`):
 
 1. **Who plays whom.** Every match's two sides are probabilities over the entries, propagated through the bracket with each pair's measured one-battle share from the all-pairs fixture ([§11.4](#114-all-pairs-test), model 5, 100 runs per pair; draws count half). A best-of-3 series is won with q²(3 − 2q) and lasts 2 + 2q(1 − q) battles. Cards and the tiebreak are ignored.
-2. **One battle.** Its pair's **median measured duration**, played back at Live battle mode's auto speed (`autoSpeed`: the replay step closest to 52.5 real seconds, 0.5×–16×), plus the two slow moments (first contact and the decisive moment, 1 battle second at 0.5× each, +2 s real). Most battles take 45–60 real seconds; the longest pairs hit the 16× cap.
-3. **Beats.** Each battle adds its full beats: intro 30 s, card pause 20 s (the whole countdown), result 15 s, recap 10 s ([§12.2](#122-beats)). The prep beat and waits are not counted ([§12.5](#125-dry-run) measures them).
+2. **One battle.** Its pair's **median measured duration**, played as Live battle mode plays a battle with a card: the part before the pause (at 40 % of the battle, `PAUSE_FALLBACK`) at the auto speed of the whole battle (`autoSpeed`: the replay step closest to 52.5 real seconds, 0.5×–16×), the rest at the auto speed picked again for the remaining time after the card, plus the two slow moments (first contact and the decisive moment, +2 s real). That is 60–85 real seconds for most pairs; the dry run measured 62–94 s, mean 77 s ([§12.5](#125-dry-run)).
+3. **Beats.** Each battle adds intro 30 s, result 15 s and recap 10 s, and half the card pause's 20 s countdown for a typical pick (**S**; the dry run's picks took 5 s) ([§12.2](#122-beats)). The prep beat and waits are not counted (the dry run had 2 s of them).
 4. **Session.** 2 min setup and 2 min for the champion, as in §4.2's table.
 
 The page shows the rounded minutes and the expected battles from the table `CUP_LENGTHS`; `tests/cup-lengths.test.ts` recomputes both from the fixture and fails when a list, a beat length or the measurement changes without the table. A new model version's fixture therefore updates the estimates in the same change.
 
-**Against §4.2.** Standard and Long agree with the design's estimates. Short (20 against 15 min) and the variant (40 against 28 min) are longer: §4.2 gave Quick 8 shorter beats (1.4–1.6 min per battle), while the runner uses the same beats for every preset, about 2.4 min per battle with the battle itself. The expected battle counts are close to the design's (variant 15.8 against 17.5: the measured Quick 8 pairs are lopsided after the first round, so most later series end 2–0). Shorter beats for 짧게 would be a later change of `BEAT_MS`.
+**Against the dry run and §4.2.** The dry run's Standard 16 cup took 38.8 min for 17 battles without setup and ceremony, 2.3 min per battle; the estimate's 44 min is 16.4 battles at 2.4 min plus 4 min. Standard and Long are close to §4.2's estimates. Short (21 against 15 min) and the variant (42 against 28 min) are longer: §4.2 gave Quick 8 shorter beats (1.4–1.6 min per battle), while the runner uses the same beats for every preset. The expected battle counts are close to the design's (variant 15.8 against 17.5: the measured Quick 8 pairs are lopsided after the first round, so most later series end 2–0). Shorter beats for 짧게 would be a later change of `BEAT_MS`.

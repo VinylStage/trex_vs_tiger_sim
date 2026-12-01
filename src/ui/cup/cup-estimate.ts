@@ -1,7 +1,7 @@
 import { BRACKETS, bracketMatches, type CupFormat } from '../../sim/cup/bracket';
 import { matchBestOf, type CupEntry } from '../../sim/cup/cup';
 import type { CupDecider } from '../../sim/cup/decide';
-import { SLOW_SPAN_S, SLOW_SPEED, autoSpeed } from '../live-model';
+import { PAUSE_FALLBACK, SLOW_SPAN_S, SLOW_SPEED, autoSpeed } from '../live-model';
 import { BEAT_MS } from './cup-model';
 
 /*
@@ -29,19 +29,28 @@ export const DEFAULT_LENGTH: LengthPresetId = 'standard';
 export const SETUP_S = 120;
 export const CEREMONY_S = 120;
 
-/** Real seconds of the beats around one battle: intro, a full card pause, result, recap. */
+/**
+ * Real seconds of the beats around one battle: intro, result and recap in full, and half the card
+ * pause's countdown for a typical pick (S; the dry run's picks took 5 s of the 20).
+ */
 export const BEATS_PER_BATTLE_S =
-  (BEAT_MS.intro + BEAT_MS.pause + BEAT_MS.result + BEAT_MS.recap) / 1000;
+  (BEAT_MS.intro + BEAT_MS.pause / 2 + BEAT_MS.result + BEAT_MS.recap) / 1000;
 
 /** Two slow moments per battle (first contact, the decisive moment) at `SLOW_SPEED`. */
 const SLOW_EXTRA_S = 2 * SLOW_SPAN_S * (1 / SLOW_SPEED - 1);
 
 /**
- * Real seconds a battle of `durationS` battle seconds takes at auto speed: the step chosen for the
- * whole battle (`autoSpeed`), plus the two slow moments.
+ * Real seconds a battle of `durationS` battle seconds takes in Live battle mode with a card: the
+ * part before the card pause (at `PAUSE_FALLBACK` of the battle) at the auto speed of the whole
+ * battle, the rest at the auto speed Live battle mode picks again for the remaining time after the
+ * card (`autoSpeed`), plus the two slow moments. The card is assumed not to change the length.
+ * The dry run measured 62–94 s per battle, mean 77 s (docs/CUP.md §12.5).
  */
-export const battleRealSeconds = (durationS: number): number =>
-  durationS / autoSpeed(durationS) + SLOW_EXTRA_S;
+export function battleRealSeconds(durationS: number): number {
+  const before = PAUSE_FALLBACK * durationS;
+  const after = durationS - before;
+  return before / autoSpeed(durationS) + after / autoSpeed(after) + SLOW_EXTRA_S;
+}
 
 /** What the measurement says about one pair, side A the lower entry index. */
 export interface PairMeasure {
@@ -125,8 +134,8 @@ export function estimateCup(
 export const CUP_LENGTHS: Readonly<
   Record<CupFormat, Readonly<Record<CupDecider, { battles: number; minutes: number }>>>
 > = {
-  std16: { live: { battles: 16.4, minutes: 40 }, pick: { battles: 15, minutes: 37 } },
-  q8: { live: { battles: 7, minutes: 20 }, pick: { battles: 7, minutes: 20 } },
-  q8bo3: { live: { battles: 15.8, minutes: 40 }, pick: { battles: 7, minutes: 20 } },
-  long: { live: { battles: 23.1, minutes: 55 }, pick: { battles: 15, minutes: 37 } },
+  std16: { live: { battles: 16.4, minutes: 44 }, pick: { battles: 15, minutes: 41 } },
+  q8: { live: { battles: 7, minutes: 21 }, pick: { battles: 7, minutes: 21 } },
+  q8bo3: { live: { battles: 15.8, minutes: 42 }, pick: { battles: 7, minutes: 21 } },
+  long: { live: { battles: 23.1, minutes: 60 }, pick: { battles: 15, minutes: 41 } },
 };
