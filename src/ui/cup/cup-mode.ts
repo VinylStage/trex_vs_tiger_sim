@@ -1,4 +1,4 @@
-import type { CupFormat } from '../../sim/cup/bracket';
+import { battleRange, bracketMatches, type CupFormat } from '../../sim/cup/bracket';
 import {
   NO_INPUT,
   battleRequest,
@@ -11,7 +11,7 @@ import {
   type CupView,
   type IvTuple,
 } from '../../sim/cup/cup';
-import { CURATED_BRACKETS, curatedEntries, type CuratedBracketId } from '../../sim/cup/curated';
+import { curatedBracket, curatedEntries } from '../../sim/cup/curated';
 import {
   isWinOnDecision,
   needsBatch,
@@ -29,6 +29,7 @@ import { createLiveMode, type LiveEnd, type LiveMode } from '../live';
 import { Priority, type SimPool } from '../pool';
 import { matchupIconsEl, speciesIconEl } from '../species-icons';
 import { renderBracket } from './bracket-view';
+import { CUP_LENGTHS, DEFAULT_LENGTH, LENGTH_PRESETS } from './cup-estimate';
 import {
   BEAT_MS,
   batchKey,
@@ -92,10 +93,16 @@ const newSeed = (): number => {
 
 const pct = (p: number): string => formatPct(p, 0);
 
+/** Battles a format plays: a range for the live decider, one per match for opinion picks. */
+function battlesText(format: CupFormat, decider: CupDecider): string {
+  if (decider === 'pick') return String(bracketMatches(format).length);
+  const r = battleRange(format);
+  return r.min === r.max ? String(r.min) : `${r.min}–${r.max}`;
+}
+
 export function createCupMode(opts: CupModeOptions): CupMode {
   const { pool } = opts;
-  let bracketId: CuratedBracketId = 'std16';
-  let format: CupFormat = 'std16';
+  let format: CupFormat = LENGTH_PRESETS.find((p) => p.id === DEFAULT_LENGTH)?.format ?? 'std16';
   let decider: CupDecider = 'live';
   let seed = newSeed();
   let state: CupState | null = null;
@@ -239,8 +246,6 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     setBeat('setup');
     slot = null;
     const lang = getLang();
-    const bracket = CURATED_BRACKETS[bracketId];
-    if (!bracket.formats.includes(format)) format = bracket.formats[0] as CupFormat;
     const preview = createCup({ format, decider, entries: curatedEntries(format), seed });
     const startBtn = h('button', {
       class: 'btn btn-primary',
@@ -254,23 +259,19 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         'div',
         { class: 'cup-setup' },
         radioGroup(
-          'cup.setup.bracket',
-          'cup-bracket',
-          (Object.keys(CURATED_BRACKETS) as CuratedBracketId[]).map((id) => ({
-            value: id,
-            label: CURATED_BRACKETS[id].name[lang],
-            hint: ct('cup.setup.entrants', { n: CURATED_BRACKETS[id].entries.length }),
+          'cup.setup.length',
+          'cup-length',
+          LENGTH_PRESETS.map((p) => ({
+            value: p.format,
+            label: `${ct(`cup.length.${p.id}`)} · ${ct('cup.length.estimate', {
+              min: CUP_LENGTHS[p.format][decider].minutes,
+            })}`,
+            hint: ct('cup.length.detail', {
+              bracket: curatedBracket(p.format).name[lang],
+              format: ct(`cup.format.${p.format}`),
+              battles: battlesText(p.format, decider),
+            }),
           })),
-          bracketId,
-          (v) => {
-            bracketId = v;
-            renderSetup();
-          },
-        ),
-        radioGroup(
-          'cup.setup.format',
-          'cup-format',
-          bracket.formats.map((f) => ({ value: f, label: ct(`cup.format.${f}`) })),
           format,
           (v) => {
             format = v;
@@ -287,9 +288,11 @@ export function createCupMode(opts: CupModeOptions): CupMode {
           decider,
           (v) => {
             decider = v;
+            renderSetup();
           },
         ),
       ),
+      h('p', { class: 'cup-basis hint', text: ct('cup.length.note') }),
       h('p', { class: 'cup-seed', text: ct('cup.setup.seed', { seed }) }),
       h('div', { class: 'cup-actions' }, startBtn),
       renderBracket(preview.spec, viewCup(preview), { current: null }),
