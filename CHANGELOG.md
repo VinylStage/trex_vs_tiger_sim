@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.32](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.31...trex-vs-tiger-sim-v0.2.32) (2026-12-01)
+
+
+### Features
+
+* **cup:** curated Standard 16 and Quick 8 brackets with an all-pairs test ([#272](https://github.com/VinylStage/trex_vs_tiger_sim/issues/272)) ([#273](https://github.com/VinylStage/trex_vs_tiger_sim/issues/273)) ([8b1daca](https://github.com/VinylStage/trex_vs_tiger_sim/commit/8b1dacaba04d43e6a621d27c9c882abd1bfa85de))
+* **share:** cup link and bracket result card ([#277](https://github.com/VinylStage/trex_vs_tiger_sim/issues/277)) ([#282](https://github.com/VinylStage/trex_vs_tiger_sim/issues/282)) ([00de01d](https://github.com/VinylStage/trex_vs_tiger_sim/commit/00de01d7608794137310af8ee7d5d465401f7dc4))
+* **stream:** cup checkpoint and resume ([#279](https://github.com/VinylStage/trex_vs_tiger_sim/issues/279)) ([#284](https://github.com/VinylStage/trex_vs_tiger_sim/issues/284)) ([f3bbeca](https://github.com/VinylStage/trex_vs_tiger_sim/commit/f3bbeca7ea728dc0aa7ffcd197ab939a45207686))
+* **stream:** cup late-joiner strip, recap card and banners ([#278](https://github.com/VinylStage/trex_vs_tiger_sim/issues/278)) ([#283](https://github.com/VinylStage/trex_vs_tiger_sim/issues/283)) ([e33620e](https://github.com/VinylStage/trex_vs_tiger_sim/commit/e33620e1de0c8b92abca0198be61d0868f7d780a))
+* **stream:** cup runner with beats and next-match precompute ([#275](https://github.com/VinylStage/trex_vs_tiger_sim/issues/275)) ([#280](https://github.com/VinylStage/trex_vs_tiger_sim/issues/280)) ([def8c0e](https://github.com/VinylStage/trex_vs_tiger_sim/commit/def8c0e37e0e40f3edf18e447f5a0a81a2258965))
+* **ui:** cup length presets with estimates ([#276](https://github.com/VinylStage/trex_vs_tiger_sim/issues/276)) ([#281](https://github.com/VinylStage/trex_vs_tiger_sim/issues/281)) ([08e6284](https://github.com/VinylStage/trex_vs_tiger_sim/commit/08e6284ee369b7dfe50c87fdaf5c3a8b3127898a))
+
 ## [0.2.31](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.30...trex-vs-tiger-sim-v0.2.31) (2026-11-30)
 
 
