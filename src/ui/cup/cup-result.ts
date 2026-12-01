@@ -82,7 +82,7 @@ export function renderCupResult(host: CupResultHost): void {
     host.title.textContent = '';
     host.title.append(
       el('span', 'rp-winlabel', `${model.title} · ${model.championLabel}`),
-      el('span', 'rp-pct', model.champion),
+      el('span', 'rp-pct cup-rp-champion', model.champion),
     );
   }
   const eyebrow = document.getElementById('result-eyebrow');
