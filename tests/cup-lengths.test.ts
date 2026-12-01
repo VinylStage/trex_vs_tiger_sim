@@ -72,13 +72,13 @@ describe('cup length presets (#276)', () => {
     }
   });
 
-  it('play a battle back in about a minute at auto speed', () => {
+  it('plays a battle with a card in about the dry run time (62-94 s)', () => {
     expect(battleRealSeconds(46)).toBeGreaterThan(40);
     for (const d of [60, 279, 800]) {
-      expect(battleRealSeconds(d)).toBeGreaterThan(30);
-      expect(battleRealSeconds(d)).toBeLessThan(90);
+      expect(battleRealSeconds(d)).toBeGreaterThan(40);
+      expect(battleRealSeconds(d)).toBeLessThan(110);
     }
-    // The longest measured run plays at the 16× cap.
+    // The longest measured run plays at the 16× cap on both sides of the card.
     expect(battleRealSeconds(1932)).toBeLessThan(1932 / 16 + 5);
   });
 });
