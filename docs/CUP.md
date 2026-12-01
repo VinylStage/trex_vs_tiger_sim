@@ -1,6 +1,6 @@
 # Animal Cup model (동물 최강전)
 
-The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). A cup link reproduces every battle and has a bracket result card (#277, [§14](#14-cup-link-and-bracket-card)). The banners and checkpoint storage are later M5 items (epic #128) that build on it.
+The Animal Cup is the flagship streamer format of the 1.0 renewal: a bracket of species × count teams, played as live battles on the free engine ([design/RENEWAL-1.0.md §4.2](design/RENEWAL-1.0.md#42-flagship-format-동물-최강전--animal-cup), owner decisions R7 and R31). This document describes the **cup model** in `src/sim/cup/` (#266): brackets, seeds, deciders, the tiebreak, the cup state and the reproduction contract. It is pure and DOM-free. The curated Standard 16 and Quick 8 brackets (#272) are data in the same folder, with their all-pairs test ([§11](#11-curated-brackets)). The cup runner on `/play/` (#275, [§12](#12-cup-runner-on-play)) plays a cup through Live battle mode with match beats and next-match precompute. Its setup offers the R31 length presets with time estimates (#276, [§13](#13-length-presets)). A cup link reproduces every battle and has a bracket result card (#277, [§14](#14-cup-link-and-bracket-card)). Its banners, late-joiner strip and recap card are rules over reproducible data (#278, [§15](#15-banners-late-joiner-strip-and-recap-card)). Checkpoint storage is a later M5 item (epic #128).
 
 The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and the bracket choices of [§11](#11-curated-brackets) (grouped order, _H. erectus_ left out, the rout-override rule) on 2026-11-30.
 
@@ -20,6 +20,7 @@ The owner accepted the decisions of [§9](#9-decisions-not-in-the-design) and th
 - [12. Cup runner on /play/](#12-cup-runner-on-play)
 - [13. Length presets](#13-length-presets)
 - [14. Cup link and bracket card](#14-cup-link-and-bracket-card)
+- [15. Banners, late-joiner strip and recap card](#15-banners-late-joiner-strip-and-recap-card)
 
 ## 1. Modules
 
@@ -332,3 +333,31 @@ The page shows the rounded minutes and the expected battles from the table `CUP_
 - **Opening a link** re-simulates each battle on the live worker, in order, through `recordBattle`; a drawn battle near even asks for the batch, as in play. The check is the whole bracket at once: every winner equal to `w`, or the "다릅니다" notice.
 - **Bracket view** (`src/ui/cup/bracket-view.ts`): one column per round on wide screens, stacked on narrow ones, each match with both teams, their species icons (#172, decorative) and the series score; the winner bold with a check mark. In a link, a played match is a button that replays its battles.
 - **Bracket result card** (`src/ui/cup/cup-card.ts`): the result card's sizes, palette, fonts and safe zones; brand, title, the list and format, the champion, then the last rounds that fit (story: the last three, square: the last two) with each winner marked, the disclaimer and the domain. No species icons, like every share card (docs/ICONS.md). It is drawn from `w`, so the result page never simulates.
+
+## 15. Banners, late-joiner strip and recap card
+
+#278, [RENEWAL-1.0 §4.4](design/RENEWAL-1.0.md#44-pacing-upsets-and-comebacks). The cup's banners are rules over data the cup reproduces from its link: the match's pre-match batch, the battle's trace and the same run without its cards. None reads anything timed on the viewer's machine, so a cup link gives the same banners on every machine. Live battle mode's own banners read its live chance bar, whose checkpoints and branches the gates choose per machine; the embedded battle hides them.
+
+### 15.1 Triggers
+
+`src/sim/cup/banners.ts`, thresholds **S**:
+
+| Banner                                | Fires on                        | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UPSET** (이변)                      | the battle that decides a match | The match winner's share of the match's pre-match batch (`CUP_BATCH_RUNS` = 100 runs of the match config; wins plus half the draws, `batchShare`) is **under 30 %** (`UPSET_SHARE`, §4.4's "under 30%"). In the pick format the winner is the picked side.                                                                                                                                                                                                                                                  |
+| **COMEBACK** (역전)                   | every battle                    | At one of 7 checkpoints (frames at j/8 of the trace, j = 1…7, the start and the end left out; `COMEBACK_CHECKPOINTS` = 8), the battle winner's **condition** was at least **0.2** (`COMEBACK_GAP`) below the loser's. A side's condition is its fighting strength, Σ (HP fraction × mass) over its animals not fled or incapacitated (`sideStrength`, the two sums of the "전력 비율"), divided by its own in the first frame. The battle winner is the side the battle was decided for, tiebreak included. |
+| **CARD SWING** (카드가 판도를 바꿨다) | a battle with at least one card | The same run of the same match config **without its cards** is decided (`decideBattle`, tiebreak included) for the other side.                                                                                                                                                                                                                                                                                                                                                                              |
+
+**Why these and not §4.4's wording.** §4.4 defines COMEBACK on the live win chance ("dropped below 20% at some checkpoint") and CARD SWING on the what-if shift (§4.3: 15 points or more). Both come from batches whose size the gates set from the viewer's machine (the chance bar falls back to the 전력 비율 when they do not fit; the what-if runs shrink), so they would differ between machines and a link could not reproduce them. Condition rather than the strength share, because a small pack beating a giant starts with a small share: that is an upset, not a comeback. PHOTO FINISH is not a cup banner.
+
+**Cost.** UPSET uses the batch the match already has. CARD SWING needs one extra re-simulation on the live worker after a battle with cards (the same cost as the battle). In a link view the banners of a match are computed when the match is selected, before its first battle plays.
+
+### 15.2 Where they show
+
+- **Result beat**: the banners of the battle under the winner line.
+- **Recap card** (`recapCard`): "방금 경기 / Just played" with the match, the winner and the battle's length, 판정승 when it was one, its banners, then the next match and its 예상 승률 once its batch (computed ahead at P3) is ready.
+- **Link view**: next to each game button of the selected match.
+
+### 15.3 Late-joiner strip
+
+A line under the disclaimer for viewers who join mid-stream, rebuilt on every beat (`renderStrip`): "동물 최강전 · {round and match} · {A} vs {B}" (a best-of series as "{A} 1 : 0 {B}") " · {n}경기 치름 · 직전 승자 {team}". Shown from the first match to the last result; hidden in the setup, the champion beat and a link view.
