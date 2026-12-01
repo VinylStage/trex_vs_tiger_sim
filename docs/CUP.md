@@ -267,9 +267,25 @@ Each battle is a battle of Live battle mode (`createLiveMode({ embedded: true })
 
 ### 12.5 Dry run
 
-The acceptance run of #128: a Standard 16 cup on the live decider, played to the champion in Chromium (Playwright) at the default beat lengths, with only streamer card picks (the first card button of every offer, 5 s into the pause). The script (`m5/drive.cjs` in the agent scratchpad) records every `data-beat` change with its time.
+The acceptance run of #128: a Standard 16 cup on the live decider, played to the champion in Chromium (Playwright) at the default beat lengths, with only streamer card picks (the first card button of every offer, 5 s into the pause). The script (`m5/drive.cjs` in the agent scratchpad, Playwright only, no project dependency) records every `data-beat` change with its time.
 
-DRY_RUN_TABLE
+Run on 2026-11-30 against the #275 build served with the production headers (CSP and Trusted Types), Chromium 1366 × 900, the 4 vCPU agent container; other browser checks ran on the same machine during part of it. Cup seed drawn fresh; champion _Triceratops_ 1.
+
+| Measure                         | Value                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Battles / card picks            | 17 / 17 (16 matches, the final went to three games), champion reached, no page errors                                      |
+| Session, first prep to champion | **38.8 min** (setup and ceremony not included)                                                                             |
+| **Battle share**                | **56.0 %** of the session in battle playback; 60.1 % with the card pauses and re-simulations                               |
+| **Longest static stretch**      | **0.42 s** (a re-simulation after a card); no `wait` beat occurred                                                         |
+| Intro and prediction            | 510 s in 17 beats (30.0 s each: the live battle was always ready before the countdown ended)                               |
+| Battle playback                 | 1,302 s; per battle 62–94 s, mean 77 s                                                                                     |
+| Card pause                      | 93 s in 17 pauses (picked 5 s in; at most 5.7 s)                                                                           |
+| Result / recap                  | 255 s (15 s each) / 160 s (10 s each, 16 recaps)                                                                           |
+| Prep                            | 2.2 s in all: only the first match's batch (2.1 s with a progress bar); every later batch was ready from the P3 precompute |
+
+The longest stretch without a countdown or motion is far under §4.1's 8 s. About 44 % of the session is frozen (intro, result, recap), close to §4.2's "about half". A battle plays for 77 s on average rather than the 45–60 s of §4.4's auto speed: Live battle mode re-paces the rest of the battle after a card (`autoSpeed` of the remaining time), so a battle with a card runs about 20–25 s longer. The length estimates of #276 take that into account.
+
+`m5/drive.cjs --bracket std16 --format std16 --decider live --pickDelay 5000` reproduces the run; `m5/analyze.py` turns its log into this table.
 
 ### 12.6 Decisions
 
