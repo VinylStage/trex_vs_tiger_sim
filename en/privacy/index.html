@@ -6,7 +6,7 @@
     <title>Privacy policy – T-Rex vs Tiger</title>
     <meta
       name="description"
-      content="Privacy policy of the T-Rex vs Tiger Simulator: no cookies of its own, one tutorial flag in your browser, computation on your device, Cloudflare cookies and logs."
+      content="Privacy policy of the T-Rex vs Tiger Simulator: no own cookies, a tutorial flag and cup progress in your browser, computation on your device, Cloudflare logs."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
@@ -65,8 +65,9 @@
               </li>
               <li>The site sets no cookies of its own.</li>
               <li>
-                The only thing it stores in your browser is a flag that stops the tutorial offer
-                from reappearing (localStorage).
+                The only things it stores in your browser are a flag that stops the tutorial offer
+                from reappearing and the progress of an Animal Cup, so you can resume it
+                (localStorage).
               </li>
               <li>
                 Every simulation runs on your device; settings and results are never sent to a
@@ -133,6 +134,17 @@
                       offer or start or finish the tutorial.
                     </td>
                     <td>Until you delete it</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>trexsim.cup</code></th>
+                    <td>localStorage</td>
+                    <td>
+                      The Animal Cup in progress: its format, teams and seed, and per battle the
+                      cards and picks chosen and the result, so a reload or a reopened window can
+                      resume it. It is saved after every battle and deleted when the cup ends or you
+                      start over. It holds no personal data such as viewer names.
+                    </td>
+                    <td>Until the cup ends or you delete it</td>
                   </tr>
                 </tbody>
               </table>

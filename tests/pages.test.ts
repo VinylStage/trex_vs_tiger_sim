@@ -989,7 +989,7 @@ describe('privacy pages list the real storage keys', () => {
 
   it('finds the storage keys in the code', () => {
     // trexsim.lang is only deleted (src/pages/legacy-storage.ts); the privacy pages say so.
-    expect(keys).toEqual(['trexsim.lang', 'trexsim.tour']);
+    expect(keys).toEqual(['trexsim.cup', 'trexsim.lang', 'trexsim.tour']);
   });
 
   it.each(LANGS)('%s: names every key and no other', (lang) => {

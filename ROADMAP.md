@@ -95,7 +95,7 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 | Length presets 짧게 / 기본 / 길게 with estimates                     | #276  | Done in review: estimates from measured battles, [docs/CUP.md §13](docs/CUP.md#13-length-presets)                                                                   |
 | Full cup link and bracket result card                                | #277  | Done in review: `#cup=` and `/r/?c=`, rules version `cv`, [docs/SHARING.md](docs/SHARING.md#cup-links), [docs/CUP.md §14](docs/CUP.md#14-cup-link-and-bracket-card) |
 | Late-joiner strip, recap card, UPSET / COMEBACK / CARD SWING banners | #278  | Done in review: triggers from reproducible data, [docs/CUP.md §15](docs/CUP.md#15-banners-late-joiner-strip-and-recap-card)                                         |
-| Bracket checkpoint and resume                                        | –     | Open                                                                                                                                                                |
+| Bracket checkpoint and resume                                        | #279  | Done in review: `trexsim.cup` in localStorage, [docs/CUP.md §16](docs/CUP.md#16-checkpoint-and-resume)                                                              |
 
 ### M6 — animals batch A
 
