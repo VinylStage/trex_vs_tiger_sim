@@ -741,6 +741,7 @@ export const ko = {
   'whatIf.swing': '판도 변화',
   // Live battle mode (#183, #222; src/ui/live.ts, chance-bar.ts, cards-ui.ts)
   'live.open': '실시간 대결',
+  'cup.open': '동물 최강전',
   'live.title': '실시간 대결',
   'live.intro':
     '지금 설정으로 대결 한 판을 처음부터 끝까지 보여 줍니다. 승부가 팽팽한 순간에 멈추면 변수 카드 한 장을 고를 수 있습니다. 카드는 게임 변수(가정)입니다.',

@@ -47,9 +47,11 @@ import {
 } from './i18n';
 import { CancelledError, SimPool, type PoolProgress } from './pool';
 import type { ReplayView } from './replay';
-import { liveLinkHash, routeHashChange, routeLink } from './link-route';
+import { cupFragment, liveLinkHash, routeHashChange, routeLink } from './link-route';
+import type { CupMode } from './cup/cup-mode';
 import {
   armLinkSeed,
+  defaultSimpleConfig,
   simpleCanShow,
   simpleKeepsAddress,
   type NavigationType,
@@ -144,7 +146,11 @@ export function startApp(root: HTMLElement): void {
   // Advanced mode; every other link opens classic (D1). Old links that land on the lobby reach
   // this page with the same fragment (link-route.ts).
   const startHash = location.hash;
-  const startRoute = routeLink(startHash, location.search);
+  // The Animal Cup (#275) opens over the Simple view at its defaults.
+  const startCup = cupFragment(startHash) !== null;
+  const startRoute: ReturnType<typeof routeLink> = startCup
+    ? { mode: 'simple', config: defaultSimpleConfig(), check: null }
+    : routeLink(startHash, location.search);
   const startFree = startRoute.mode === 'classic' ? null : startRoute.config;
   /** Simple mode, or Advanced mode with the free form or the classic simulator. */
   let view: 'simple' | 'advanced' = startRoute.mode === 'simple' ? 'simple' : 'advanced';
@@ -226,6 +232,10 @@ export function startApp(root: HTMLElement): void {
       toast.hidden = true;
     }, 2500);
   };
+  // The Animal Cup (#275): its own lazy chunk, opened over the other views.
+  const cupBtn = h('button', { class: 'btn', i18n: 'cup.open', attrs: { type: 'button' } });
+  let cupMode: Promise<CupMode> | null = null;
+  let cupOpen = false;
   shareBtn.addEventListener('click', () => {
     simpleLinked = true;
     writeUrl();
@@ -258,7 +268,7 @@ export function startApp(root: HTMLElement): void {
         h('p', { class: 'tagline', i18n: 'app.tagline' }),
       ),
     ),
-    h('div', { class: 'header-actions' }, shareBtn, tourBtn, langBtn),
+    h('div', { class: 'header-actions' }, cupBtn, shareBtn, tourBtn, langBtn),
   );
   // The play page is not a nav item: no link is the current page (not even the lobby's).
   let siteNav = createSiteNav(getLang(), null);
@@ -653,10 +663,12 @@ export function startApp(root: HTMLElement): void {
 
   function applyMode(): void {
     const isFree = mode === 'free';
-    configPanel.hidden = isFree;
-    resultsPanel.hidden = isFree;
-    free.configPanel.hidden = !isFree;
-    free.resultsPanel.hidden = !isFree;
+    configPanel.hidden = isFree || cupOpen;
+    resultsPanel.hidden = isFree || cupOpen;
+    free.configPanel.hidden = !isFree || cupOpen;
+    free.resultsPanel.hidden = !isFree || cupOpen;
+    shareBtn.hidden = cupOpen;
+    cupBtn.hidden = cupOpen;
     classicSwitchSlot.replaceChildren(modeSwitch());
     if (isFree) free.setView(view === 'simple' ? 'simple' : 'full');
   }
@@ -692,6 +704,47 @@ export function startApp(root: HTMLElement): void {
     panel.querySelector<HTMLInputElement>('.view-switch input')?.focus();
   }
 
+  // ---------- Animal Cup (#275) ----------
+  const mainEl = root.querySelector<HTMLElement>('#main');
+  function loadCup(): Promise<CupMode> {
+    cupMode ??= import('./cup/cup-mode').then(({ createCupMode }) => {
+      const c = createCupMode({ pool, showToast, onExit: closeCup });
+      mainEl?.prepend(c.el);
+      return c;
+    });
+    cupMode.catch(() => {
+      cupMode = null;
+    });
+    return cupMode;
+  }
+  async function openCup(): Promise<void> {
+    if (running || free.isRunning()) pool.cancel();
+    const c = await loadCup();
+    cupOpen = true;
+    liveLink = null;
+    holdNewerLink(false);
+    c.el.hidden = false;
+    applyMode();
+    if (cupFragment(location.hash) !== 'play') {
+      history.replaceState(history.state, '', '#cup=play');
+    }
+    c.open();
+  }
+  function closeCup(): void {
+    if (!cupOpen) return;
+    cupOpen = false;
+    void cupMode?.then((c) => {
+      c.el.hidden = true;
+    });
+    if (view !== 'simple') show('simple', 'free');
+    applyMode();
+    history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+    writeUrl();
+  }
+  cupBtn.addEventListener('click', () => void openCup());
+  cupBtn.addEventListener('pointerenter', () => void loadCup().catch(() => undefined));
+  if (startCup) void openCup();
+
   // ---------- behaviour ----------
   /** Keep the address of a newer model's link and show the note, or let both go. */
   function holdNewerLink(hold: boolean): void {
@@ -700,7 +753,7 @@ export function startApp(root: HTMLElement): void {
   }
 
   function writeUrl(): void {
-    if (keepNewerLink || liveLink !== null) return;
+    if (keepNewerLink || liveLink !== null || cupOpen) return;
     if (view === 'simple' && simpleKeepsAddress(location.hash, simpleLinked)) return;
     // Simple mode marks its links so they reopen in Simple (#154), but only for a config Simple
     // can show whole: after an Advanced-only edit the link opens the free form instead.
@@ -1158,6 +1211,18 @@ export function startApp(root: HTMLElement): void {
   });
 
   window.addEventListener('hashchange', () => {
+    if (cupFragment(location.hash) !== null) {
+      void openCup();
+      return;
+    }
+    if (cupOpen) {
+      // Another link pasted over the cup: leave the cup, then open the link as usual.
+      cupOpen = false;
+      void cupMode?.then((c) => {
+        c.el.hidden = true;
+      });
+      applyMode();
+    }
     holdNewerLink(freeHashModelNewer(location.hash));
     liveLink = null;
     if (keepNewerLink) announce(t('free.newerModel'));
@@ -1253,7 +1318,9 @@ export function startApp(root: HTMLElement): void {
   renderResults();
   writeUrl();
 
-  if (tourRequested(location.search)) {
+  if (startCup) {
+    // A cup opened from its address gets no tour offer over it.
+  } else if (tourRequested(location.search)) {
     // Consume the deep link so a reload or a copied link does not restart the tour.
     const url = `${location.pathname}${withoutTourParam(location.search)}${location.hash}`;
     history.replaceState(history.state, '', url);

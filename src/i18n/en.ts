@@ -746,6 +746,7 @@ export const en: Dictionary = {
   'whatIf.line': '{side} win share {before} → {after} ({delta} pp)',
   'whatIf.swing': 'Card swing',
   'live.open': 'Live battle',
+  'cup.open': 'Animal Cup',
   'live.title': 'Live battle',
   'live.intro':
     'Shows one battle of these settings from start to end. At a close moment it stops, and you can pick one variable card. Cards are game variables (assumptions).',

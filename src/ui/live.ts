@@ -1,7 +1,7 @@
 import { copyText } from '../share/share-ui';
 import { DT } from '../sim/engine';
 import { aggregateFree } from '../sim/free/aggregate';
-import { CARD_IDS, drawCards } from '../sim/free/cards';
+import { CARD_IDS, drawCards, type CardDraw, type CardPacks } from '../sim/free/cards';
 import type { FreeConfig } from '../sim/free/config';
 import type { FreeRunSummary, FreeTrace } from '../sim/free/engine';
 import type { FreeSpeciesId } from '../sim/free/species';
@@ -85,6 +85,42 @@ export interface LiveModeOptions {
   showToast: (text: string) => void;
   /** Called when the viewer leaves the battle on screen: Close, or a new battle started (#239). */
   onLeave?: () => void;
+  /**
+   * Embedded in the Animal Cup (#275): the cup runs the beats around the battle, so Close, New run,
+   * Start, the what-if pack, the banners and the share button are hidden, and the battle starts
+   * when the cup calls `play()`.
+   */
+  embedded?: boolean;
+}
+
+/** What the cup runner adds to one battle of Live battle mode (#275, docs/CUP.md §12). */
+export interface LiveCupHooks {
+  /** `matchIndex` of the card draw in place of the run: the game of the match (`cupCardDraw`). */
+  drawIndex: number;
+  /** The offered cards of a draw (an event match guarantees a buff card), else `drawCards`. */
+  drawOffer?: (mv: number, packs: CardPacks, d: CardDraw) => number[];
+  /** A card pause ends without a card after this long (the beat's countdown), or never. */
+  pauseMs?: number;
+  /** Text of the card pause countdown, in seconds left. */
+  pauseText?: (seconds: number) => string;
+  /** The battle is simulated and can start (`play()`). */
+  onReady?: () => void;
+  /** Phase changes while the battle is on: playing, the card pause, the re-simulation. */
+  onPhase?: (phase: 'playing' | 'pause' | 'resim') => void;
+  /** The battle reached its end. */
+  onEnd: (end: LiveEnd) => void;
+  /** Called when the battle could not be simulated. */
+  onError?: (message: string) => void;
+}
+
+/** One finished battle, as the cup records it. */
+export interface LiveEnd {
+  summary: FreeRunSummary;
+  trace: FreeTrace;
+  /** The intervention log the battle played under. */
+  log: Intervention[];
+  /** Reroll count per card pause that was offered (`rr` of the cup payload). */
+  rerolls: number[];
 }
 
 export interface LiveMode {
@@ -95,6 +131,13 @@ export interface LiveMode {
   start(config: FreeConfig, run?: number): void;
   /** Replay a shared live battle (#180) and check it against the shared snapshot. */
   open(config: FreeConfig, live: FreeLive, check: FreeResultSummary | null): void;
+  /**
+   * A cup battle (#275): run `run` of `config`, played live, or replayed under `fixed` (a cup
+   * link). The battle waits for `play()`; `hooks.onEnd` gets its result.
+   */
+  cup(config: FreeConfig, run: number, hooks: LiveCupHooks, fixed?: Intervention[] | null): void;
+  /** Start the prepared battle (the Start button does the same). False if it is not ready. */
+  play(): boolean;
   close(): void;
   relocalize(): void;
 }
@@ -121,6 +164,10 @@ interface Match {
   rerolls: number;
   swing: boolean;
   pauseAt: number | null;
+  /** Cup hooks of a cup battle, else null. */
+  hooks: LiveCupHooks | null;
+  /** Whether a card offer was shown (one pause per battle), for the `rr` of the cup payload. */
+  offered: boolean;
 }
 
 const sameSummary = (a: FreeResultSummary, b: FreeResultSummary): boolean =>
@@ -170,9 +217,14 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   const resultEl = h('p', { class: 'live-result' });
   const shareBtn = h('button', { class: 'btn btn-small', attrs: { type: 'button' } });
   shareBtn.hidden = true;
+  const embedded = opts.embedded === true;
+  let pauseTimer = 0;
   const el = h(
     'section',
-    { class: 'live-section', attrs: { 'aria-labelledby': title.id } },
+    {
+      class: embedded ? 'live-section live-embedded' : 'live-section',
+      attrs: { 'aria-labelledby': title.id },
+    },
     h('div', { class: 'live-head' }, title, closeBtn),
     intro,
     h('div', { class: 'live-controls' }, startBtn, newBtn, h('span', {}, packBox, packLabel)),
@@ -186,6 +238,11 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     h('div', { class: 'live-end' }, resultEl, shareBtn),
   );
   el.hidden = true;
+  if (embedded) {
+    for (const x of [closeBtn, newBtn, startBtn, packBox, packLabel, intro, bannerList, shareBtn]) {
+      x.hidden = true;
+    }
+  }
 
   const sidesOf = (c: FreeConfig): [FreeSpeciesId, FreeSpeciesId] => [
     c.sides[0].species,
@@ -228,8 +285,14 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     return view;
   }
 
+  function stopPauseTimer(): void {
+    clearInterval(pauseTimer);
+    pauseTimer = 0;
+  }
+
   function reset(): void {
     token++;
+    stopPauseTimer();
     cancelJobs();
     match = null;
     offer = null;
@@ -288,6 +351,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     run: number,
     fixed: Intervention[] | null,
     check: FreeResultSummary | null,
+    hooks: LiveCupHooks | null = null,
   ): Promise<void> {
     reset();
     const my = token;
@@ -339,6 +403,8 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
         rerolls: 0,
         swing: false,
         pauseAt: null,
+        hooks,
+        offered: false,
       };
       match = m;
       // The bar is computed in the prediction beat; in a fixed replay too (it reads no cards).
@@ -357,18 +423,18 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
         if (e) pendingScale = { side: e.side as 0 | 1, scale: GLYPH_SCALE[e.card] as number };
       } else {
         const gate = gateMessageKey(plan.note);
-        setStatus(gate ? { key: gate } : { key: 'live.ready' });
+        setStatus(gate ? { key: gate } : hooks ? null : { key: 'live.ready' });
         if (plan.mode === 'preBattle') showOffer(m, 0);
       }
       render();
+      hooks?.onReady?.();
     } catch (err) {
       if (my !== token || err instanceof CancelledError) return;
       phase = 'error';
-      setStatus({
-        key: 'live.failed',
-        vars: { msg: err instanceof Error ? err.message : String(err) },
-      });
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus({ key: 'live.failed', vars: { msg } });
       render();
+      hooks?.onError?.(msg);
     }
   }
 
@@ -396,6 +462,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     armPause(m);
     setStatus(null);
     render();
+    m.hooks?.onPhase?.('playing');
   }
 
   function armPause(m: Match): void {
@@ -425,6 +492,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     phase = 'pause';
     showOffer(m, 0);
     render();
+    m.hooks?.onPhase?.('pause');
   }
 
   function showOffer(m: Match, pauseIndex: number): void {
@@ -434,11 +502,16 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     lastShifts = [];
     const time = pre ? 0 : v.currentTime;
     const tick = pre ? 0 : cardTick(time);
-    const cards = drawCards(
-      m.config.mv,
-      { morale: m.config.morale, whatIf: packBox.checked },
-      { seed: m.config.seed, matchIndex: m.run, pauseIndex, rerollCount: m.rerolls },
-    );
+    // A cup battle draws by its game in the match and plays the realistic pack only (#275).
+    const packs: CardPacks = { morale: m.config.morale, whatIf: !m.hooks && packBox.checked };
+    const draw: CardDraw = {
+      seed: m.config.seed,
+      matchIndex: m.hooks ? m.hooks.drawIndex : m.run,
+      pauseIndex,
+      rerollCount: m.rerolls,
+    };
+    const cards = (m.hooks?.drawOffer ?? drawCards)(m.config.mv, packs, draw);
+    m.offered = true;
     // Gate (b) with the checkpoints actually left after the card.
     const pointsAfter =
       m.bar?.kind === 'chance' ? m.bar.points.filter((p) => p.tick >= tick).length : 0;
@@ -497,10 +570,35 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     }
     // The first card button takes focus, so the offer is reachable at once by keyboard.
     offer.el.querySelector<HTMLButtonElement>('.live-card-pick')?.focus({ preventScroll: true });
+    armPauseTimer(m);
+  }
+
+  /** The cup's card-pause countdown: no pick before it runs out means no card (#275). */
+  function armPauseTimer(m: Match): void {
+    stopPauseTimer();
+    const ms = m.hooks?.pauseMs;
+    if (ms === undefined || m.plan.mode === 'preBattle') return;
+    const until = performance.now() + ms;
+    const tick = (): void => {
+      const left = Math.max(0, Math.ceil((until - performance.now()) / 1000));
+      if (m !== match || phase !== 'pause') {
+        stopPauseTimer();
+        return;
+      }
+      if (left <= 0) {
+        stopPauseTimer();
+        skip(m);
+        return;
+      }
+      statusEl.textContent = m.hooks?.pauseText?.(left) ?? '';
+    };
+    tick();
+    pauseTimer = window.setInterval(tick, 250);
   }
 
   function skip(m: Match): void {
     if (m !== match) return;
+    stopPauseTimer();
     whatIfJob?.cancel();
     offer?.lock();
     clear(offerSlot);
@@ -511,6 +609,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       phase = 'playing';
       view?.stopAt(null);
       view?.setPlayback(true);
+      m.hooks?.onPhase?.('playing');
     } else if (phase === 'ready') {
       // Pre-battle: nothing to apply.
       m.plan = { mode: 'none', whatIfRuns: null, chance: 'strength', note: 'noCards' };
@@ -522,12 +621,14 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     if (m !== match || !view) return;
     const pre = phase === 'ready';
     const my = token;
+    stopPauseTimer();
     whatIfJob?.cancel();
     offer?.lock();
     m.swing = lastShifts.some((s) => s.card === c.card && s.side === c.side && s.swing);
     phase = 'resim';
     setStatus({ key: 'live.resim' });
     render();
+    if (!pre) m.hooks?.onPhase?.('resim');
     try {
       m.log = [{ tick, card: c.card, side: c.side }];
       const rep = await pool.replayLive(m.config, m.run, m.log);
@@ -574,6 +675,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       view.stopAt(null);
       view.setPlayback(true);
       render();
+      m.hooks?.onPhase?.('playing');
     } catch (err) {
       if (my !== token || err instanceof CancelledError) return;
       phase = 'error';
@@ -647,7 +749,14 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       if (m.check) {
         setStatus({ key: sameSummary(snap, m.check) ? 'live.check.same' : 'live.check.differs' });
       }
-      shareBtn.hidden = false;
+      shareBtn.hidden = embedded;
+      if (embedded) clear(bannerList);
+      m.hooks?.onEnd({
+        summary: s,
+        trace: m.trace,
+        log: m.log.map((x) => ({ ...x })),
+        rerolls: m.offered ? [m.rerolls] : [],
+      });
     }
     render();
   }
@@ -660,14 +769,20 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     return `${location.origin}${resultPath(getLang(), r)}`;
   }
 
-  startBtn.addEventListener('click', () => {
+  /** Start the prepared battle; a pre-battle offer left open plays without a card. */
+  function begin(): boolean {
     const m = match;
+    if (!m || phase !== 'ready' || !view) return false;
+    if (offer && m.plan.mode === 'preBattle') skip(m);
     play();
-    if (m && pendingScale && view) {
+    if (pendingScale && view) {
       view.setGlyphScale(pendingScale.side, pendingScale.scale);
       pendingScale = null;
     }
-  });
+    return true;
+  }
+
+  startBtn.addEventListener('click', () => void begin());
   newBtn.addEventListener('click', () => {
     const m = match;
     if (!m) return;
@@ -714,6 +829,10 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     open(config, live, check) {
       void prepare(config, live.run, live.iv, check);
     },
+    cup(config, run, hooks, fixed = null) {
+      void prepare(config, run, fixed, null, hooks);
+    },
+    play: begin,
     close() {
       reset();
       phase = 'idle';

@@ -119,6 +119,7 @@ Plain anchors such as `#faq` and other queries (`?utm_…`, the `?_r=` reload ma
 | `#s=<v1 or v2>`, with or without `&chk=`; `#chk=` alone                                            | Classic with that config (the model 1 defaults for `#chk=` alone, #197), and the classic reproduction check |
 | `#s=<v3>` with `ui: "simple"` that Simple can show, model this build runs, with or without `&chk=` | **Simple mode** with that config, and the free reproduction check when `chk=` validates (#154)              |
 | no app state and no tour deep link (a cold play page)                                              | **Simple mode** at the default preset, lion vs tiger 1:1 (#146)                                             |
+| `#cup=play` (`cupFragment`, read before `routeLink`)                                               | **Animal Cup** over Simple mode at the default preset (#275, [CUP.md §12](CUP.md#12-cup-runner-on-play))    |
 | a malformed payload, a settings code; `?tour` alone                                                | Classic at the defaults                                                                                     |
 
 For every link made before #154 (none carries `ui`) this is the same decision `startApp` made on `/` before #142 (free when `freeConfigFromHash` finds a v3 payload, otherwise `configFromHash(hash) ?? defaultConfig()`). It now lives in one tested function, `routeLink(hash, search)`.

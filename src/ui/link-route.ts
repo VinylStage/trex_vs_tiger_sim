@@ -108,6 +108,15 @@ function fragmentDefaults(hash: string): ScenarioConfig {
   return h.split('&').some((part) => part.startsWith('chk=')) ? defaultConfig(1) : defaultConfig();
 }
 
+/**
+ * The Animal Cup's fragment (#275, docs/CUP.md §12): `#cup=play` while a cup is set up or played
+ * on this page, or null. The cup opens over the Simple view; every other fragment routes as above.
+ */
+export function cupFragment(hash: string): string | null {
+  const m = /^#?cup=([^&]*)/.exec(hash);
+  return m ? (m[1] ?? '') : null;
+}
+
 /** What a fragment pasted into an open play page (`hashchange`) opens, if anything. */
 export type HashChangeRoute =
   | { mode: 'simple'; config: FreeConfig }
