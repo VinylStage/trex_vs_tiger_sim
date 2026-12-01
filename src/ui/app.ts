@@ -708,7 +708,14 @@ export function startApp(root: HTMLElement): void {
   const mainEl = root.querySelector<HTMLElement>('#main');
   function loadCup(): Promise<CupMode> {
     cupMode ??= import('./cup/cup-mode').then(({ createCupMode }) => {
-      const c = createCupMode({ pool, showToast, onExit: closeCup });
+      const c = createCupMode({
+        pool,
+        showToast,
+        onExit: closeCup,
+        setAddress: (hash) => {
+          if (location.hash !== hash) history.replaceState(history.state, '', hash);
+        },
+      });
       mainEl?.prepend(c.el);
       return c;
     });
@@ -718,16 +725,31 @@ export function startApp(root: HTMLElement): void {
     return cupMode;
   }
   async function openCup(): Promise<void> {
+    // Read the fragment and mark the cup open before loading its chunk: the start of the page
+    // writes its address meanwhile (`writeUrl`), which must leave a cup address alone.
+    const fragment = cupFragment(location.hash);
     if (running || free.isRunning()) pool.cancel();
-    const c = await loadCup();
     cupOpen = true;
     liveLink = null;
     holdNewerLink(false);
-    c.el.hidden = false;
     applyMode();
-    if (cupFragment(location.hash) !== 'play') {
-      history.replaceState(history.state, '', '#cup=play');
+    let c: CupMode;
+    try {
+      c = await loadCup();
+    } catch {
+      // The chunk did not load (offline): show the views again.
+      cupOpen = false;
+      applyMode();
+      return;
     }
+    if (!cupOpen) return;
+    c.el.hidden = false;
+    // A cup link (#277) keeps its address while it is shown, so a reload reopens it.
+    if (fragment !== null && fragment !== '' && fragment !== 'play') {
+      c.openLink(fragment);
+      return;
+    }
+    if (fragment !== 'play') history.replaceState(history.state, '', '#cup=play');
     c.open();
   }
   function closeCup(): void {

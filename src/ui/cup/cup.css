@@ -285,3 +285,11 @@
 .cup-check {
   color: var(--c-latched);
 }
+
+/* The result page of a cup link (#277): a team name, not a percentage, as the headline. */
+.rp-pct.cup-rp-champion {
+  font-size: clamp(2rem, 8vw, 3.25rem);
+  line-height: 1.15;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

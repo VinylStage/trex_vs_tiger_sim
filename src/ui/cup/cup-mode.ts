@@ -21,6 +21,16 @@ import {
 } from '../../sim/cup/decide';
 import { eventCards, isEventMatch, underdogSide } from '../../sim/cup/event';
 import { cupFreeConfig } from '../../sim/cup/free-runner';
+import type { Intervention } from '../../sim/free/interventions';
+import { playPagePath, resultPagePath } from '../../pages/routes';
+import {
+  CUP_FRAGMENT_KEY,
+  CUP_QUERY_KEY,
+  decodeCup,
+  encodeCup,
+  sameWinners,
+} from '../../share/cup-codec';
+import { copyText } from '../../share/share-ui';
 import { strengthRatio } from '../../sim/strength';
 import { h, uniqueId, type Child } from '../dom';
 import { formatPct } from '../format';
@@ -59,12 +69,16 @@ export interface CupModeOptions {
   showToast: (text: string) => void;
   /** The streamer left the cup. */
   onExit: () => void;
+  /** Sets the page fragment: `#cup=play`, or a cup link while it is shown. */
+  setAddress: (hash: string) => void;
 }
 
 export interface CupMode {
   readonly el: HTMLElement;
   /** Show the cup: the setup, or the cup in progress. */
   open(): void;
+  /** Open a cup link (#277): replay every battle, check the winners, show the bracket. */
+  openLink(text: string): void;
 }
 
 /**
@@ -83,6 +97,8 @@ type Beat =
   | 'result'
   | 'recap'
   | 'champion'
+  | 'replaying'
+  | 'link'
   | 'error';
 
 const newSeed = (): number => {
@@ -92,6 +108,23 @@ const newSeed = (): number => {
 };
 
 const pct = (p: number): string => formatPct(p, 0);
+
+/** A cup input's card log as the engine's intervention objects. */
+const ivOf = (iv: readonly IvTuple[]): Intervention[] =>
+  iv.map(([tick, card, side]) => ({ tick, card, side: side as Intervention['side'] }));
+
+/** The slot of every played battle of a state, in battle order. */
+function replayCupSlots(s: CupState): CupBattleSlot[] {
+  const out: CupBattleSlot[] = [];
+  let t = createCup(s.spec);
+  for (const rec of s.log) {
+    const next = viewCup(t).next;
+    if (!next) break;
+    out.push(next);
+    t = recordBattle(t, rec.input, rec.result, rec.batch);
+  }
+  return out;
+}
 
 /** Battles a format plays: a range for the live decider, one per match for opinion picks. */
 function battlesText(format: CupFormat, decider: CupDecider): string {
@@ -189,6 +222,32 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     const e = entry === null ? undefined : s.spec.entries[entry];
     return e ? teamLabel(e.sp, e.n) : ct('cup.tbd');
   };
+
+  /** The cup link of a state on this page's play path (#277). */
+  const cupUrl = (s: CupState): string =>
+    `${location.origin}${playPagePath(getLang())}#${CUP_FRAGMENT_KEY}=${encodeCup(s)}`;
+  const resultUrl = (s: CupState): string =>
+    `${location.origin}${resultPagePath(getLang())}?${CUP_QUERY_KEY}=${encodeCup(s)}`;
+
+  /** Copy the cup link, and open the bracket result card (#277). */
+  function shareRow(s: CupState): HTMLElement {
+    const copy = h('button', {
+      class: 'btn btn-small',
+      text: ct('cup.share.copy'),
+      attrs: { type: 'button' },
+    });
+    copy.addEventListener('click', () => {
+      void copyText(cupUrl(s), getLang()).then(
+        (ok) => ok && opts.showToast(ct('cup.share.copied')),
+      );
+    });
+    const card = h('a', {
+      class: 'btn btn-small',
+      text: ct('cup.share.card'),
+      attrs: { href: resultUrl(s), target: '_blank', rel: 'noopener' },
+    });
+    return h('div', { class: 'cup-actions cup-share' }, copy, card);
+  }
 
   function matchTitle(s: CupState, matchIndex: number): string {
     const view = viewCup(s);
@@ -301,6 +360,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   }
 
   function startCup(): void {
+    opts.setAddress('#cup=play');
     state = createCup({ format, decider, entries: curatedEntries(format), seed });
     nextBattle();
   }
@@ -684,6 +744,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         h('span', { class: 'cup-countdown', text: ct('cup.nextIn', { s: sec }) }),
         next,
       ),
+      shareRow(s),
     );
   }
 
@@ -770,8 +831,160 @@ export function createCupMode(opts: CupModeOptions): CupMode {
           })
         : null,
       h('div', { class: 'cup-actions' }, again),
+      shareRow(s),
       renderBracket(s.spec, view, { current: null }),
     );
+  }
+
+  // ------------------------------------------------------------------ cup link (#277)
+
+  /** Every battle of a link, re-simulated on the workers in order, then the link view. */
+  async function openLink(text: string): Promise<void> {
+    token++;
+    const my = token;
+    stopTimer();
+    live?.close();
+    slot = null;
+    state = null;
+    const decoded = decodeCup(text);
+    if (!decoded.ok) {
+      setBeat('error');
+      lastError = '';
+      show(
+        h('p', {
+          class: 'cup-status cup-error',
+          text: ct(decoded.error === 'newer' ? 'cup.link.newer' : 'cup.link.invalid'),
+        }),
+        newCupButton(),
+      );
+      return;
+    }
+    const { spec, inputs, w } = decoded.payload;
+    setBeat('replaying');
+    bracketBox.hidden = true;
+    const progress = (done: number): void => {
+      const bar = h('progress', { class: 'cup-progress' });
+      bar.max = Math.max(1, inputs.length);
+      bar.value = done;
+      show(
+        h('p', {
+          class: 'cup-status',
+          text: ct('cup.link.replaying', { done, total: inputs.length }),
+        }),
+        bar,
+      );
+    };
+    progress(0);
+    try {
+      let s = createCup(spec);
+      for (const input of inputs) {
+        const next = viewCup(s).next;
+        if (!next) throw new RangeError('more inputs than battles');
+        const config = cupFreeConfig(battleRequest(next, input));
+        const rep = await pool.replayLive(config, next.run, ivOf(input.iv));
+        if (my !== token) return;
+        if (!rep.summary) throw new Error('no summary');
+        const result: CupBattleResult = {
+          outcome: rep.summary.outcome,
+          endReason: rep.summary.endReason,
+          strengthA: strengthRatio(rep.trace, rep.trace.frames.length - 1),
+        };
+        const b = needsBatch(result) ? await batchFor(next, Priority.WhatIf) : undefined;
+        if (my !== token) return;
+        s = recordBattle(s, input, result, b);
+        progress(s.log.length);
+      }
+      state = s;
+      showLink(s, text, sameWinners(s, w));
+    } catch (err) {
+      if (my === token) fail(err);
+    }
+  }
+
+  function newCupButton(): HTMLElement {
+    const b = h('button', {
+      class: 'btn btn-primary',
+      text: ct('cup.newCup'),
+      attrs: { type: 'button' },
+    });
+    b.addEventListener('click', () => {
+      state = null;
+      seed = newSeed();
+      live?.close();
+      opts.setAddress('#cup=play');
+      renderSetup();
+    });
+    return h('div', { class: 'cup-actions' }, b);
+  }
+
+  /** The link view: the check, the champion, the bracket; a match replays its battles. */
+  function showLink(s: CupState, text: string, same: boolean): void {
+    setBeat('link');
+    const view = viewCup(s);
+    const games = h('div', { class: 'cup-actions cup-games' });
+    const pickMatch = (matchIndex: number): void => {
+      const m = viewCup(s).matches[matchIndex];
+      if (!m) return;
+      games.replaceChildren(
+        h('span', { class: 'cup-round-label', text: matchTitle(s, matchIndex) }),
+        ...m.games.map((g) => {
+          const b = h('button', {
+            class: 'btn btn-small',
+            text: ct('cup.link.game', { n: g.game + 1 }),
+            attrs: { type: 'button' },
+          });
+          b.addEventListener('click', () => watch(s, g.battleIndex));
+          return b;
+        }),
+      );
+      const first = m.games[0];
+      if (first) watch(s, first.battleIndex);
+    };
+    const champ = view.champion;
+    show(
+      h('h3', { class: 'cup-recap-title', text: ct('cup.link.title') }),
+      h('p', {
+        class: same ? 'cup-status' : 'cup-status cup-error',
+        text: ct(same ? 'cup.link.same' : 'cup.link.differs'),
+      }),
+      champ !== null
+        ? h('p', { class: 'cup-champion' }, ct('cup.champion', { name: nameOf(s, champ) }))
+        : h('p', { class: 'cup-basis', text: ct('cup.link.inProgress', { done: s.log.length }) }),
+      h('p', { class: 'cup-basis', text: ct('cup.link.pickMatch') }),
+      games,
+      h(
+        'div',
+        { class: 'cup-actions' },
+        h('a', {
+          class: 'btn btn-small',
+          text: ct('cup.share.card'),
+          attrs: { href: resultUrl(s), target: '_blank', rel: 'noopener' },
+        }),
+      ),
+      newCupButton(),
+      renderBracket(s.spec, view, { current: null, onMatch: pickMatch }),
+    );
+    redraw = () => showLink(s, text, same);
+  }
+
+  /** Replays one battle of a shared cup in Live battle mode, under its recorded cards. */
+  function watch(s: CupState, battleIndex: number): void {
+    const rec = s.log[battleIndex];
+    const replayed = replayCupSlots(s)[battleIndex];
+    if (!rec || !replayed) return;
+    const lv = ensureLive();
+    const config = cupFreeConfig(battleRequest(replayed, rec.input));
+    lv.cup(
+      config,
+      replayed.run,
+      {
+        drawIndex: replayed.game,
+        onReady: () => void lv.play(),
+        onEnd: () => undefined,
+      },
+      ivOf(rec.input.iv),
+    );
+    lv.el.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   // ------------------------------------------------------------------ chrome
@@ -785,7 +998,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     else if (beat === 'error') renderError();
     else if (beat === 'intro' || beat === 'wait') rerenderIntro();
     else if (beat === 'champion' && state) showChampion(state, viewCup(state));
-    else if (beat === 'result' || beat === 'recap') redraw?.();
+    else if (beat === 'result' || beat === 'recap' || beat === 'link') redraw?.();
+    else if (beat === 'replaying') return;
     else renderBattle();
     renderBracketBox();
   }
@@ -807,6 +1021,10 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     el,
     open() {
       if (beat === 'setup') renderSetup();
+      el.scrollIntoView({ block: 'start' });
+    },
+    openLink(text) {
+      void openLink(text);
       el.scrollIntoView({ block: 'start' });
     },
   };

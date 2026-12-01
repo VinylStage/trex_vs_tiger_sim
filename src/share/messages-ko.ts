@@ -107,6 +107,11 @@ export const shareKo = {
   'meta.descriptionFree':
     '{runs}회 몬테카를로 시뮬레이션 스냅샷 · {tier} · {context}. 같은 설정으로 직접 실행해 보세요.',
 
+  'meta.cupTitle': '동물 최강전 · 우승 {name}',
+  'meta.cupTitleOpen': '동물 최강전 · {done}경기 진행',
+  'meta.cupDescription':
+    '{entrants}팀 토너먼트 · {battles}경기. 대회 링크로 모든 경기를 같은 결과로 다시 볼 수 있습니다.',
+
   'free.sideName': '{name} {side}',
   'free.context': '자유 대결 · 잠정 모델',
   'free.contextMirror': '같은 종 대결 · 자유 대결 · 잠정 모델',

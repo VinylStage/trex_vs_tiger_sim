@@ -342,6 +342,15 @@ function renderResult({
 
 /** Render the page; its entry (result-page-ko.ts / -en.ts) registers the words first (#79). */
 export function startResultPage(): void {
+  // A cup link (#277) loads its own chunk; every other result renders as before.
+  // `c` is the cup query key of src/share/cup-codec.ts, read here without loading that module.
+  const cup = new URLSearchParams(location.search).get('c');
+  if (cup !== null && root) {
+    void import('../ui/cup/cup-result.ts').then(({ renderCupResult }) =>
+      renderCupResult({ root, title, status, lang, text: cup, shareUrl, domain: DOMAIN }),
+    );
+    return;
+  }
   const decoded = decodeAnyResultQuery(location.search);
   if (!decoded.ok) {
     renderError(decoded.error, decoded.config);

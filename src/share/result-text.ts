@@ -437,6 +437,13 @@ export interface ResultMeta {
  * Meta strings for a result URL's query (`?r=…`, classic or free) in `lang`, or null when the
  * link does not validate (the page is then served unchanged). Used by the Pages Function.
  */
+/** A cup team in plain text ("티렉스 1마리", "12 Utahraptors"), for meta tags and the card. */
+export function cupTeamName(id: string, n: number, lang: Lang): string {
+  const name = shortName(id, n, lang);
+  if (lang === 'en') return `${n.toLocaleString('en')} ${name}`;
+  return `${name} ${n.toLocaleString('ko')}${id === 'homoErectus' ? '명' : '마리'}`;
+}
+
 export function buildMeta(search: string, lang: Lang): ResultMeta | null {
   const res = decodeAnyResultQuery(search);
   if (!res.ok) return null;

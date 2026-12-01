@@ -109,6 +109,11 @@ export const shareEn: ShareDictionary = {
   'meta.descriptionFree':
     'Snapshot of {runs} Monte Carlo runs · {tier} · {context}. Run the same settings yourself.',
 
+  'meta.cupTitle': 'Animal Cup · champion: {name}',
+  'meta.cupTitleOpen': 'Animal Cup · {done} battles played',
+  'meta.cupDescription':
+    '{entrants}-team knockout · {battles} battles. The cup link replays every match with the same result.',
+
   'free.sideName': '{name} {side}',
   'free.context': 'Free matchup · provisional model',
   'free.contextMirror': 'Same-species match-up · free matchup · provisional model',

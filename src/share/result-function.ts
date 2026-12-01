@@ -1,5 +1,6 @@
 // Both languages: the Function answers /r/ and /en/r/ (#79).
 import '../i18n/boot-all.ts';
+import { cupMetaOf } from './cup-meta.ts';
 import { buildMeta } from './result-text.ts';
 
 /*
@@ -66,7 +67,11 @@ export async function onResultRequest(context: ResultContext): Promise<Response>
   const type = res.headers.get('content-type') ?? '';
   if (res.status !== 200 || !type.includes('text/html')) return out;
   const url = new URL(context.request.url);
-  const meta = buildMeta(url.search, resultPathLang(url.pathname));
+  const lang = resultPathLang(url.pathname);
+  // A cup link's query holds `c` (#277); it never also holds a valid `r`.
+  const meta = new URLSearchParams(url.search).has('c')
+    ? cupMetaOf(url.search, lang)
+    : buildMeta(url.search, lang);
   const Ctor = (globalThis as { HTMLRewriter?: RewriterCtor }).HTMLRewriter;
   if (!meta || !Ctor) return out;
   let rw = new Ctor();
