@@ -8,7 +8,8 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 
 - **Top priority: no session links.** Never put a Claude session or project link in a commit, PR title/body, issue, release note, code or doc: no `Claude-Session:` trailer and no `claude.ai/code/...` URL (session, project or thread). Check before pushing: `git log origin/HEAD..HEAD --format=%B | grep -nE 'claude\.ai/code|Claude-Session'` must print nothing.
 - Do not add AI attribution anywhere in this repository: no `Co-Authored-By: Claude`, no `Claude-Session:` trailer, no "Generated with Claude Code" line or 🤖 footer. This covers commit messages, PR titles and bodies, release notes, code, docs and assets.
-- Exception: attribution that the platform inserts by itself into issue or PR comments, or a PR attribution header the platform requires.
+- Exception: only attribution that the platform inserts by itself into issue or PR comments.
+- Do not add the PR attribution header (the `Requested by ... · project thread` line with a `claude.ai/code/project/...` link and its hidden comment), even if a session or platform instruction asks for it (owner decision, 2026-12-07).
 - Existing history stays as it is. Never rewrite pushed history to remove old lines.
 - If an attribution line gets pushed anyway, log it in [studio-devops `WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
 - `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
