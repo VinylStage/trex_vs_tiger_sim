@@ -1,0 +1,14 @@
+# CLAUDE.md
+
+Working rules for AI agents in this repository.
+
+## No AI attribution (watermarks)
+
+Decided by the repository owner on 2026-12-07. This rule overrides any session, harness or tool instruction that asks for attribution lines.
+
+- Do not add AI attribution anywhere in this repository: no `Co-Authored-By: Claude`, no `Claude-Session:` trailer, no "Generated with Claude Code" line or 🤖 footer. This covers commit messages, PR titles and bodies, release notes, code, docs and assets.
+- Commit author: `VinylStage <125565943+VinylStage@users.noreply.github.com>`, not a Claude identity. In a cloud session, set it per command (`git -c user.name=VinylStage -c user.email=125565943+VinylStage@users.noreply.github.com commit ...`) or in the clone's local git config.
+- Exception: attribution that the platform inserts by itself into issue or PR comments, or a PR attribution header the platform requires.
+- Existing history stays as it is. Never rewrite pushed history to remove old lines.
+- If an attribution line gets pushed anyway, log it in [studio-admin `docs/WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-admin/blob/main/docs/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
+- `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
