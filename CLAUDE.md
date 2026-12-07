@@ -13,3 +13,11 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 - Existing history stays as it is. Never rewrite pushed history to remove old lines.
 - If an attribution line gets pushed anyway, log it in [studio-devops `WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
 - `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
+
+## Work records (zero loss)
+
+Owner rule, 2026-12-07: work records must survive session compaction with zero loss.
+
+- Right after opening or merging a PR, or making a decision, add a row to the project shared folder `worklog/WORKLOG.md` (`/mnt/project-files/worklog/WORKLOG.md`): date (KST), repo, PR, state, thread title, summary. No thread link. Do not wait for the end of the session.
+- Keep a handoff note (state, next step) for work in progress in the same file. Follow the rules at the top of that file.
+- Studio-wide rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) §1.
