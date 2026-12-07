@@ -17,3 +17,10 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 ## Output quality (AI slop)
 
 - Every human-facing output (docs, issues, PRs, commit messages, UI text, game text, store page, trailer captions, blog posts, code comments) follows the studio [AI slop prevention guide](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/guides/AI_SLOP_PREVENTION.md). Read it before writing UI, copy or docs.
+## Work records (zero loss)
+
+Owner rule, 2026-12-07: work records must survive session compaction with zero loss.
+
+- Right after opening or merging a PR, or making a decision, add a row to the project shared folder `worklog/WORKLOG.md` (`/mnt/project-files/worklog/WORKLOG.md`): date (KST), repo, PR, state, thread title, summary. No thread link. Do not wait for the end of the session.
+- Keep a handoff note (state, next step) for work in progress in the same file. Follow the rules at the top of that file.
+- Studio-wide rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) §1.
