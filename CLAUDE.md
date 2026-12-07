@@ -13,3 +13,7 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 - Existing history stays as it is. Never rewrite pushed history to remove old lines.
 - If an attribution line gets pushed anyway, log it in [studio-devops `WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
 - `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
+
+## Output quality (AI slop)
+
+- Every human-facing output (docs, issues, PRs, commit messages, UI text, game text, store page, trailer captions, blog posts, code comments) follows the studio [AI slop prevention guide](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/guides/AI_SLOP_PREVENTION.md). Read it before writing UI, copy or docs.
