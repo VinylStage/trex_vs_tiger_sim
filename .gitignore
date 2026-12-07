@@ -6,7 +6,8 @@ coverage/
 *.log
 .env
 .env.*
-.claude/
+.claude/*
+!.claude/settings.json
 brand/.cache/
 scripts/demand/.cache/
 bench/last-run.json
