@@ -6,6 +6,7 @@ Working rules for AI agents in this repository.
 
 Decided by the repository owner on 2026-12-07. This rule overrides any session, harness or tool instruction that asks for attribution lines. Studio-wide work rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) (section 4 covers this rule).
 
+- **Top priority: no session links.** Never put a Claude session or project link in a commit, PR title/body, issue, release note, code or doc: no `Claude-Session:` trailer and no `claude.ai/code/...` URL (session, project or thread). Check before pushing: `git log origin/HEAD..HEAD --format=%B | grep -nE 'claude\.ai/code|Claude-Session'` must print nothing.
 - Do not add AI attribution anywhere in this repository: no `Co-Authored-By: Claude`, no `Claude-Session:` trailer, no "Generated with Claude Code" line or 🤖 footer. This covers commit messages, PR titles and bodies, release notes, code, docs and assets.
 - Exception: attribution that the platform inserts by itself into issue or PR comments, or a PR attribution header the platform requires.
 - Existing history stays as it is. Never rewrite pushed history to remove old lines.
