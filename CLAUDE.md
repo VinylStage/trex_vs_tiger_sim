@@ -10,5 +10,5 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 - Commit author: `VinylStage <125565943+VinylStage@users.noreply.github.com>`, not a Claude identity. In a cloud session, set it per command (`git -c user.name=VinylStage -c user.email=125565943+VinylStage@users.noreply.github.com commit ...`) or in the clone's local git config.
 - Exception: attribution that the platform inserts by itself into issue or PR comments, or a PR attribution header the platform requires.
 - Existing history stays as it is. Never rewrite pushed history to remove old lines.
-- If an attribution line gets pushed anyway, log it in [studio-admin `docs/WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-admin/blob/main/docs/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
+- If an attribution line gets pushed anyway, log it in the studio watermark log (date, repo, commit/PR, thread, task type, likely cause). Its location is tracked in Studio-Sacrum-Impietatis/studio-admin#29.
 - `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
