@@ -19,6 +19,13 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 
 - Every human-facing output (docs, issues, PRs, commit messages, UI text, game text, store page, trailer captions, blog posts, code comments) follows the studio [AI slop prevention guide](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/guides/AI_SLOP_PREVENTION.md). Read it before writing UI, copy or docs.
 
+## Merge authority (owner, 2026-12-08)
+
+- The agent merges its own PRs in this repository without asking, and handles any fallout itself (failed CI, broken deploy, regressions).
+- Merge authority comes with responsibility: keep diffs minimal, merge only with green CI (where there is no CI, list the checks you ran in the PR body), verify after the merge (deploy and live check where one exists), and fix or revert promptly if something breaks.
+- The only PRs the owner merges are blog PRs (VinylStage/vinylog-vault, blog content).
+- Studio-wide rule: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) section 5.
+
 ## Work records (zero loss)
 
 Owner rule, 2026-12-07: work records must survive session compaction with zero loss.
