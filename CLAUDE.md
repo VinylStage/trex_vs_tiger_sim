@@ -30,6 +30,7 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 
 Owner rule, 2026-12-07: work records must survive session compaction with zero loss.
 
-- Right after opening or merging a PR, or making a decision, add a row to the project shared folder `worklog/WORKLOG.md` (`/mnt/project-files/worklog/WORKLOG.md`): date (KST), repo, PR, state, thread title, summary. No thread link. Do not wait for the end of the session.
-- Keep a handoff note (state, next step) for work in progress in the same file. Follow the rules at the top of that file.
-- Studio-wide rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) §1.
+- Since 2026-12-10 (studio-devops #25): right after opening, merging or closing a PR, pushing to a default branch, opening or closing an issue, making a decision or spending money, append one line to your thread's own log `worklog/log/<thread-slug>.md` (`/mnt/project-files/worklog/log/`). Line: `- [<category>] YYYY-MM-DD HH:MM | <repo> | <#N / issue #N / push <sha7> / -> | <state> | <one-sentence summary>` (KST, no links). Category tags: `[laundromat]` `[teaser]` `[spectrum]` `[admin:studio]` `[admin:laundromat]` `[osmu]` `[misc]`. Only your thread writes that file. Append only. Do not wait for the end of the session.
+- Do not write to `worklog/WORKLOG.md`. Only the coordinator writes it, consolidating thread logs at `작업끝!`. The coordinator also syncs the lines into per-category files on the user's PC (`laundromat-manage\worklog\`) whenever the PC is connected. GitHub issues stay the primary record; the logs index them.
+- Keep state and next step in the thread status file `worklog/threads/<thread-slug>.md` (same slug). A Remote Control (PC) session cannot reach the shared folder: the cloud thread that started it writes its lines.
+- Studio-wide rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) §1-1.
