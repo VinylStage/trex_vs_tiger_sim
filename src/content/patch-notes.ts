@@ -59,6 +59,41 @@ export interface PatchNote {
 /** Every release, newest first. */
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.2.32',
+    date: '2026-12-11',
+    title: {
+      ko: '동물 최강전이 열렸어요, 토너먼트로 최강 동물을 가려요 🏆',
+      en: 'The Animal Cup is open: a tournament to crown the strongest animal 🏆',
+    },
+    prs: [273, 280, 281, 282, 283, 284],
+    items: [
+      {
+        cat: 'new',
+        refs: [272, 275, 273, 280],
+        ko: '플레이 화면 위쪽의 "동물 최강전"을 누르면 토너먼트가 열려요. 16팀 기본 대진과 8팀 빠른 대진이 있고, 경기마다 실시간 대결로 승자를 가려요. 예측, 변수 카드, 결과, 다시 보기가 차례로 넘어가고 다음 경기는 미리 계산해 둬서 기다리지 않아요.',
+        en: 'Press "Animal Cup" at the top of the play page to open a tournament. Pick the Standard 16 or Quick 8 bracket, and every match is settled by a live battle. Prediction, variable cards, result and recap follow one another, and the next match is computed ahead so nobody waits.',
+      },
+      {
+        cat: 'new',
+        refs: [276, 281],
+        ko: '시작 전에 길이를 고를 수 있어요. 짧게, 기본, 길게 중에서 고르면 대략 걸리는 시간을 함께 보여 줘요. 실제 시간은 대결마다 조금씩 달라요.',
+        en: 'Before starting, choose a length: short, standard or long, each shown with a rough time estimate. The real length varies from battle to battle.',
+      },
+      {
+        cat: 'new',
+        refs: [277, 282],
+        ko: '토너먼트 링크를 공유하면 모든 경기가 똑같이 다시 재현돼요. 우승 동물과 대진표가 담긴 결과 카드도 저장할 수 있어요.',
+        en: 'A shared cup link replays every match exactly, and you can save a result card with the bracket and the champion.',
+      },
+      {
+        cat: 'new',
+        refs: [278, 283, 279, 284],
+        ko: '이변, 역전, 카드 한 장으로 뒤집힌 경기에는 배너가 떠요. 중간에 들어온 사람을 위한 진행 요약 줄과 경기별 정리 카드도 있어요. 새로고침해도 하던 토너먼트를 이어서 할 수 있어요.',
+        en: 'Upsets, comebacks and card-swung matches get a banner. A progress strip catches up late joiners, each match ends on a recap card, and a reload picks the cup up where it left off.',
+      },
+    ],
+  },
+  {
     version: '0.2.31',
     date: '2026-11-30',
     title: {
