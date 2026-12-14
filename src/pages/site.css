@@ -919,10 +919,6 @@ tbody tr:last-child > * {
 }
 
 @media (max-width: 560px) {
-  body {
-    font-size: 0.96875rem;
-  }
-
   .site-header-inner {
     padding: 10px 16px;
   }
@@ -996,5 +992,24 @@ tbody tr:last-child > * {
   h2,
   h3 {
     break-after: avoid;
+  }
+}
+
+/*
+ * Targets (#336, audit F-09): table-of-contents and breadcrumb links are at least 24 px high, and
+ * on touch screens the brand and the language switch are 44 px. Body text stays at the reader's
+ * default size (16 px unless changed) on phones too.
+ */
+.toc a,
+.breadcrumb a {
+  display: inline-block;
+  min-height: 24px;
+  padding: 0;
+}
+
+@media (pointer: coarse) {
+  .site-brand,
+  .lang-switch {
+    min-height: 44px;
   }
 }

@@ -117,3 +117,10 @@
     display: none;
   }
 }
+
+/* Touch screens: nav links are 44 px high (#336, audit F-09). */
+@media (pointer: coarse) {
+  .site-nav-link {
+    min-height: 44px;
+  }
+}
