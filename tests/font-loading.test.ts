@@ -16,8 +16,11 @@ describe('web font loading on /play/ (#332)', () => {
     expect(main).not.toMatch(/^import\s+['"][^'"]*pretendard-variable-dynamic-subset\.css['"]/m);
   });
 
-  it('imports Pretendard dynamically', () => {
-    expect(main).toContain(`import('${FONT_CSS}')`);
+  it('links Pretendard by URL after the first paint', () => {
+    // `?url` keeps the stylesheet out of the module graph: a dynamic import() split it into a
+    // JavaScript chunk that every content page then loaded as well.
+    expect(main).toContain(`from '${FONT_CSS}?url';`);
+    expect(main).toMatch(/requestAnimationFrame\(/);
   });
 
   it('keeps the size-adjusted fallback face static', () => {

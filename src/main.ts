@@ -1,5 +1,6 @@
 import './assets/fonts/pretendard-fallback.css';
 import './ui/styles.css';
+import pretendardCss from './assets/fonts/pretendard/pretendard-variable-dynamic-subset.css?url';
 import { dropLegacyStorage } from './pages/legacy-storage';
 import { startApp } from './ui/app';
 
@@ -11,7 +12,10 @@ import { startApp } from './ui/app';
 export function loadWebFont(): void {
   requestAnimationFrame(() => {
     setTimeout(() => {
-      void import('./assets/fonts/pretendard/pretendard-variable-dynamic-subset.css');
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = pretendardCss;
+      document.head.append(link);
     }, 0);
   });
 }
