@@ -615,9 +615,11 @@ export const ko = {
   'free.replay.canvasLabel':
     '자유 대결 재생 애니메이션: A 진영은 파란색, B 진영은 주황색입니다. 큰 동물은 삼각형, 작은 동물은 점, 무리 버프가 적용된 개체는 얇은 고리, 도주는 회색, 전투 불능은 ×로 표시합니다',
   'free.replay.rim': '테두리 칸 = 남은 체력 (4단계)',
+  'free.replay.shapeA': '둥근 표시',
+  'free.replay.shapeB': '네모 표시',
   'free.replay.ring': '고리 = 무리 버프 적용',
   'free.replay.lodNote':
-    '멀리서는 작은 동물을 사각형으로 그리고 고리를 생략합니다. 확대하면 모양과 고리가 보입니다.',
+    '멀리서는 작은 동물을 단순한 점(A 진영 원, B 진영 네모)으로 그리고 고리를 생략합니다. 확대하면 상태와 고리가 보입니다.',
   'free.replay.reducedNote':
     '동작 줄이기 설정이 켜져 있어 자동으로 재생하지 않습니다. 재생을 누르면 시작합니다.',
   'free.copyCode': '설정 코드 복사',

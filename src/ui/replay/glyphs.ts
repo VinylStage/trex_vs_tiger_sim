@@ -31,6 +31,8 @@ export const GLYPH = {
   heavyNose: 0.6,
   heavyTail: 0.4,
   heavyHalfBase: 0.32,
+  /** Free replay side B (#329): where the box arrow's square back meets its nose. */
+  heavyShoulder: 0.1,
   /** The HP gauge replaces the solid fill below this HP fraction. */
   gaugeBelow: 0.995,
   /** Surface-coloured outline between overlapping triangles (few heavy or large glyphs). */
@@ -79,6 +81,30 @@ export const heavyLengthPx = (scale: number, lengthM: number = GLYPH.heavyLength
  */
 export const heavyLengthForRadius = (bodyRadiusM: number): number =>
   GLYPH.heavyLengthM * (bodyRadiusM / GLYPH.heavyRadiusM);
+
+/**
+ * Free replay, side B's large animals (#329): the heavy triangle's nose on a square back, a
+ * pentagon with the same length and width, so the two sides differ by shape as well as colour.
+ */
+export function heavyBoxArrow(
+  s: PathSink,
+  x: number,
+  y: number,
+  cos: number,
+  sin: number,
+  len: number,
+): void {
+  const nose = len * GLYPH.heavyNose;
+  const tail = len * GLYPH.heavyTail;
+  const half = len * GLYPH.heavyHalfBase;
+  const shoulder = len * GLYPH.heavyShoulder;
+  s.moveTo(x + cos * nose, y + sin * nose);
+  s.lineTo(x + cos * shoulder - sin * half, y + sin * shoulder + cos * half);
+  s.lineTo(x - cos * tail - sin * half, y - sin * tail + cos * half);
+  s.lineTo(x - cos * tail + sin * half, y - sin * tail - cos * half);
+  s.lineTo(x + cos * shoulder + sin * half, y + sin * shoulder - cos * half);
+  s.closePath();
+}
 
 /** Isosceles triangle with its nose along the heading (cos, sin). */
 export function heavyTriangle(

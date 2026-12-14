@@ -13,6 +13,7 @@ import {
   iconSide,
   rimSegments,
   shakeOffset,
+  squareRimEdges,
 } from './replay/free-icons';
 import {
   FreeWorld,
@@ -21,7 +22,7 @@ import {
   validGlyphScale,
   type FreeSideGlyph,
 } from './replay/free-world';
-import { GLYPH, heavyTriangle } from './replay/glyphs';
+import { GLYPH, heavyBoxArrow, heavyTriangle } from './replay/glyphs';
 import { blend, readReplayTheme, type ReplayTheme } from './replay/theme';
 import {
   AutoPause,
@@ -58,6 +59,28 @@ const RING_SCALE = 1.35;
 const RING_GAP = 2.5;
 /** Opacity of the buff ring over the arena: present but quieter than the glyph. */
 const RING_ALPHA = 0.7;
+/**
+ * Side B's dot is a square of the circle's area (half-side √π / 2 · r), so the sides differ by
+ * shape as well as colour (#329): A round, B square, at every zoom and in the legend.
+ */
+const SQUARE_HALF = Math.sqrt(Math.PI) / 2;
+/**
+ * Under LOD, a side of at most LOD_SHAPE_MAX_AGENTS animals draws its marks at least
+ * LOD_SHAPE_MIN_PX CSS px wide, so round and square stay apart in the whole-arena view (#329).
+ */
+const LOD_SHAPE_MAX_AGENTS = 200;
+const LOD_SHAPE_MIN_PX = 5;
+
+/** A side's dot: a circle for side A, a square of the same area for side B (#329). */
+function sideDot(p: Path2D, side: 0 | 1, x: number, y: number, r: number): void {
+  if (side === 0) {
+    p.moveTo(x + r, y);
+    p.arc(x, y, r, 0, Math.PI * 2);
+  } else {
+    const q = r * SQUARE_HALF;
+    p.rect(x - q, y - q, 2 * q, 2 * q);
+  }
+}
 
 type ViewMode = 'auto' | 'fit';
 
@@ -661,9 +684,13 @@ export class FreeReplayView {
     }
 
     if (!tri && lod) {
-      // Level of detail: squares grouped by paint, snapped to device pixels.
+      // Level of detail, grouped by paint: side B as squares snapped to device pixels, side A
+      // as circles of the same area (#329), so the sides still differ by shape.
       const px = 1 / vp.dpr;
-      const sq = Math.max(GLYPH.lodMinDevicePx * px, r * GLYPH.lodSide);
+      // A side small enough not to crowd keeps marks large enough to show their shape.
+      const minPx =
+        to - from <= LOD_SHAPE_MAX_AGENTS ? LOD_SHAPE_MIN_PX : GLYPH.lodMinDevicePx * px;
+      const sq = Math.max(minPx, r * GLYPH.lodSide);
       const groups: [string, (st: number) => boolean, number][] = [
         [paints.dead, (st) => st === FreeState.Dead, 2 * px],
         [paints.out, (st) => st === FreeState.Routed, sq * GLYPH.lodRouted],
@@ -671,12 +698,21 @@ export class FreeReplayView {
       ];
       for (const [fill, match, s] of groups) {
         ctx.fillStyle = fill;
+        const round = side === 0 && s !== 2 * px;
+        const dots = round ? new Path2D() : null;
+        const rr = s / (2 * SQUARE_HALF);
         for (let i = from; i < to; i++) {
           if (!match(w.state[i] as number)) continue;
+          if (dots) {
+            dots.moveTo(sx(i) + rr, sy(i));
+            dots.arc(sx(i), sy(i), rr, 0, Math.PI * 2);
+            continue;
+          }
           const x = Math.round((sx(i) - s / 2) * vp.dpr) / vp.dpr;
           const y = Math.round((sy(i) - s / 2) * vp.dpr) / vp.dpr;
           ctx.fillRect(x, y, s, s);
         }
+        if (dots) ctx.fill(dots);
       }
       return;
     }
@@ -702,10 +738,9 @@ export class FreeReplayView {
       const path = st === FreeState.Routed ? out : st === FreeState.Recover ? hollow : fight;
       if (tri) {
         const a = w.head[i] as number;
-        heavyTriangle(path, x, y, Math.cos(a), Math.sin(a), len);
+        (side === 0 ? heavyTriangle : heavyBoxArrow)(path, x, y, Math.cos(a), Math.sin(a), len);
       } else {
-        path.moveTo(x + r, y);
-        path.arc(x, y, r, 0, Math.PI * 2);
+        sideDot(path, side, x, y, r);
       }
       if (!lod && (w.buffed[i] as number) === 1 && st < FreeState.Routed) {
         const rr = r * RING_SCALE + RING_GAP;
@@ -799,20 +834,31 @@ export class FreeReplayView {
       const cy = y + dy;
       ctx.globalAlpha = out ? ICON.fledAlpha : HP_STAGE_ALPHA[stage];
       ctx.drawImage(img, cx - half, cy - half, d, d);
-      for (const seg of rimSegments(stage)) {
-        const p = out ? fled : seg.lit ? lit : unlit;
-        p.moveTo(cx + rimR * Math.cos(seg.start), cy + rimR * Math.sin(seg.start));
-        p.arc(cx, cy, rimR, seg.start, seg.end);
+      if (side === 0) {
+        for (const seg of rimSegments(stage)) {
+          const p = out ? fled : seg.lit ? lit : unlit;
+          p.moveTo(cx + rimR * Math.cos(seg.start), cy + rimR * Math.sin(seg.start));
+          p.arc(cx, cy, rimR, seg.start, seg.end);
+        }
+      } else {
+        // Side B: a square rim, one edge per segment (#329).
+        for (const e of squareRimEdges(stage, rimR, ICON.cornerGap)) {
+          const p = out ? fled : e.lit ? lit : unlit;
+          p.moveTo(cx + e.x0, cy + e.y0);
+          p.lineTo(cx + e.x1, cy + e.y1);
+        }
       }
       if (out) continue;
       const a = w.head[i] as number;
       const c = Math.cos(a);
       const s = Math.sin(a);
-      const t0 = rimR + ICON.rimWidth / 2;
+      // Side B's square rim reaches √2 times as far at a corner: the tick starts at its edge.
+      const edge = side === 0 ? rimR : rimR / Math.max(Math.abs(c), Math.abs(s));
+      const t0 = edge + ICON.rimWidth / 2;
       ticks.moveTo(cx + c * t0, cy + s * t0);
       ticks.lineTo(cx + c * (t0 + ICON.tick), cy + s * (t0 + ICON.tick));
       if ((w.buffed[i] as number) === 1) {
-        const rr = rimR + ICON.rimWidth + RING_GAP;
+        const rr = rimR * (side === 0 ? 1 : Math.SQRT2) + ICON.rimWidth + RING_GAP;
         rings.moveTo(cx + rr, cy);
         rings.arc(cx, cy, rr, 0, Math.PI * 2);
       }
@@ -904,10 +950,11 @@ export class FreeReplayView {
       g: FreeSideGlyph,
       color: string,
       mode: 'fill' | 'stroke',
+      side: 0 | 1 = 0,
     ): void => {
       const p = new Path2D();
-      if (g.glyph === 'triangle') heavyTriangle(p, 15, 9, 1, 0, 16);
-      else p.arc(15, 9, 4.2, 0, Math.PI * 2);
+      if (g.glyph === 'triangle') (side === 0 ? heavyTriangle : heavyBoxArrow)(p, 15, 9, 1, 0, 16);
+      else sideDot(p, side, 15, 9, 4.2);
       if (mode === 'fill') {
         ctx.fillStyle = color;
         ctx.fill(p);
@@ -922,9 +969,11 @@ export class FreeReplayView {
       const g = (w as FreeWorld).glyphs[s];
       const color = s === 0 ? theme.heavy : theme.pack;
       const species = this.sideSpecies?.[s];
+      // The shape is named too (#329), so the sides are told apart without colour.
+      const shape = t(s === 0 ? 'free.replay.shapeA' : 'free.replay.shapeB');
       items.push({
-        label: this.sideNames[s],
-        paint: (ctx) => glyph(ctx, g, color, 'fill'),
+        label: `${this.sideNames[s]} · ${shape}`,
+        paint: (ctx) => glyph(ctx, g, color, 'fill', s),
         ...(species ? { species } : {}),
       });
     }
