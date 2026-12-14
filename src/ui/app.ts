@@ -660,6 +660,15 @@ export function startApp(root: HTMLElement): void {
       writeUrl();
     },
     showToast,
+    // "설정 불러오기" in the free form read a classic code or link (#348): show it in classic.
+    importClassic: (c) => {
+      config = c;
+      form.setConfig(c);
+      setMode('classic');
+      writeUrl();
+      updateStale();
+      syncNames();
+    },
     // An open Simple tour leaves its results preview once results exist (also for runs it did not
     // start), like the classic tour below.
     onRunEnd: () => tours.simple?.refresh(),

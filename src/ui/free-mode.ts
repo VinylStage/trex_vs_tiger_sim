@@ -1,4 +1,4 @@
-import { LIMITS, SAMPLING_METHODS } from '../sim/config';
+import { LIMITS, SAMPLING_METHODS, type ScenarioConfig } from '../sim/config';
 import {
   routNotice,
   routNoticePossible,
@@ -18,6 +18,7 @@ import {
 } from '../sim/free/config';
 import { FREE_SPECIES, FREE_SPECIES_IDS, freeSpeciesAt } from '../sim/free/species';
 import type { Interval } from '../sim/stats';
+import { sm } from '../share/messages';
 import { copyText } from '../share/share-ui';
 import { pagePath } from '../pages/routes';
 import { pushRunRecord, RUN_HISTORY_MAX, runRecord, type RunRecord } from './compare-model';
@@ -132,6 +133,11 @@ export interface FreeModeOptions {
   live?: { live: FreeLive; check: FreeResultSummary | null };
   /** Called when the viewer leaves the live battle on screen (Close or a new battle, #239). */
   onLiveLeave?: () => void;
+  /**
+   * "설정 불러오기" read a classic config (`TVT2-` code, v1/v2 link, #348): the app shows it in the
+   * classic simulator.
+   */
+  importClassic?: (c: ScenarioConfig) => void;
 }
 
 interface FreeResult {
@@ -254,7 +260,64 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       l.el.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   });
-  const freeTools = h('div', { class: 'free-tools' }, copyBtn, liveBtn);
+  // "설정 불러오기 / Load settings" next to "Copy settings code" (#348, audit F-23): paste a code or
+  // a link; a free one applies here, a classic one opens the classic simulator. The parser is
+  // loaded on first use (src/ui/config-import.ts).
+  const importSummary = h('summary', {});
+  const importField = h('textarea', {
+    id: nextId('free-import'),
+    class: 'xfer-field',
+    attrs: { rows: '2', spellcheck: 'false', autocomplete: 'off' },
+  });
+  const importLabel = h('label', { class: 'xfer-label', attrs: { for: importField.id } });
+  const importBtn = h('button', { class: 'btn btn-small', attrs: { type: 'button' } });
+  const importError = h('p', { class: 'xfer-error', attrs: { role: 'alert' } });
+  const importStatus = h('p', { class: 'xfer-status', attrs: { role: 'status' } });
+  const importBox = h(
+    'details',
+    { class: 'advanced xfer free-import' },
+    importSummary,
+    h(
+      'div',
+      { class: 'xfer-body' },
+      importLabel,
+      importField,
+      h('div', { class: 'xfer-buttons' }, importBtn),
+      importError,
+      importStatus,
+    ),
+  );
+  const loadImport = (): void => {
+    const text = importField.value;
+    void import('./config-import').then(({ readImport, importErrorText }) => {
+      const res = readImport(text);
+      importStatus.textContent = '';
+      if (res.kind === 'error') {
+        importError.textContent = importErrorText(res.error, getLang());
+        return;
+      }
+      importError.textContent = '';
+      importField.value = '';
+      const done = sm(getLang(), 'xfer.applied');
+      if (res.kind === 'classic') {
+        opts.importClassic?.(res.config);
+        opts.showToast(done);
+        return;
+      }
+      cfg = sanitizeFreeConfig(res.config);
+      requestedRuns = view === 'simple' ? simpleRuns(cfg) : res.config.runs;
+      commit();
+      importStatus.textContent = done;
+    });
+  };
+  importBtn.addEventListener('click', loadImport);
+  importField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      loadImport();
+    }
+  });
+  const freeTools = h('div', { class: 'free-tools' }, copyBtn, liveBtn, importBox);
   const configTitle = h('h2', { id: nextId('free-config-title') });
   const switchSlot = h('div', { class: 'free-mode-switch' });
   const configPanel = h(
@@ -1257,6 +1320,11 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     cancelBtn.textContent = t('run.cancel');
     copyBtn.textContent = t('free.copyCode');
     liveBtn.textContent = t('live.open');
+    importSummary.textContent = sm(getLang(), 'xfer.importTitle');
+    importLabel.textContent = sm(getLang(), 'xfer.pasteLabel');
+    importField.placeholder = sm(getLang(), 'xfer.pastePlaceholder');
+    importBtn.textContent = sm(getLang(), 'xfer.check');
+    importError.textContent = '';
     liveMode?.relocalize();
     resultsTitle.textContent = t('results.title');
     emptyEl.textContent = t('results.empty');

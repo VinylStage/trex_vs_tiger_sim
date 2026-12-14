@@ -3,17 +3,17 @@ import type { ShareDictionary } from './messages-ko.ts';
 /* English words of the sharing features (src/share/messages.ts, #79). */
 
 export const shareEn: ShareDictionary = {
-  'xfer.title': 'Export · import settings',
+  'xfer.title': 'Export · load settings',
   'xfer.codeLabel': 'Settings code',
   'xfer.codeHelp':
     'Move settings as a code, a share link (#s=…) or a .json file. The seed is included, so results reproduce.',
   'xfer.copyCode': 'Copy code',
   'xfer.saveFile': 'Save .json',
   'xfer.pasteLabel': 'Paste a code or link',
-  'xfer.pastePlaceholder': 'TVT2-… or https://…#s=…',
-  'xfer.check': 'Check',
+  'xfer.pastePlaceholder': 'TVT3-…, TVT2-… or https://…#s=…',
+  'xfer.check': 'Load',
   'xfer.loadFile': 'Load .json',
-  'xfer.previewTitle': 'Settings to import',
+  'xfer.previewTitle': 'Settings to load',
   'xfer.apply': 'Apply these settings',
   'xfer.cancel': 'Cancel',
   'xfer.applied': 'Settings applied. Press Run to start.',
@@ -32,6 +32,8 @@ export const shareEn: ShareDictionary = {
   'xfer.err.newerModel':
     'This code was made with a newer model version, so this page cannot open it. Reload the page to get the latest version, then paste it again.',
   'xfer.err.file': 'Could not read the file.',
+  'xfer.importTitle': 'Load settings',
+  'xfer.err.format': 'Paste a whole settings code (TVT3-… or TVT2-…) or a link that contains #s=.',
 
   'copy.fallbackTitle': 'Copy the text below',
   'copy.close': 'Close',

@@ -11,6 +11,7 @@ import { sm, type ShareMsgKey } from '../share/messages.ts';
 import { shortName } from '../share/result-text.ts';
 import { copyText, downloadBlob, flash } from '../share/share-ui.ts';
 import type { ScenarioConfig } from '../sim/config.ts';
+import { importErrorText } from './config-import.ts';
 import { getLang, onLangChange } from './i18n.ts';
 import { configDiff } from './share.ts';
 import './share-panel.css';
@@ -170,7 +171,7 @@ export function createConfigTransfer(hooks: ConfigTransferHooks): HTMLElement {
     if (!res.ok) {
       pending = null;
       preview.hidden = true;
-      errorEl.textContent = t(`xfer.err.${res.error}`);
+      errorEl.textContent = importErrorText(res.error, getLang());
       return;
     }
     showPreview(res.config);
@@ -202,7 +203,7 @@ export function createConfigTransfer(hooks: ConfigTransferHooks): HTMLElement {
       preview.hidden = true;
     }
     if (outcome === 'newerModel') {
-      errorEl.textContent = t('xfer.err.newerModel');
+      errorEl.textContent = importErrorText('newerModel', getLang());
       return;
     }
     if (outcome === 'applied') {
