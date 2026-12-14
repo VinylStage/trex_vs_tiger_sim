@@ -51,6 +51,7 @@ import type { ReplayView } from './replay';
 import {
   cupExitHistory,
   cupFragment,
+  linkUnreadable,
   liveLinkHash,
   routeHashChange,
   routeLink,
@@ -175,6 +176,11 @@ export function startApp(root: HTMLElement): void {
   let keepNewerLink = startRoute.mode === 'free' && startRoute.newerModel;
   const newerLinkNote = h('p', { class: 'stale-banner free-newer-link', i18n: 'free.newerModel' });
   newerLinkNote.hidden = !keepNewerLink;
+  // A link whose settings cannot be read opens the Simple defaults and says so (#345, audit
+  // F-20) until the next edit or link.
+  const unreadableNote = h('p', { class: 'stale-banner link-unreadable', i18n: 'link.unreadable' });
+  unreadableNote.hidden = !(startRoute.mode === 'simple' && startRoute.unreadable);
+  if (!unreadableNote.hidden) announce(t('link.unreadable'));
   // A live battle link (#180) keeps its address while that battle is on screen (#239), so a reload
   // or a copied address reopens it; leaving the battle, an edit or another link lets it go.
   let liveLink = liveLinkHash(startRoute, startHash);
@@ -640,6 +646,7 @@ export function startApp(root: HTMLElement): void {
     modeSwitch,
     onChange: () => {
       holdNewerLink(false);
+      unreadableNote.hidden = true;
       liveLink = null;
       writeUrl();
     },
@@ -653,12 +660,13 @@ export function startApp(root: HTMLElement): void {
     // start), like the classic tour below.
     onRunEnd: () => tours.simple?.refresh(),
     startHash,
-    notice: newerLinkNote,
+    notice: h('div', { class: 'link-notes' }, newerLinkNote, unreadableNote),
     view: view === 'simple' ? 'simple' : 'full',
     // A Simple link (not a cold page) keeps its seed for the first Run, so it reproduces (#154),
     // unless this load is a reload, a back/forward visit or the language fallback (armLinkSeed).
     linkSeed:
       startRoute.mode === 'simple' &&
+      !startRoute.unreadable &&
       hashHasAppState(startHash) &&
       armLinkSeed(navigationType(), referrerIsPlayPage()),
     // A live battle (#180) replays in Live battle mode, checked against its `chk=` snapshot.
@@ -1290,15 +1298,18 @@ export function startApp(root: HTMLElement): void {
       applyMode();
     }
     holdNewerLink(freeHashModelNewer(location.hash));
+    unreadableNote.hidden = !linkUnreadable(location.hash);
     liveLink = null;
     if (keepNewerLink) announce(t('free.newerModel'));
+    if (!unreadableNote.hidden) announce(t('link.unreadable'));
     // A link opens as it does on load (routeHashChange): a Simple link in Simple with its seed
     // armed for the next Run (#154), any other free link in the free form, a classic one in classic.
     const next = routeHashChange(location.hash, location.search);
     if (!next) return;
     if (next.mode === 'simple') {
       show('simple', 'free');
-      free.setConfig(next.config, { linkSeed: true });
+      // An unreadable link opens the Simple defaults, which carry no seed to keep.
+      free.setConfig(next.config, { linkSeed: unreadableNote.hidden });
       simpleLinked = true;
       writeUrl();
       return;

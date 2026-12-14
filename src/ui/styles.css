@@ -893,6 +893,17 @@ input.param-input {
   font-size: 0.85rem;
 }
 
+/* A count the form changed from what was typed, and why (#345). */
+.count-note {
+  margin: 4px 0 0;
+  color: var(--warn-fg);
+  font-size: 0.85rem;
+}
+
+.link-notes {
+  display: contents;
+}
+
 .verdict {
   /* Two lines reserved (three on phones), so the headline replacing the skeleton shifts nothing. */
   min-height: 2.6em;

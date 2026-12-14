@@ -121,13 +121,16 @@ Plain anchors such as `#faq` and other queries (`?utm_…`, the `?_r=` reload ma
 | `#s=<v3>` with `ui: "simple"` that Simple can show, model this build runs, with or without `&chk=` | **Simple mode** with that config, and the free reproduction check when `chk=` validates (#154)              |
 | no app state and no tour deep link (a cold play page)                                              | **Simple mode** at the default preset, lion vs tiger 1:1 (#146)                                             |
 | `#cup=play` (`cupFragment`, read before `routeLink`)                                               | **Animal Cup** over Simple mode at the default preset (#275, [CUP.md §12](CUP.md#12-cup-runner-on-play))    |
-| a malformed payload, a settings code; `?tour` alone                                                | Classic at the defaults                                                                                     |
+| a payload this build cannot read (`linkUnreadable`, #345)                                          | **Simple mode** at the default preset, with a note                                                          |
+| a settings code; `?tour` alone                                                                     | Classic at the defaults                                                                                     |
 
 For every link made before #154 (none carries `ui`) this is the same decision `startApp` made on `/` before #142 (free when `freeConfigFromHash` finds a v3 payload, otherwise `configFromHash(hash) ?? defaultConfig()`). It now lives in one tested function, `routeLink(hash, search)`.
 
 **Cold play page (#146).** Only a play page with nothing to open changes: no app state in the fragment (`hashHasAppState` in `src/pages/routes.ts`, the same test the lobby forwarder applies, so `''`, `#`, `#main` or `#faq`) and no `tour` parameter (`hasTourParam`, the lobby's own query test, so `?_r=…` and `?utm_…` count as cold while `?tour=0`, which the lobby forwards, still opens classic at the defaults without the tour, as on `main`). It opens Simple mode instead of classic at the defaults, and leaves the address as it is (a plain anchor such as `#main` stays) until the first Run or **Copy settings link** (`simpleKeepsAddress`). No link the lobby forwards is cold, so every old link type opens as before; `tests/link-routing.test.ts` checks that for every fixture, through the lobby and on the play page directly, and checks the cold cases. A Simple Run writes its config, fresh seed included (R3), into the address as a v3 link with the Simple-mode marker, so that link (and a reload) opens Simple again ([Simple links](#simple-links)).
 
 **Classic at the defaults (#158 review).** While the classic simulator is shown, the app writes `classicHashFromConfig` (`src/ui/share.ts`): the same hash as `hashFromConfig` for every config except the defaults, where that would be empty and a copied link would open Simple on a cold play page. At the defaults it writes the bare v2 payload `#s=eyJ2IjoyfQ` (`{"v":2}`), which decodes to the defaults and routes to classic like any v2 link. From classic model 2 (#197) the defaults encode as `{"v":2,"mv":2}`, so `hashFromConfig` is never empty for them and the fallback applies only to the model 1 defaults; `{"v":2}` now opens those. Links that already exist open exactly as before; only the address the app writes for classic at the defaults changed (it used to be empty), and `tests/link-routing.test.ts` checks both.
+
+**Links that cannot be read (#345, audit F-20).** `linkUnreadable(hash)` in `src/ui/link-route.ts` flags an `s=` payload that is not base64url JSON of an object, that carries the free marker `m: "free"` under a version below 3 (no build wrote that), or that names a species this build does not have (a free side's `sp`, a v2 classic `heavy` or `pack`). Such a link used to open the classic defaults (T. rex vs tiger) without a word. It now opens Simple mode at the default preset (lion vs tiger 1:1, the same as a cold play page), without a reproduction check or an armed seed, and shows a note under the mode switch (`link.unreadable`, "이 링크의 설정을 읽지 못해 기본값으로 열었습니다."), also read out once. The address is rewritten to the Simple defaults. The note goes at the next edit or Run, or when another link is opened; a link pasted into an open page (`hashchange`) gets the same note and defaults (`routeHashChange`). Valid links keep their path: v1 links (which had no species keys) and v2 links open classic as before, and a free link of a newer model keeps its own note and address ([`mv`](#model-version-mv)) with its species unchecked, because a newer model may add some. A malformed `mv` is not covered: it still opens the free or classic defaults as described above. `tests/link-routing.test.ts` checks every unreadable shape and the valid ones next to them.
 
 ### Simple links
 
@@ -149,8 +152,9 @@ Issue #154, design §3.2 ("Link routing"). A link Simple mode writes reopens in 
 - free "Run it yourself" from a free `/r/` result link;
 - a free link of a newer model;
 - the tour deep link, alone and with a settings link;
-- a malformed payload;
 - a `TVT3-` code in the fragment.
+
+A malformed payload was a fixture until #345; it is not a link anyone shared, and it now opens Simple with a note (above), checked in its own block of the same test.
 
 For each, the test checks four things:
 
