@@ -450,9 +450,9 @@ describe('text share', () => {
   it('writes the Korean text', () => {
     expect(shareText(c, s, 'ko', 'https://x.test/r/?r=1')).toBe(
       [
-        '🦖 T-Rex 1 vs 🐅 호랑이 100 — 500회',
+        '🦖 티렉스 1 vs 🐅 호랑이 100 — 500회',
         '🟦🟦🟦🟦🟦🟦🟧🟧🟧🟧',
-        'T-Rex 61% · 호랑이 35% · 무승부 4%',
+        '티렉스 61% · 호랑이 35% · 무승부 4%',
         'https://x.test/r/?r=1',
       ].join('\n'),
     );
@@ -528,7 +528,7 @@ describe('link-preview meta (Pages Function)', () => {
 
   it('describes a valid result in the path language', () => {
     expect(buildMeta(`?r=${r}`, 'ko')).toEqual({
-      title: 'T-Rex 1 vs 호랑이 100 — T-Rex 61%',
+      title: '티렉스 1 vs 호랑이 100 — 티렉스 61%',
       description:
         '500회 몬테카를로 시뮬레이션 스냅샷 · 우세 · 기본 대결 대비 −39%p. 같은 설정으로 직접 실행해 보세요.',
     });

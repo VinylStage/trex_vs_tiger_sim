@@ -279,9 +279,9 @@ describe('free result views', () => {
     c.heavyCount = 1;
     c.packCount = 100;
     expect(shareText(c, { n: 500, h: 305, p: 175, d: 20 }, 'ko', 'u').split('\n')).toEqual([
-      '🦖 T-Rex 1 vs 🐅 호랑이 100 — 500회',
+      '🦖 티렉스 1 vs 🐅 호랑이 100 — 500회',
       '🟦🟦🟦🟦🟦🟦🟧🟧🟧🟧',
-      'T-Rex 61% · 호랑이 35% · 무승부 4%',
+      '티렉스 61% · 호랑이 35% · 무승부 4%',
       'u',
     ]);
   });

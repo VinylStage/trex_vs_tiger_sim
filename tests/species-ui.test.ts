@@ -100,7 +100,7 @@ describe('species names in messages', () => {
       }),
     ).toMatch(/^0:10: 호모 에렉투스 1명 중 1명 생존\./);
     setNamePair({ heavySpecies: 'trex', packSpecies: 'tiger' });
-    expect(t('stat.exchangeSub')).toBe('T-Rex 1마리 손실당 전투 불능 호랑이');
+    expect(t('stat.exchangeSub')).toBe('티렉스 1마리 손실당 전투 불능 호랑이');
     // English has no counter word.
     initLang('en');
     setNamePair(pair);

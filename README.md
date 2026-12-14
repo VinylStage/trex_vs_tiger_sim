@@ -53,6 +53,7 @@ Node: see `.node-version` (24).
 | [docs/CUP.md](docs/CUP.md)                         | Animal Cup: brackets, seeds, deciders, tiebreak, state, curated lists     |
 | [docs/SEO.md](docs/SEO.md)                         | URL languages, head tags, sitemap/robots/llms, IndexNow, owner actions    |
 | [docs/PAGES.md](docs/PAGES.md)                     | Static content pages, URL scheme, drift guard                             |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md)               | Korean glossary: one full and one short name per species, action labels   |
 | [docs/TUTORIAL.md](docs/TUTORIAL.md)               | Guided tour steps, accessibility, deep link                               |
 | [docs/SHARING.md](docs/SHARING.md)                 | Settings codes, result links and page, result card, text share, previews  |
 | [docs/STREAMING.md](docs/STREAMING.md)             | Streaming setup (Korean): OBS, legibility, viewer formats, checklist      |

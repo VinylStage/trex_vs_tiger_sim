@@ -170,8 +170,8 @@ export const ko = {
   'species.whiteRhino': '흰코뿔소',
   'species.spinosaurus': '스피노사우루스',
   'species.triceratops': '트리케라톱스',
-  'species.trex.one': 'T-Rex',
-  'species.trex.other': 'T-Rex',
+  'species.trex.one': '티렉스',
+  'species.trex.other': '티렉스',
   'species.elephant.one': '코끼리',
   'species.elephant.other': '코끼리',
   'species.buffalo.one': '물소',
@@ -242,7 +242,7 @@ export const ko = {
   'compare.team': '{side} {from} → {to}',
   'compare.runs': '판 수 {from} → {to}',
   'compare.other': '그 밖의 설정 {n}개',
-  'compare.seedOnly': '바뀐 것 없이 같은 대결을 새 판으로 다시 돌렸습니다.',
+  'compare.seedOnly': '바뀐 것 없이 같은 대결을 다시 실행했습니다.',
   'compare.same': '설정과 시드가 모두 같아 결과도 같습니다.',
   'compare.prev': '지난 판',
   'compare.now': '이번 판',
@@ -520,7 +520,7 @@ export const ko = {
   'tour.simple.runFailed': '실행이 끝나지 않았습니다. 다시 누르거나 “다음”으로 계속하세요.',
   'tour.simple.preview.title': '결과',
   'tour.simple.preview.body':
-    '실행이 끝나면 이곳에 승률 막대, 한 판이 끝났을 때 양쪽에 남은 수, “다시 (새 판)” 버튼이 나타납니다. 투어를 마친 뒤 실행해 보세요.',
+    '실행이 끝나면 이곳에 승률 막대, 한 판이 끝났을 때 양쪽에 남은 수, “다시 실행” 버튼이 나타납니다. 투어를 마친 뒤 실행해 보세요.',
   'tour.simple.result.title': '결과 읽기',
   'tour.simple.result.body':
     '막대는 양쪽 승률이고 가운데 회색은 무승부입니다. 아래 문장은 가장 많이 나온 결과와 그 95% 구간입니다. “한 판이 끝났을 때 (평균)”은 진영마다 끝까지 남음 · 이탈 · 전투 불능의 평균입니다. 진 쪽 무리가 대부분 이탈로 끝났다면 “사기가 한꺼번에 무너졌어요” 안내와 “왜?” 링크가 붙습니다. 세부 카드와 시드는 “자세히”에 있습니다.',
@@ -678,7 +678,7 @@ export const ko = {
   'free.rules.deactivation':
     '꺼짐: 결속 반경 안에 동료가 약 {grace}초 넘게 없거나, 도주하거나 쓰러질 때. 마지막 생존자는 자기 특성만으로 싸웁니다.',
   'free.rules.loners':
-    '비사회성 종(호랑이, 불곰, 티라노 등)은 수가 많아도 이 효과가 없고, 같은 상대에게 몰리면 서로 방해합니다.',
+    '비사회성 종(호랑이, 불곰, 티렉스 등)은 수가 많아도 이 효과가 없고, 같은 상대에게 몰리면 서로 방해합니다.',
   'free.stat.buff': '{side} 무리 버프 활성 (평균)',
   'free.stat.buffSub': '버프 받은 개체가 있던 시간 (중앙값) {t}',
   'free.herd.title': '무리 방어',
@@ -741,7 +741,7 @@ export const ko = {
   'simple.out': '전투 불능',
   'simple.part': '{mean} ({n}{counter} 중 {pct})',
   'simple.partOne': '판의 {pct}',
-  'simple.again': '다시 (새 판)',
+  'simple.again': '다시 실행',
   'simple.next': '다음 대결',
   'simple.next.swap': '진영 바꾸기',
   'simple.next.double': '{side} 두 배로',
