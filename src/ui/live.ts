@@ -418,6 +418,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
         : planLiveCards({
             liveSimMs: rep.liveSimMs,
             msPerRun: rep.liveSimMs,
+            cObs: pool.loadFactor,
             batchWorkers: pool.size,
             pauseMs: LIVE_PAUSE_MS,
             predictionMs: LIVE_PREDICTION_MS,
@@ -562,6 +563,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       : planLiveCards({
           liveSimMs: m.liveSimMs,
           msPerRun: m.liveSimMs,
+          cObs: pool.loadFactor,
           batchWorkers: pool.size,
           pauseMs: LIVE_PAUSE_MS,
           predictionMs: LIVE_PREDICTION_MS,

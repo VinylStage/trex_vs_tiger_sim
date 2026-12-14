@@ -102,7 +102,9 @@ interface InFlight {
  * by `dispose()` (page unload), after a long hide (`setHidden`), or when one crashes.
  */
 export class Scheduler {
-  readonly size: number;
+  /** Most workers this scheduler may ever run (the constructor's size). */
+  readonly capacity: number;
+  private limit: number;
   private readonly slots: Slot[] = [];
   /** Jobs that still have tasks to dispatch, in submission order. */
   private readonly queue: JobState[] = [];
@@ -116,7 +118,25 @@ export class Scheduler {
     size: number,
     private readonly spawn: () => WorkerLike,
   ) {
-    this.size = Math.max(1, Math.floor(size));
+    this.capacity = Math.max(1, Math.floor(size));
+    this.limit = this.capacity;
+  }
+
+  /** Workers it runs at most now: `capacity`, or less after `resize`. */
+  get size(): number {
+    return this.limit;
+  }
+
+  /**
+   * Run at most `n` workers (1 to `capacity`), for the streamer's session-start check (#315). A
+   * lower limit terminates idle workers above it now and busy ones when their task ends; queued
+   * tasks wait for the workers that remain. Results do not change: every run is seeded by its
+   * index.
+   */
+  resize(n: number): void {
+    this.limit = Math.max(1, Math.min(this.capacity, Math.floor(Number.isFinite(n) ? n : 1)));
+    this.trim();
+    this.pump();
   }
 
   /** Live workers (busy or idle). */
@@ -254,7 +274,7 @@ export class Scheduler {
     return best;
   }
 
-  /** Hand tasks to idle workers (spawning up to `size`) until no task or no worker is left. */
+  /** Hand tasks to idle workers (spawning up to the limit) until no task or no worker is left. */
   private pump(): void {
     for (;;) {
       const job = this.pick();
@@ -276,7 +296,7 @@ export class Scheduler {
   }
 
   private addSlot(): Slot | undefined {
-    if (this.slots.length >= this.size) return undefined;
+    if (this.slots.length >= this.limit) return undefined;
     const slot: Slot = { worker: this.spawn(), busy: null };
     slot.worker.onmessage = (e: MessageEvent<WorkerResponse>) => this.onMessage(slot, e.data);
     slot.worker.onerror = (e: ErrorEvent) => {
@@ -297,6 +317,7 @@ export class Scheduler {
     }
     this.inFlight.delete(msg.jobId);
     slot.busy = null;
+    this.trim();
     if (!job.settled) {
       if (msg.type === 'error') {
         this.settle(job);
@@ -332,6 +353,16 @@ export class Scheduler {
       entry.job.reject(err);
     }
     this.pump();
+  }
+
+  /** Terminate idle workers above the limit (busy ones go when their task ends). */
+  private trim(): void {
+    for (let i = this.slots.length - 1; i >= 0 && this.slots.length > this.limit; i--) {
+      const slot = this.slots[i];
+      if (slot?.busy !== null) continue;
+      slot.worker.terminate();
+      this.slots.splice(i, 1);
+    }
   }
 
   private releaseIdle(): void {

@@ -39,7 +39,7 @@ export interface GateInput {
   /** Median ms per run on one batch worker, from this match's measurements. */
   msPerRun: number;
   /** OBS load factor; `DEFAULT_C_OBS` when absent. */
-  cObs?: number;
+  cObs?: number | undefined;
   /** Batch workers (the live worker excluded). */
   batchWorkers: number;
   /** Length of the card pause. */
