@@ -1,0 +1,110 @@
+{
+  "root.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/",
+    "fetchTime": "2026-12-14T06:26:52.101Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "LCP_ms": 1095.42,
+    "FCP_ms": 1095.42,
+    "TBT_ms": 0,
+    "CLS": 0,
+    "maxFID_ms": 93,
+    "failed": ["network-dependency-tree-insight"]
+  },
+  "rooten_.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/en/",
+    "fetchTime": "2026-12-14T06:27:29.490Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "LCP_ms": 1080,
+    "FCP_ms": 1080,
+    "TBT_ms": 0,
+    "CLS": 0.002694678896992982,
+    "maxFID_ms": 16,
+    "failed": ["inspector-issues", "network-dependency-tree-insight"]
+  },
+  "rootlearn_.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/learn/",
+    "fetchTime": "2026-12-14T06:27:13.698Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 100
+    },
+    "LCP_ms": 1056.383,
+    "FCP_ms": 1056.383,
+    "TBT_ms": 0,
+    "CLS": 0,
+    "maxFID_ms": 16,
+    "failed": ["inspector-issues", "network-dependency-tree-insight"]
+  },
+  "rootplay_.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/play/",
+    "fetchTime": "2026-12-14T06:26:59.496Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 58
+    },
+    "LCP_ms": 2880,
+    "FCP_ms": 930,
+    "TBT_ms": 97,
+    "CLS": 0,
+    "maxFID_ms": 147,
+    "failed": [
+      "largest-contentful-paint",
+      "max-potential-fid",
+      "crawlable-anchors",
+      "is-crawlable",
+      "network-dependency-tree-insight"
+    ]
+  },
+  "rootr_.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/r/",
+    "fetchTime": "2026-12-14T06:27:07.621Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 69
+    },
+    "LCP_ms": 930,
+    "FCP_ms": 930,
+    "TBT_ms": 0,
+    "CLS": 0,
+    "maxFID_ms": 16,
+    "failed": ["is-crawlable", "network-dependency-tree-insight"]
+  },
+  "rootspecies_.json": {
+    "url": "https://trex-vs-tiger.vinylims.com/species/",
+    "fetchTime": "2026-12-14T06:27:21.089Z",
+    "formFactor": "mobile",
+    "scores": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "LCP_ms": 1207.1315,
+    "FCP_ms": 1207.1315,
+    "TBT_ms": 7.5,
+    "CLS": 0,
+    "maxFID_ms": 128,
+    "failed": ["network-dependency-tree-insight"]
+  }
+}

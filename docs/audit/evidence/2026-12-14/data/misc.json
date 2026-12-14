@@ -1,0 +1,574 @@
+{
+  "nojs/": {
+    "len": 1880,
+    "hasNav": 6,
+    "disclaimer": true,
+    "head": "본문으로 건너뛰기 | 티렉스 대 호랑이 | 대결하기 | 배우기 | 사용 방법 | 모델 설명 | 파라미터 | 종 도감 | English | 티라노사우루스 | 호랑이 | 대 | 티렉스 대 호랑이 시뮬레이터 | 종과 마릿수를 고르고 실행을 누르면, 브라우저가 전투를 수백 번 계산해 승률과 전투 재생을 보여 줍니다. | "
+  },
+  "nojs/learn/": {
+    "len": 2992,
+    "hasNav": 12,
+    "disclaimer": true,
+    "head": "본문으로 건너뛰기 | 티렉스 대 호랑이 | 대결하기 | 배우기 | 사용 방법 | 모델 설명 | 파라미터 | 종 도감 | English | 티렉스 대 호랑이 | 배우기 | 배우기: 시뮬레이터로 불확실성을 다루는 법 | 이 사이트의 설명 페이지를 한곳에 모았습니다. 시뮬레이터를 처음 쓰는 방법부터 모델이 한 판의"
+  },
+  "nojs/play/": {
+    "len": 462,
+    "hasNav": 0,
+    "disclaimer": true,
+    "head": "티렉스 대 호랑이 시뮬레이터 | English | 이 시뮬레이터는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 켜 주세요. | This simulator needs JavaScript. Please enable it in your browser. | 모든 "
+  },
+  "nojs/r/": {
+    "len": 440,
+    "hasNav": 6,
+    "disclaimer": true,
+    "head": "본문으로 건너뛰기 | 티렉스 대 호랑이 | 대결하기 | 배우기 | 사용 방법 | 모델 설명 | 파라미터 | 종 도감 | English | 공유된 시뮬레이션 결과 | 공유된 시뮬레이션 결과 | 결과를 보려면 JavaScript가 필요합니다. 시뮬레이터 열기 | 모든 대결은 교육용 모델입니다. 티라노사우루스"
+  },
+  "nojs/species/": {
+    "len": 9346,
+    "hasNav": 26,
+    "disclaimer": true,
+    "head": "본문으로 건너뛰기 | 티렉스 대 호랑이 | 대결하기 | 배우기 | 사용 방법 | 모델 설명 | 파라미터 | 종 도감 | English | 티렉스 대 호랑이 | 배우기 | 종 도감 | 종 도감: 시뮬레이터에 나오는 동물들 | 시뮬레이터에서 고를 수 있는 모든 종을 한 페이지에 모았습니다. 종마다 살았던 시대, 몸무"
+  },
+  "tt/": {
+    "n": 22,
+    "lt24": [
+      {
+        "t": "버전 v0.2.33",
+        "w": 74,
+        "h": 22,
+        "inline": false
+      }
+    ],
+    "lt44": 21,
+    "sample": [
+      {
+        "t": "본문으로 건너뛰기",
+        "w": 139,
+        "h": 42,
+        "inline": false
+      },
+      {
+        "t": "티렉스 대 호랑이",
+        "w": 143,
+        "h": 32,
+        "inline": false
+      },
+      {
+        "t": "대결하기",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "배우기",
+        "w": 36,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "사용 방법",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "모델 설명",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "파라미터",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "종 도감",
+        "w": 39,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "English",
+        "w": 72,
+        "h": 36,
+        "inline": false
+      },
+      {
+        "t": "시뮬레이터 시작",
+        "w": 193,
+        "h": 56,
+        "inline": false
+      },
+      {
+        "t": "사용 방법과 결과 읽는 법",
+        "w": 149,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "모델 설명과 기본 가정의 예비 결",
+        "w": 206,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "파라미터 범위와 출처",
+        "w": 128,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "1분 튜토리얼 시작",
+        "w": 108,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "소개 · 문의",
+        "w": 57,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "패치노트",
+        "w": 47,
+        "h": 26,
+        "inline": false
+      }
+    ]
+  },
+  "tt/play/": {
+    "n": 60,
+    "lt24": [
+      {
+        "t": "INPUT",
+        "w": 18,
+        "h": 18,
+        "inline": false
+      },
+      {
+        "t": "버전 v0.2.33 (e2e44c",
+        "w": 139,
+        "h": 22,
+        "inline": false
+      }
+    ],
+    "lt44": 58,
+    "sample": [
+      {
+        "t": "v0.2.33확인 중최신새 버전새",
+        "w": 130,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "동물 최강전",
+        "w": 96,
+        "h": 38,
+        "inline": false
+      },
+      {
+        "t": "설정 링크 복사",
+        "w": 112,
+        "h": 38,
+        "inline": false
+      },
+      {
+        "t": "튜토리얼",
+        "w": 80,
+        "h": 38,
+        "inline": false
+      },
+      {
+        "t": "English",
+        "w": 77,
+        "h": 38,
+        "inline": false
+      },
+      {
+        "t": "대결하기",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "배우기",
+        "w": 36,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "사용 방법",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "모델 설명",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "파라미터",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "종 도감",
+        "w": 39,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "투어 시작",
+        "w": 72,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "괜찮아요",
+        "w": 69,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "INPUT",
+        "w": 18,
+        "h": 18,
+        "inline": false
+      },
+      {
+        "t": "사자 vs 호랑이",
+        "w": 106,
+        "h": 32,
+        "inline": false
+      },
+      {
+        "t": "사자 무리 vs 호랑이 다섯",
+        "w": 159,
+        "h": 32,
+        "inline": false
+      }
+    ]
+  },
+  "tt/learn/": {
+    "n": 43,
+    "lt24": [
+      {
+        "t": "티렉스 대 호랑이",
+        "w": 91,
+        "h": 16,
+        "inline": false
+      },
+      {
+        "t": "어디서부터 읽을까",
+        "w": 103,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "설명 페이지 모음",
+        "w": 94,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "자주 묻는 질문과 바뀐 점",
+        "w": 139,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "이 시뮬레이터로 배우는 것",
+        "w": 148,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "출처와 설계 문서",
+        "w": 94,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "버전 v0.2.33",
+        "w": 74,
+        "h": 22,
+        "inline": false
+      }
+    ],
+    "lt44": 23,
+    "sample": [
+      {
+        "t": "본문으로 건너뛰기",
+        "w": 139,
+        "h": 42,
+        "inline": false
+      },
+      {
+        "t": "티렉스 대 호랑이",
+        "w": 143,
+        "h": 32,
+        "inline": false
+      },
+      {
+        "t": "대결하기",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "배우기",
+        "w": 36,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "사용 방법",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "모델 설명",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "파라미터",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "종 도감",
+        "w": 39,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "English",
+        "w": 72,
+        "h": 36,
+        "inline": false
+      },
+      {
+        "t": "티렉스 대 호랑이",
+        "w": 91,
+        "h": 16,
+        "inline": false
+      },
+      {
+        "t": "어디서부터 읽을까",
+        "w": 103,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "설명 페이지 모음",
+        "w": 94,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "자주 묻는 질문과 바뀐 점",
+        "w": 139,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "이 시뮬레이터로 배우는 것",
+        "w": 148,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "출처와 설계 문서",
+        "w": 94,
+        "h": 17,
+        "inline": false
+      },
+      {
+        "t": "소개 · 문의",
+        "w": 57,
+        "h": 26,
+        "inline": false
+      }
+    ]
+  },
+  "tt/r/": {
+    "n": 18,
+    "lt24": [
+      {
+        "t": "버전 v0.2.33",
+        "w": 74,
+        "h": 22,
+        "inline": false
+      }
+    ],
+    "lt44": 17,
+    "sample": [
+      {
+        "t": "본문으로 건너뛰기",
+        "w": 139,
+        "h": 42,
+        "inline": false
+      },
+      {
+        "t": "티렉스 대 호랑이",
+        "w": 143,
+        "h": 32,
+        "inline": false
+      },
+      {
+        "t": "대결하기",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "배우기",
+        "w": 36,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "사용 방법",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "모델 설명",
+        "w": 50,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "파라미터",
+        "w": 47,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "종 도감",
+        "w": 39,
+        "h": 34,
+        "inline": false
+      },
+      {
+        "t": "English",
+        "w": 72,
+        "h": 36,
+        "inline": false
+      },
+      {
+        "t": "나도 해보기",
+        "w": 328,
+        "h": 44,
+        "inline": false
+      },
+      {
+        "t": "소개 · 문의",
+        "w": 57,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "패치노트",
+        "w": 47,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "개인정보처리방침",
+        "w": 94,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "라이선스",
+        "w": 47,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "소스 코드 (GitHub)",
+        "w": 106,
+        "h": 26,
+        "inline": false
+      },
+      {
+        "t": "블로그 (Vinyl’s Log)",
+        "w": 113,
+        "h": 26,
+        "inline": false
+      }
+    ]
+  },
+  "fonts": {
+    "Pretendard Variable": 2246
+  },
+  "sizes": {
+    "body": "15px",
+    "h1": "21.6px/700",
+    "verdict": "24px/600",
+    "input": "15px/400",
+    "select": "15px/400",
+    "nav": "14.4px/700",
+    "hint": "12.48px/400",
+    "num": "tabular-nums"
+  },
+  "tab": [
+    "v0.2.33확인 중최신새 버 y38 ring1",
+    "동물 최강전 y118 ring1",
+    "설정 링크 복사 y118 ring1",
+    "튜토리얼 y118 ring1",
+    "English y164 ring1",
+    "대결하기 y214 ring1",
+    "배우기 y214 ring1",
+    "사용 방법 y214 ring1",
+    "모델 설명 y214 ring1",
+    "파라미터 y214 ring1",
+    "종 도감 y214 ring1",
+    "투어 시작 y347 ring1",
+    "괜찮아요 y347 ring1",
+    "INPUT y470 ring1",
+    "사자 vs 호랑이 y608 ring1",
+    "사자 무리 vs 호랑이 다섯 y608 ring1",
+    "호랑이 vs 곰 y646 ring1",
+    "불곰 vs 늑대 무리 y646 ring1",
+    "물소 vs 사자 무리 y684 ring1 OBSCURED",
+    "코끼리 가족 vs 사자 무리 y684 ring1 OBSCURED",
+    "매머드 vs 늑대 무리 y722 ring1 OBSCURED",
+    "티라노 미러전 y722 ring1 OBSCURED",
+    "티라노 부대 vs 호랑이 군단 y756 ring1 OBSCURED",
+    "티라노 vs 호모 에렉투스 1 y378 ring1",
+    "사자 vs 하이에나 y378 ring1",
+    "북극곰 vs 불곰 y416 ring1",
+    "코끼리 vs 하마 y416 ring1",
+    "랩터 무리 vs 티라노 y454 ring1",
+    "코끼리 vs 코뿔소 y454 ring1",
+    "하마 vs 코뿔소 y492 ring1",
+    "티라노 vs 스피노 (육상 대 y492 ring1",
+    "티라노 vs 트리케라톱스 y530 ring1",
+    "물소 셋 vs 사자 무리 y530 ring1",
+    "아프리카코끼리아프리카물소불곰호 y723 ring1 OBSCURED",
+    "INPUT y375 ring1",
+    "1 y425 ring1",
+    "2 y425 ring1",
+    "5 y425 ring1",
+    "10 y425 ring1",
+    "50 y425 ring1",
+    "100 y425 ring1",
+    "아프리카코끼리아프리카물소불곰호 y609 ring1",
+    "INPUT y682 ring1 OBSCURED",
+    "1 y732 ring1 OBSCURED",
+    "2 y732 ring1 OBSCURED"
+  ]
+}
