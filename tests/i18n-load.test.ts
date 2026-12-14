@@ -32,7 +32,7 @@ describe('i18n registry and loader', () => {
     expect(hasLang('en')).toBe(true);
     expect(hasLang('ko')).toBe(false);
     expect(dictionary('en')['lang.switch']).toBe('한국어');
-    expect(shareDictionary('en')['xfer.title']).toBe('Export · import settings');
+    expect(shareDictionary('en')['xfer.title']).toBe('Export · load settings');
     await expect(loadLang('en')).resolves.toBeUndefined();
   });
 });
