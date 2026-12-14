@@ -89,6 +89,7 @@ flowchart LR
     end
     subgraph STREAM["src/stream (streamer mode)"]
         sproto@{ shape: doc, label: "protocol.ts<br/>studio ↔ overlay channel" }
+        overlay@{ shape: rect, label: "overlay.ts · overlay-model.ts<br/>/overlay/ broadcast view" }
     end
     subgraph W["src/workers"]
         worker@{ shape: hex, label: "sim.worker.ts" }
@@ -137,6 +138,7 @@ flowchart LR
     seo & site --> words
     rfn --> rtext
     sproto --> cup
+    overlay --> sproto & pool
     e1@{ animate: true }
 ```
 
@@ -158,6 +160,7 @@ Testing rule (#61): every module with branching logic has a test that imports it
 | `src/ui/version.ts`                                          | `version-model.ts`                                                                                                                    |
 | `src/ui/config-transfer.ts`                                  | `src/share/config-code.ts`                                                                                                            |
 | `src/share/result-page.ts`                                   | `result-codec.ts`, `result-text.ts`                                                                                                   |
+| `src/stream/overlay.ts`                                      | `overlay-model.ts`, `protocol.ts`                                                                                                     |
 | `src/ui/dom.ts`, `src/ui/announce.ts`                        | (element factory and live region; no decisions)                                                                                       |
 | `src/main*.ts`, `src/share/result-page-*.ts`, `src/reset.ts` | (entries: register the words, start the page)                                                                                         |
 
@@ -178,6 +181,7 @@ Testing rule (#61): every module with branching logic has a test that imports it
 | `license/index.html`, `en/license/index.html`         | `src/pages/site.ts`                                                   | MIT text and third-party notices                                                                                                                                                                                                     |
 | `404.html`, `en/404.html`                             | `src/pages/site.ts`                                                   | Real 404 pages (disable the Pages SPA fallback)                                                                                                                                                                                      |
 | `r/index.html`, `en/r/index.html`                     | `src/share/result-page.ts`                                            | Shared-result pages (`?r=`): noindex, not in the sitemap, never load the simulator ([SHARING.md](docs/SHARING.md))                                                                                                                   |
+| `overlay/index.html`, `en/overlay/index.html`         | `src/stream/overlay-ko.ts` / `-en.ts` → `src/stream/overlay.ts`       | Streamer mode broadcast view (#313): the Animal Cup runner on a 1920×1080 canvas, driven by `/studio/` over the stream channel; noindex, no header or footer ([CUP.md §17](docs/CUP.md#17-streamer-mode))                            |
 
 At build time `vite.seo.ts` (code in `src/seo/`) writes the head tags, JSON-LD, `sitemap.xml`, `robots.txt` and `llms*.txt` from the page registry ([SEO.md](docs/SEO.md)). Species presets and bounds live in `src/sim/species.ts` ([SPECIES.md](docs/SPECIES.md)); the free model's registry, `src/sim/free/species.ts`, reads them and adds the free traits, `era`, `adSafe` and a standalone constructor for species without a legacy entry (SPECIES.md §11), which builds the polar bear (#184), the first free-only species, the hippopotamus (#186) the raptor pack (#188, the first social one), the white rhinoceros (#187), _Spinosaurus_ (#185, land duel) and _Triceratops_ (#189); the replay renderer and its event log are described in [REPLAY.md](docs/REPLAY.md) and MODEL.md §2.6.
 

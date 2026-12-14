@@ -34,3 +34,9 @@
 
 /bench/*
   X-Robots-Tag: noindex
+
+/overlay/*
+  X-Robots-Tag: noindex
+
+/en/overlay/*
+  X-Robots-Tag: noindex
