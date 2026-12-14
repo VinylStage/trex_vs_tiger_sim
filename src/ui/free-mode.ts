@@ -22,6 +22,7 @@ import { copyText } from '../share/share-ui';
 import { pagePath } from '../pages/routes';
 import { pushRunRecord, RUN_HISTORY_MAX, runRecord, type RunRecord } from './compare-model';
 import { compareElement } from './compare-view';
+import { announce } from './announce';
 import { h } from './dom';
 import { focusResults } from './focus-results';
 import { tierChip } from './tier-chip';
@@ -34,7 +35,7 @@ import type { LiveMode } from './live';
 import type { FreeLive } from './share-free';
 import type { FreeResultSummary } from '../share/free-result-codec';
 import { createFreeReproduceCheck, createFreeResultShare } from './result-share';
-import { createSimpleView } from './simple-mode';
+import { countAdjustText, createSimpleView } from './simple-mode';
 import {
   freshSeed,
   simpleCanShow,
@@ -45,6 +46,7 @@ import {
 import { matchupIconsEl } from './species-icons';
 import { formatBound, formatShare } from './verdict';
 import {
+  countAdjustments,
   herdSides,
   sideBuffState,
   withBuffSwitch,
@@ -55,6 +57,7 @@ import {
   withSampling,
   withSideCount,
   withSideSpecies,
+  type CountAdjust,
 } from './free-form-model';
 import './free-mode.css';
 
@@ -150,6 +153,10 @@ const nextId = (base: string): string => `${base}-${++uid}`;
 export function createFreeMode(opts: FreeModeOptions): FreeMode {
   const { pool } = opts;
   let cfg: FreeConfig = sanitizeFreeConfig(opts.initial);
+  /** Counts the last count edit of the form changed (#345); shown until the next edit. */
+  let countNotes: CountAdjust[] = [];
+  /** The commit under way comes from a count edit, so it keeps `countNotes`. */
+  let countEdit = false;
   let view: FreeView = opts.view ?? 'full';
   // The run count asked for (a link, the runs field, or Simple's default), before the work budget
   // lowered it for large counts; Simple edits re-apply it (withRequestedRuns). A Simple link
@@ -581,23 +588,38 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     const sid = nextId(`free-${i}-species`);
     const cid = nextId(`free-${i}-count`);
     const count = numberInput(side.count, FREE_LIMITS.sideCount, 1, true, (n) => {
-      cfg = withSideCount(cfg, i, n);
+      const next = withSideCount(cfg, i, n);
+      countNotes = countAdjustments(cfg, i, n, next);
+      countEdit = true;
+      if (countNotes.length > 0) announce(countNotes.map(countAdjustText).join(' '));
+      cfg = next;
     });
     count.id = cid;
+    const countField = field(
+      t('free.count'),
+      t('free.countHelp', {
+        max: formatInt(FREE_LIMITS.sideCount[1]),
+        total: formatInt(FREE_LIMITS.totalCount),
+      }),
+      count,
+      cid,
+    );
+    // The count was changed from what was typed (#345): mark the field and say why above its hint.
+    const note = countNotes.find((a) => a.side === i);
+    if (note) {
+      const noteId = `${cid}-note`;
+      count.setAttribute('aria-invalid', 'true');
+      count.setAttribute('aria-describedby', `${noteId} ${cid}-hint`);
+      countField
+        .querySelector('.hint')
+        ?.before(h('p', { class: 'count-note', id: noteId, text: countAdjustText(note) }));
+    }
     return h(
       'fieldset',
       { class: `free-side free-side-${i === 0 ? 'a' : 'b'}` },
       h('legend', { text: t(sideKey(i)) }),
       field(t('free.species'), t('free.speciesHelp'), speciesSelect(i, sid), sid),
-      field(
-        t('free.count'),
-        t('free.countHelp', {
-          max: formatInt(FREE_LIMITS.sideCount[1]),
-          total: formatInt(FREE_LIMITS.totalCount),
-        }),
-        count,
-        cid,
-      ),
+      countField,
       badges(i),
     );
   }
@@ -711,6 +733,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       return;
     }
     building = true;
+    // A note outlives only the counts it is about (a link or Simple may have changed them).
+    countNotes = countNotes.filter((a) => cfg.sides[a.side].count === a.kept);
     try {
       const focusIndex = focusId
         ? [...formEl.querySelectorAll('[id]')].findIndex((e) => e.id === focusId)
@@ -742,6 +766,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     const keep =
       focusId ?? (active instanceof HTMLElement && formEl.contains(active) ? active.id : undefined);
     cfg = sanitizeFreeConfig(cfg);
+    if (!countEdit) countNotes = [];
+    countEdit = false;
     if (view === 'simple') simple.render(cfg, simpleFocus);
     else build(keep);
     updateStale();

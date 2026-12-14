@@ -2,11 +2,18 @@ import type { FreeAggregate } from '../sim/free/aggregate';
 import { FREE_LIMITS, hasFlightMode, type FreeConfig } from '../sim/free/config';
 import { readyPresets } from '../sim/free/presets';
 import { FREE_SPECIES, FREE_SPECIES_IDS } from '../sim/free/species';
+import { announce } from './announce';
 import { h } from './dom';
 import { endReasonBreakdown, endsMostlyInRout } from './end-reason';
 import { formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
-import { withSideCount, withSideSpecies, type FreeSideIndex } from './free-form-model';
+import {
+  countAdjustments,
+  withSideCount,
+  withSideSpecies,
+  type CountAdjust,
+  type FreeSideIndex,
+} from './free-form-model';
 import {
   countChips,
   hasHiddenEdits,
@@ -76,6 +83,19 @@ const FOCUS_ATTR = 'data-simple';
 let uid = 0;
 const nextId = (base: string): string => `${base}-${++uid}`;
 
+/**
+ * The line that says a count was changed and why (#345, audit F-20), e.g. "A 진영 수를 5,000에
+ * 맞췄습니다. 한 진영은 최대 5,000입니다." Shared with the free form (src/ui/free-mode.ts).
+ */
+export function countAdjustText(a: CountAdjust): string {
+  return t(`free.countAdjusted.${a.reason}`, {
+    side: t(sideKey(a.side)),
+    n: formatInt(a.kept),
+    max: formatInt(FREE_LIMITS.sideCount[1]),
+    total: formatInt(FREE_LIMITS.totalCount),
+  });
+}
+
 export function createSimpleView(opts: SimpleViewOptions): SimpleView {
   const head = h('section', { class: 'simple-sentence', attrs: { 'data-tour': 'simple-pick' } });
   const form = h('div', { class: 'simple-form' });
@@ -88,6 +108,17 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
   });
   breakdown.hidden = true;
   let cfg: FreeConfig | null = null;
+  /** Counts the last count edit changed (#345); shown under the sentence until the next edit. */
+  let countNotes: CountAdjust[] = [];
+
+  /** Set side `i`'s count, and say so when the sanitizer kept another number (#345). */
+  function setCount(i: FreeSideIndex, n: number, focusKey: string): void {
+    if (!cfg) return;
+    const next = withSideCount(cfg, i, n);
+    countNotes = countAdjustments(cfg, i, n, next);
+    if (countNotes.length > 0) announce(countNotes.map(countAdjustText).join(' '));
+    opts.update(next, focusKey);
+  }
 
   const focusable = (el: HTMLElement, key: string): HTMLElement => {
     el.setAttribute(FOCUS_ATTR, key);
@@ -120,6 +151,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
         // the run uses the defaults for what Simple does not show (simpleRunConfig).
         let next = withSideSpecies(withSideSpecies(cfg, 0, p.a.sp), 1, p.b.sp);
         next = withSideCount(withSideCount(next, 0, p.a.n), 1, p.b.n);
+        countNotes = [];
         opts.update(next, `preset-${p.id}`);
       });
       list.append(focusable(btn, `preset-${p.id}`));
@@ -160,7 +192,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
   }
 
   /** One side of the sentence: its icon, species picker and count (#335). */
-  function pick(c: FreeConfig, i: FreeSideIndex, hintId: string): HTMLElement {
+  function pick(c: FreeConfig, i: FreeSideIndex, hintId: string, noteId: string): HTMLElement {
     const s = c.sides[i];
     const sid = nextId(`simple-${i}-species`);
     const select = h('select', { id: sid, class: 'species-select' });
@@ -174,6 +206,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     }
     select.value = s.species;
     select.addEventListener('change', () => {
+      countNotes = [];
       if (cfg) opts.update(withSideSpecies(cfg, i, select.value), `species-${i}`);
     });
 
@@ -191,6 +224,11 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       },
     });
     count.value = String(s.count);
+    // The count typed here was changed (#345): mark the field and point it at the note.
+    if (countNotes.some((a) => a.side === i)) {
+      count.setAttribute('aria-invalid', 'true');
+      count.setAttribute('aria-describedby', `${noteId} ${hintId}`);
+    }
     count.addEventListener('change', () => {
       const n = Number(count.value);
       if (!cfg) return;
@@ -198,7 +236,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
         count.value = String(cfg.sides[i].count);
         return;
       }
-      opts.update(withSideCount(cfg, i, n), `count-${i}`);
+      setCount(i, n, `count-${i}`);
     });
 
     const side = t(sideKey(i));
@@ -240,6 +278,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
   function sentence(c: FreeConfig): HTMLElement[] {
     const titleId = nextId('simple-sentence-title');
     const hintId = nextId('simple-count-hint');
+    const noteId = nextId('simple-count-note');
     head.setAttribute('aria-labelledby', titleId);
     return [
       h('h3', {
@@ -250,10 +289,19 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       h(
         'p',
         { class: 'simple-sentence-row' },
-        pick(c, 0, hintId),
+        pick(c, 0, hintId, noteId),
         h('span', { class: 'simple-vs', text: t('simple.vs') }),
-        pick(c, 1, hintId),
+        pick(c, 1, hintId, noteId),
       ),
+      ...(countNotes.length > 0
+        ? [
+            h('p', {
+              class: 'count-note',
+              id: noteId,
+              text: countNotes.map(countAdjustText).join(' '),
+            }),
+          ]
+        : []),
       h('small', {
         class: 'hint',
         id: hintId,
@@ -280,7 +328,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
         attrs: { type: 'button', 'aria-pressed': String(n === s.count) },
       });
       chip.addEventListener('click', () => {
-        if (cfg) opts.update(withSideCount(cfg, i, n), `chip-${i}-${n}`);
+        setCount(i, n, `chip-${i}-${n}`);
       });
       chips.append(focusable(chip, `chip-${i}-${n}`));
     }
@@ -337,6 +385,8 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
 
   function render(c: FreeConfig, focusKey?: string): void {
     cfg = c;
+    // A note outlives only the counts it is about: any other change of them lets it go.
+    countNotes = countNotes.filter((a) => c.sides[a.side].count === a.kept);
     head.replaceChildren(...sentence(c));
     form.replaceChildren(
       presets(c),

@@ -2,15 +2,20 @@ import { checkFromHash, type ResultSummary } from '../share/result-codec';
 import { freeCheckFromHash, type FreeResultSummary } from '../share/free-result-codec';
 import { defaultConfig, type ScenarioConfig } from '../sim/config';
 import type { FreeConfig } from '../sim/free/config';
+import { isFreeSpecies } from '../sim/free/species';
+import { HEAVY_SPECIES_IDS, PACK_SPECIES_IDS } from '../sim/species';
 import { hasTourParam, hashHasAppState } from '../pages/routes';
-import { configFromHash } from './share';
+import { configFromHash, payloadFromHash } from './share';
 import {
+  FREE_MODE_MARKER,
   freeConfigFromHash,
   freeHashModelNewer,
   freeLiveFromObject,
   freeModelVersion,
   freePayloadFromHash,
   freePayloadSimple,
+  isFreePayload,
+  parsePayloadObject,
   type FreeLive,
 } from './share-free';
 import { defaultSimpleConfig, simpleCanShow } from './simple-model';
@@ -43,23 +48,27 @@ export type LinkRoute =
     }
   | { mode: 'classic'; config: ScenarioConfig; check: ResultSummary | null }
   /**
-   * Simple mode on the free engine: a cold play page (the default preset, no check) or a link
-   * Simple mode wrote (its config, and the free reproduction check when `chk=` validates).
+   * Simple mode on the free engine: a cold play page (the default preset, no check), a link
+   * Simple mode wrote (its config, and the free reproduction check when `chk=` validates), or a
+   * link whose settings cannot be read (`unreadable`, the default preset, #345).
    */
-  | { mode: 'simple'; config: FreeConfig; check: FreeResultSummary | null };
+  | { mode: 'simple'; config: FreeConfig; check: FreeResultSummary | null; unreadable?: true };
 
 /**
  * Route a location hash and query. A cold page (a fragment without app state, `hashHasAppState`,
- * and no `tour` parameter, `hasTourParam`) opens Simple mode. Otherwise a v3 payload
+ * and no `tour` parameter, `hasTourParam`) opens Simple mode, and so does a payload this build
+ * cannot read (`linkUnreadable`, #345), at the Simple defaults. Otherwise a v3 payload
  * (`m: "free"`) opens Simple mode when it carries the Simple marker, names a model this build
  * runs and Simple can show its config (`simpleCanShow`, #154), else free mode. Anything else (v1
- * and v2 payloads, a bare `#chk=`, a malformed payload, a settings code in the fragment, the tour
- * deep link without a fragment) opens classic, with the defaults where the fragment holds no
- * config.
+ * and v2 payloads, a bare `#chk=`, a settings code in the fragment, the tour deep link without a
+ * fragment) opens classic, with the defaults where the fragment holds no config.
  */
 export function routeLink(hash: string, search: string): LinkRoute {
   if (!hashHasAppState(hash) && !hasTourParam(search)) {
     return { mode: 'simple', config: defaultSimpleConfig(), check: null };
+  }
+  if (linkUnreadable(hash)) {
+    return { mode: 'simple', config: defaultSimpleConfig(), check: null, unreadable: true };
   }
   const free = freeConfigFromHash(hash);
   if (free) {
@@ -84,6 +93,40 @@ export function routeLink(hash: string, search: string): LinkRoute {
   }
   const config = configFromHash(hash) ?? fragmentDefaults(hash);
   return { mode: 'classic', config, check: checkFromHash(hash, config) };
+}
+
+/**
+ * Whether a fragment's `s=` payload cannot be read (#345, audit F-20): it is not base64url JSON of
+ * an object, it carries the free mode marker under a version below 3 (no build wrote that), or it
+ * names a species this build does not have (a free side's `sp`, a v2 classic `heavy` or `pack`).
+ * Such a link used to open the classic defaults without a word; it now opens the Simple defaults
+ * with a note. Valid old links (v1, v2) read as before. A free link of a newer model is not
+ * unreadable: it has its own note and keeps its address (ADR-0008 §6), and its species are left
+ * unchecked because a newer model may add some.
+ */
+export function linkUnreadable(hash: string): boolean {
+  const payload = payloadFromHash(hash);
+  if (payload === null) return false;
+  const raw = parsePayloadObject(payload);
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return true;
+  const o = raw as Record<string, unknown>;
+  if (isFreePayload(o)) {
+    if (freeModelVersion(o) === null) return false;
+    return [o['a'], o['b']].some((s) => unknownId(s, 'sp', isFreeSpecies));
+  }
+  if (o['m'] === FREE_MODE_MARKER) return true;
+  // v1 links (any `v` that is not a number ≥ 2) had no species keys; the decoder drops them.
+  if (!(typeof o['v'] === 'number' && o['v'] >= 2)) return false;
+  return (
+    unknownId(o, 'heavy', (v) => (HEAVY_SPECIES_IDS as readonly unknown[]).includes(v)) ||
+    unknownId(o, 'pack', (v) => (PACK_SPECIES_IDS as readonly unknown[]).includes(v))
+  );
+}
+
+/** Whether object `o` has `key` set to a value `known` rejects. */
+function unknownId(o: unknown, key: string, known: (v: unknown) => boolean): boolean {
+  if (typeof o !== 'object' || o === null || !Object.hasOwn(o, key)) return false;
+  return !known((o as Record<string, unknown>)[key]);
 }
 
 /**
@@ -136,9 +179,9 @@ export type HashChangeRoute =
 
 /**
  * The open page's answer to a changed fragment (#154 review): a Simple link opens Simple, as on
- * load (`routeLink`); any other free link the free form; a classic payload classic. A fragment
- * with no config the page can read (a plain anchor, a bare `#chk=`, a settings code, a malformed
- * payload) changes nothing, as before.
+ * load (`routeLink`); any other free link the free form; a classic payload classic. A payload the
+ * page cannot read (`linkUnreadable`) opens the Simple defaults, as on load (#345). A fragment
+ * without a payload (a plain anchor, a bare `#chk=`, a settings code) changes nothing, as before.
  */
 export function routeHashChange(hash: string, search: string): HashChangeRoute {
   if (!hashHasAppState(hash)) return null;
