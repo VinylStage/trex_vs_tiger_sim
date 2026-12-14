@@ -1156,6 +1156,13 @@ input.param-input {
   font-size: 1rem;
 }
 
+/* SVG icons of the replay controls (#350), the size of the button text. */
+.replay-icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
 .replay-buttons {
   display: flex;
   gap: 6px;

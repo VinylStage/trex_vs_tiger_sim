@@ -1,6 +1,7 @@
 import { FreeState, type FreeTrace } from '../sim/free/engine';
 import type { FreeSpeciesId } from '../sim/free/species';
 import { h, uniqueId } from './dom';
+import { replayIcon, setPlayLabel } from './replay-icons';
 import { formatDuration, formatFixed } from './format';
 import { t } from './i18n';
 import { speciesIconEl, speciesIconSrc } from './species-icons';
@@ -318,11 +319,12 @@ export class FreeReplayView {
 
     // Event stepping as in the classic replay (#330): aria-disabled, not disabled, so a button
     // keeps focus at the last event and says so.
-    this.prevBtn = h('button', {
-      class: 'btn btn-small',
-      i18n: 'replay.prevEvent',
-      attrs: { type: 'button', 'aria-keyshortcuts': ',' },
-    });
+    this.prevBtn = h(
+      'button',
+      { class: 'btn btn-small', attrs: { type: 'button', 'aria-keyshortcuts': ',' } },
+      replayIcon('prev'),
+      h('span', { i18n: 'replay.prevEvent' }),
+    );
     this.prevBtn.addEventListener('click', () => this.jumpEvent(-1));
     this.contactBtn = h('button', {
       class: 'btn btn-small',
@@ -330,11 +332,12 @@ export class FreeReplayView {
       attrs: { type: 'button', 'aria-keyshortcuts': 'C' },
     });
     this.contactBtn.addEventListener('click', () => this.jumpContact());
-    this.nextBtn = h('button', {
-      class: 'btn btn-small',
-      i18n: 'replay.nextEvent',
-      attrs: { type: 'button', 'aria-keyshortcuts': '.' },
-    });
+    this.nextBtn = h(
+      'button',
+      { class: 'btn btn-small', attrs: { type: 'button', 'aria-keyshortcuts': '.' } },
+      h('span', { i18n: 'replay.nextEvent' }),
+      replayIcon('next'),
+    );
     this.nextBtn.addEventListener('click', () => this.jumpEvent(1));
     this.ticks = h('div', { class: 'free-replay-ticks', attrs: { 'aria-hidden': 'true' } });
     this.live = h('p', {
@@ -1064,7 +1067,7 @@ export class FreeReplayView {
   // ---------- labels ----------
 
   private updatePlay(): void {
-    this.playBtn.textContent = t(this.playing ? 'replay.pause' : 'replay.play');
+    setPlayLabel(this.playBtn, this.playing, t(this.playing ? 'replay.pause' : 'replay.play'));
     this.playBtn.setAttribute('aria-pressed', String(this.playing));
     this.playBtn.disabled = this.world === null;
     this.updateApproach();
