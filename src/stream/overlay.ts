@@ -7,7 +7,7 @@ import { createCupMode } from '../ui/cup/cup-mode';
 import { initLang } from '../ui/i18n';
 import { SimPool } from '../ui/pool';
 import { fitScale, overlaySettings, streamPoolSize } from './overlay-model';
-import { openStreamLink, type StreamLink } from './protocol';
+import { HEARTBEAT_MS, openStreamLink, type StatusBody, type StreamLink } from './protocol';
 
 /*
  * The broadcast view /overlay/ (#313, RENEWAL-1.0 §3.3): the Animal Cup runner on a 1920×1080
@@ -33,13 +33,17 @@ export function startOverlay(): void {
 
   const pool = new SimPool(streamPoolSize(navigator.hardwareConcurrency));
   let link: StreamLink<'overlay'> | null = null;
+  let lastStatus: StatusBody | null = null;
   const cup = createCupMode({
     pool,
     showToast: () => undefined,
     onExit: () => undefined,
     setAddress: () => undefined,
     remote: {
-      onStatus: (body) => link?.send({ type: 'status', body }),
+      onStatus: (body) => {
+        lastStatus = body;
+        link?.send({ type: 'status', body });
+      },
       onResult: (body) => link?.send({ type: 'result', body }),
     },
   });
@@ -55,4 +59,8 @@ export function startOverlay(): void {
     else cup.command(e.body);
   });
   link.send({ type: 'hello', body: {} });
+  // The last status again, so the studio can tell the overlay is still there (#314).
+  setInterval(() => {
+    if (lastStatus) link?.send({ type: 'status', body: lastStatus });
+  }, HEARTBEAT_MS);
 }

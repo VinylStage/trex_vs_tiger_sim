@@ -1,4 +1,4 @@
-import { CUP_STORE_KEY } from './cup/cup-key';
+import { CUP_STORE_KEY, STREAM_STORE_KEY } from './cup/cup-key';
 import { expiringCookies, parseCookieNames } from './version-model';
 
 /** Upper bound on the asynchronous clean-up, so a stuck browser API never blocks the reload. */
@@ -45,14 +45,15 @@ export async function clearSiteData(): Promise<void> {
 }
 
 /**
- * True when this browser holds a cup checkpoint, which a reset deletes with the rest of
- * localStorage: the reset confirmations then say so on their own line (#333).
+ * True when this browser holds a cup checkpoint or a streamer session (#314), which a reset
+ * deletes with the rest of localStorage: the reset confirmations then say so on their own line
+ * (#333).
  */
 export function hasSavedCup(
   storage: Pick<Storage, 'getItem'> | null = safeLocalStorage(),
 ): boolean {
   try {
-    return storage?.getItem(CUP_STORE_KEY) != null;
+    return [CUP_STORE_KEY, STREAM_STORE_KEY].some((k) => storage?.getItem(k) != null);
   } catch {
     return false;
   }

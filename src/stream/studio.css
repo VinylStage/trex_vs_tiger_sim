@@ -1,0 +1,154 @@
+/*
+ * The studio page /studio/ (#314): one column of panels for a streamer's second screen or a
+ * browser beside OBS. Tokens come from styles.css; the setup, bracket and button rows reuse the
+ * cup runner's classes (src/ui/cup/cup.css).
+ */
+
+.studio {
+  box-sizing: border-box;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-head h1 {
+  margin: 0 0 4px;
+  font-size: var(--text-xl);
+}
+
+.studio-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.studio-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.studio-open-note {
+  margin: 8px 0 0;
+}
+
+.studio-link {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.studio-link[data-link='ok'] {
+  border-color: var(--accent);
+}
+
+.studio-link[data-link='lost'],
+.studio-warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.studio-warn {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-small);
+}
+
+.studio-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-panel h2,
+.studio-panel h3 {
+  margin: 0;
+}
+
+.studio-panel h3 {
+  font-size: var(--text-base);
+}
+
+.studio-match {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.studio-beat {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-pick,
+.studio-cards,
+.studio-champion,
+.studio-end {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.studio-chosen {
+  margin: 0;
+}
+
+.studio-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface-2);
+}
+
+.studio-end > .btn {
+  align-self: flex-start;
+}
+
+.studio-end-ask p {
+  margin: 0 0 8px;
+}
+
+.studio-log-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-log-list li {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.studio-log-list time {
+  color: var(--muted);
+}

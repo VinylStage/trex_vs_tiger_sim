@@ -725,6 +725,10 @@ The worker error words of #350 (audit F-28, `src/ui/worker-error.ts`) made `pool
 
 The 0.2.34 release check listed `/overlay/` and `/en/overlay/` (#321) as pages without a budget. They now have one at their release size + 10 %: 90,992 bytes for `overlay/index.html` (82,720 measured) and 88,609 bytes for `en/overlay/index.html` (80,554 measured). No other budget changed.
 
+### Studio page budget (#314)
+
+`/studio/` and `/en/studio/` (#314) start with their size + 10 %: 68,666 bytes for `studio/index.html` (62,423 measured) and 66,284 bytes for `en/studio/index.html` (60,258 measured). The page runs no simulation and loads no worker. Its largest parts (gzip, Korean build): the dictionary with the share messages (about 20 KB, for card and team names), shared free-model chunks that the cup model and the card definitions pull in (about 15 KB), the cup model (7.5 KB), the studio's own code and words (7.2 KB), and the length estimates with the live-model helpers they import (about 5.5 KB). The overlay's heartbeat (#314) adds a few bytes to `/overlay/` (83,766 bytes measured, budget 90,992).
+
 ## Not changed
 
 - No `SharedArrayBuffer`: it needs cross-origin isolation, which conflicts with third-party ad iframes ([research §3](research/PERFORMANCE.md)). Transfers are already zero-copy.
