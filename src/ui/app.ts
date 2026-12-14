@@ -26,6 +26,7 @@ import {
   type Message,
 } from './app-model';
 import { clear, h } from './dom';
+import { focusResults } from './focus-results';
 import { endReasonLabel } from './end-reason';
 import { costSummary, isCostOk } from './cost';
 import { createConfigForm, matchupBadge, matchupNote, qualifiedParamLabel } from './form';
@@ -898,16 +899,6 @@ export function startApp(root: HTMLElement): void {
     );
   }
 
-  /** Move focus to the results heading and bring it into view (smoothly unless reduced motion). */
-  function focusResults(): void {
-    resultsTitle.focus({ preventScroll: true });
-    const r = resultsTitle.getBoundingClientRect();
-    const single = matchMedia('(max-width: 999px)').matches;
-    if (!single && r.top >= 0 && r.bottom <= innerHeight) return;
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    resultsPanel.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-  }
-
   /** Resolves true when the run finished and its results are rendered. */
   async function run(): Promise<boolean> {
     // Same validation the workers apply (incl. the work budget), so the pool's run indices
@@ -973,7 +964,7 @@ export function startApp(root: HTMLElement): void {
       runBtn.disabled = false;
       cancelBtn.disabled = true;
       if (follow) {
-        if (ok) focusResults();
+        if (ok) focusResults(resultsTitle, resultsPanel);
         else runBtn.focus();
       } else if (ok && matchMedia('(max-width: 999px)').matches) {
         // Single-column layout: bring the freshly computed results into view.
