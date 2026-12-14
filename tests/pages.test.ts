@@ -684,14 +684,18 @@ describe.each(PLAY_PAGES)('$file (play)', ({ lang, html }) => {
     expect(description.length).toBeLessThanOrEqual(MAX_DESCRIPTION);
   });
 
-  it('loads the app script; #app holds only the static header the app replaces', () => {
+  it('loads the app script; #app holds only the static header and load note the app replaces', () => {
     const script = one(tags(html, 'script'), '<script>');
     // One entry per language, so the page bundles only its own words (#79).
     expect(script.attrs).toMatchObject({ type: 'module', src: `/src/main-${lang}.ts` });
     const app = outerElement(html, (t) => t.name === 'div' && t.attrs['id'] === 'app');
     const head = outerElement(app.inner, (t) => t.name === 'header');
     expect(head.attrs['class']).toBe('app-header app-static-head');
-    expect(app.inner.replace(head.outer, '').trim()).toBe('');
+    // The note that shows when the app never starts (#350), kept out of search snippets.
+    const note = outerElement(app.inner, (t) => t.name === 'p');
+    expect(note.attrs['class']).toBe('app-load-note');
+    expect('data-nosnippet' in note.attrs).toBe(true);
+    expect(app.inner.replace(head.outer, '').replace(note.outer, '').trim()).toBe('');
     expect(app.end).toBeLessThan(html.indexOf('<footer class="site-footer"'));
     expect(tags(html, 'footer')).toHaveLength(1);
   });

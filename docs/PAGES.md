@@ -209,6 +209,8 @@ After the lobby's load event, `site.ts` prefetches the simulator page of the sam
 <div id="app">
   <header class="app-header app-static-head">…</header>
   <!-- logo, the only <h1>, link to the other language's play page; the app replaces it -->
+  <p class="app-load-note" data-nosnippet>…</p>
+  <!-- shown after 6 s if the app never starts; the app removes it -->
 </div>
 <noscript>…</noscript>
 <!-- site-footer -->
@@ -216,6 +218,7 @@ After the lobby's load event, `site.ts` prefetches the simulator page of the sam
 
 - **Static header and `<h1>`.** `#app` starts with a static header in the app header's classes: the logo (the `<!-- app-logo -->` line, see [Site header](#site-header)), `<h1 data-i18n="app.title">` and `<a data-lang-switch hreflang lang data-i18n="lang.switch">` to the other language's play page. `startApp` moves the `<h1>` into its own header and removes the rest (the language button replaces the link), so the page always has exactly one `<h1>`.
 - **App header (#340, audit F-13).** The first Tab stop is the skip link **본문으로 건너뛰기 / Skip to content** (`#main`). Then the brand (logo, the `<h1>`, the version badge, the tagline) and the language button, then one row with the shared site nav and the app's own actions (`div.app-tools`, a labelled group: **설정 링크 복사 / Copy settings link** and **튜토리얼 / Tutorial**). The Animal Cup is a nav link, not a button.
+- **Load failures (#350, audit F-28).** If the app's script never runs (a page from before the last deploy asking for files that are gone, or a blocked file), `#app` keeps a static note that a CSS animation reveals after 6 s: the simulator is taking a while, reload the page (`.app-load-note`, `data-nosnippet`, hidden under `@media (scripting: none)` where the noscript text speaks). When a lazily loaded part fails later (replay, tour, cup, live mode, import box), Vite's `vite:preloadError` event shows a banner under the header with a **새로 고침 / Reload** button (`load.chunkFailed`), read out once. A simulation worker that never starts reports "브라우저가 계산 작업자(Web Worker)를 시작하지 못했습니다…" (`run.workerFailed`, `src/ui/worker-error.ts`) instead of the internal "worker failed to start"; an error thrown inside a running worker keeps its message.
 - **No layout shift.** `#app` reserves one viewport (`min-height: 100vh` / `100svh` in `src/ui/styles.css`), so the footer starts below the fold before the app mounts and stays there after it. Without JavaScript (`@media (scripting: none)`) `#app` drops the reservation and shows only the static header, followed by the `<noscript>` notice.
 - **Translatable in place.** Every static text element has `data-i18n="<key>"`, so the app's `applyI18n` translates it when the language switches. Links that carry `data-page` (plus `data-href-suffix`) are re-pointed by `relocalizeLinks`.
 
