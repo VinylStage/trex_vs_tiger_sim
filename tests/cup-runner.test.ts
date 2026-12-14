@@ -24,7 +24,7 @@ import {
   upcomingPairs,
 } from '../src/ui/cup/cup-model';
 import { CUP_WORDS } from '../src/ui/cup/cup-words';
-import { cupFragment } from '../src/ui/link-route';
+import { cupExitHistory, cupFragment } from '../src/ui/link-route';
 import { bannedIn } from './banned-words';
 
 /** Side A always wins outright. */
@@ -173,5 +173,10 @@ describe('cup fragment (#275)', () => {
     expect(cupFragment('#s=abc')).toBeNull();
     expect(cupFragment('')).toBeNull();
     expect(cupFragment('#s=abc&cup=play')).toBeNull();
+  });
+
+  it('steps back to the simulator on Leave only when the page opened the cup itself (#342)', () => {
+    expect(cupExitHistory(true)).toBe('back');
+    expect(cupExitHistory(false)).toBe('replace');
   });
 });

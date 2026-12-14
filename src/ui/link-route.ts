@@ -117,6 +117,16 @@ export function cupFragment(hash: string): string | null {
   return m ? (m[1] ?? '') : null;
 }
 
+/**
+ * How the cup's own Exit button treats the history (#342, audit F-15). A cup the page opened on a
+ * fragment change (the site nav's cup link, or Back / Forward onto a cup entry) has the simulator's
+ * entry right before its own, so Exit steps back to it (`'back'`) and the browser's Back then
+ * leaves the page instead of landing on the same simulator a second time. A cup the page loaded
+ * with (`/play/#cup=…`) has no such entry, so Exit only rewrites the address (`'replace'`).
+ */
+export const cupExitHistory = (openedInPage: boolean): 'back' | 'replace' =>
+  openedInPage ? 'back' : 'replace';
+
 /** What a fragment pasted into an open play page (`hashchange`) opens, if anything. */
 export type HashChangeRoute =
   | { mode: 'simple'; config: FreeConfig }
