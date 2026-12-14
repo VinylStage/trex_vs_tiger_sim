@@ -68,7 +68,7 @@ flowchart LR
     end
     subgraph SHARE["src/share (sharing, DOM-free core)"]
         codec@{ shape: doc, label: "config-code.ts · result-codec.ts<br/>TVT2- codes, ?r= validator" }
-        rtext@{ shape: rect, label: "result-text.ts · messages.ts<br/>tiers, text share, meta" }
+        rtext@{ shape: rect, label: "result-text.ts · messages.ts · share-format.ts<br/>tiers, text share, meta, number format" }
         rpage@{ shape: rect, label: "result-page.ts<br/>/r/ page" }
         rfn@{ shape: rect, label: "result-function.ts<br/>HTMLRewriter glue" }
         shareui@{ shape: rect, label: "share-ui.ts<br/>clipboard, save, overlay" }
@@ -144,7 +144,7 @@ flowchart LR
 
 Language layer (#67, #79): the words live in `src/i18n/ko.ts`, `src/i18n/en.ts` and `src/share/messages-<lang>.ts`; `src/i18n/lang.ts` (`Lang`, `interpolate`, `otherLang`) and `src/i18n/registry.ts` (the loaded words) import nothing from `src/ui`, so `src/seo`, `src/pages` and `src/share` depend on `src/i18n` instead of the app's runtime `src/ui/i18n.ts`. Browser code reads words only through the registry; a page entry registers its own language before it starts (`src/main-ko.ts`, `src/main-en.ts`, `src/share/result-page-ko.ts`, `-en.ts`), and the language switch loads the other one with `import()`. Build-time code (`src/seo`, `src/pages/site-header.ts`, `site-footer.ts`) and the tests use `src/i18n/dictionaries.ts` with both languages; the app's logo and nav items come from `src/pages/site-shell.ts`, which holds no words. Remaining cross-directory edges: `src/share` uses the config URL codec `src/ui/share.ts` and the canvas card `src/ui/result-card.ts`, and `src/ui` uses the sharing core; no module import cycle runs between `src/share` and `src/ui`.
 
-Rule: `src/sim` has no DOM access, so it can be unit-tested in Node and run inside workers. The same holds for the sharing core (`src/share/config-code.ts`, `result-codec.ts`, `result-text.ts`), which the app, the `/r/` page and the Pages Function all import, so they accept exactly the same links ([SHARING.md](docs/SHARING.md)).
+Rule: `src/sim` has no DOM access, so it can be unit-tested in Node and run inside workers. The same holds for the sharing core (`src/share/config-code.ts`, `result-codec.ts`, `result-text.ts`, `share-format.ts`), which the app, the `/r/` page and the Pages Function all import, so they accept exactly the same links ([SHARING.md](docs/SHARING.md)). `share-format.ts` holds the one percentage rule every surface uses, the app's verdict and Animal Cup included (#338; [SHARING.md § Number format](docs/SHARING.md#number-format)).
 
 Streamer mode channel (#312): `src/stream/protocol.ts` defines the messages between `/studio/` (owns the session state, runs no simulation) and `/overlay/` (the only page that computes) on `BroadcastChannel('tvt-stream')`. Every message carries a protocol version, the sender role, a session id and a sequence number; `parseEnvelope` checks all of them and validates the cup state and battle input with the `src/sim/cup` validators, so a malformed or foreign message is dropped. `Inbox` drops stale or duplicate messages and asks for a resync when the peer restarts; `openStreamLink` is the only part that touches a browser API. Design: [RENEWAL-1.0.md §3.3, §10.7](docs/design/RENEWAL-1.0.md).
 
@@ -159,6 +159,7 @@ Testing rule (#61): every module with branching logic has a test that imports it
 | `src/ui/tour.ts`, `tour-offer.ts`                             | `tour-model.ts`                                                                                                                       |
 | `src/ui/version.ts`                                           | `version-model.ts`                                                                                                                    |
 | `src/ui/config-transfer.ts`                                   | `src/share/config-code.ts`                                                                                                            |
+| `src/ui/tier-chip.ts`                                         | `src/share/result-text.ts` (`outcomeTier`)                                                                                            |
 | `src/share/result-page.ts`                                    | `result-codec.ts`, `result-text.ts`                                                                                                   |
 | `src/stream/overlay.ts`                                       | `overlay-model.ts`, `protocol.ts`                                                                                                     |
 | `src/ui/dom.ts`, `src/ui/announce.ts`                         | (element factory and live region; no decisions)                                                                                       |

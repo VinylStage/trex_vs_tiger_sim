@@ -118,6 +118,7 @@ export const shareKo = {
   'free.contextLive': '실시간 대결 1판 · 변수 카드 {n}장 · {context}',
   'free.standing': '{side} 평균 끝까지 남음',
   'free.fled': '{side} 평균 이탈',
+  'free.partOne': '판의 {pct}',
   'free.end': '끝난 방식',
   'free.end.0': '모두 전투 불능',
   'free.end.1': '도주로 끝남',

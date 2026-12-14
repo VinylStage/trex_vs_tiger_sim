@@ -43,6 +43,7 @@ import {
   emojiBar,
   formatDiff,
   outcomeTier,
+  resultView,
   shareText,
   SPECIES_EMOJI,
   speciesEmoji,
@@ -496,6 +497,16 @@ describe('text share', () => {
       expect(speciesEmoji(id, 'heavy')).toBe('🔷');
       expect(speciesEmoji(id, 'pack')).toBe('🔶');
     }
+  });
+
+  it('writes all or none of the runs the way the app does (#338)', () => {
+    const sweep: ResultSummary = { n: 2000, h: 2000, p: 0, d: 0 };
+    expect(shareText(c, sweep, 'en', 'https://x.test/en/r/?r=1').split('\n')[2]).toBe(
+      'T-Rex > 99.9% · Tiger < 0.1% · Draw < 0.1%',
+    );
+    const view = resultView(c, sweep, 'en');
+    expect(view.shareTexts).toEqual({ heavy: '> 99.9%', pack: '< 0.1%', draw: '< 0.1%' });
+    expect(view.headline).toContain('> 99.9%');
   });
 
   it('builds the X intent', () => {

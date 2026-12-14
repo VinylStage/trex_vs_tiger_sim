@@ -189,6 +189,10 @@
 }
 
 .verdict-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   margin-bottom: 8px;
 }
 

@@ -336,6 +336,41 @@ describe('free result views', () => {
     const en = new Map(freeStats(freeResultView(c, s, 'en'), s));
     expect(en.get('Mean Lions still standing')).toBe('0');
   });
+
+  it('writes a one-animal side as a share of runs, not a fraction of an animal (#338)', () => {
+    const c = free('lion', 1, 'tiger', 1);
+    const s: FreeResultSummary = {
+      n: 500,
+      a: 298,
+      b: 202,
+      d: 0,
+      as: 1,
+      ak: 0,
+      ar: 0.404,
+      bs: 1,
+      bk: 0,
+      br: 0.596,
+    };
+    const ko = freeStats(freeResultView(c, s, 'ko'), s);
+    expect(ko).toContainEqual(['사자 평균 끝까지 남음', '판의 60%']);
+    expect(ko).toContainEqual(['사자 평균 이탈', '판의 40%']);
+    expect(ko).toContainEqual(['사자 평균 전투 불능', '판의 < 1%']);
+    const en = new Map(freeStats(freeResultView(c, s, 'en'), s));
+    expect(en.get('Mean Tiger fled')).toBe('60% of runs');
+  });
+
+  it('keeps three decimals of a one-animal side in the snapshot (#338)', () => {
+    const c = free('lion', 1, 'tiger', 5);
+    const base = fakeFreeAgg(500, 298, 202, 0);
+    const agg = {
+      ...base,
+      a: { ...base.a, routed: 0.4042 },
+      b: { ...base.b, routed: 1.2345 },
+    };
+    const s = summarizeFree(c, agg);
+    expect(s.ar).toBe(0.404);
+    expect(s.br).toBe(1.2);
+  });
 });
 
 describe('free link preview', () => {

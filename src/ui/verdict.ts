@@ -1,7 +1,8 @@
 import type { AggregateResult } from '../sim/montecarlo';
 import type { Interval } from '../sim/stats';
+import { runBoundText, runShareText } from '../share/share-format';
 import { formatInt, formatPct } from './format';
-import { t, type MsgKey } from './i18n';
+import { locale, t, type MsgKey } from './i18n';
 
 /*
  * Headline framing (docs/research/UX_AUDIT.md P0-3): counts first ("498 of 500"), percentages
@@ -10,24 +11,11 @@ import { t, type MsgKey } from './i18n';
  */
 
 /** Decimals a share of `n` runs supports: none below 1,000 runs, one from 1,000. */
-export function shareDigits(n: number): number {
-  return n >= 1000 ? 1 : 0;
-}
+export { shareDigits } from '../share/share-format';
 
-/**
- * `k / n` as a percentage with honest precision. All or none of the runs read "> 99%" / "< 1%"
- * (one decimal from 1,000 runs), and a share that would round to 0% or 100% is written the
- * same way instead.
- */
+/** `k / n` with honest precision (src/share/share-format.ts, shared with /r/ and the card). */
 export function formatShare(k: number, n: number): string {
-  if (n <= 0) return '—';
-  const digits = shareDigits(n);
-  const step = 10 ** -digits / 100;
-  const p = k / n;
-  const rounded = Math.round(p / step) * step;
-  if (k >= n || rounded >= 1) return `> ${formatPct(1 - step, digits)}`;
-  if (k <= 0 || rounded <= 0) return `< ${formatPct(step, digits)}`;
-  return formatPct(p, digits);
+  return runShareText(k, n, locale());
 }
 
 /**
@@ -41,29 +29,9 @@ export function formatCountShare(k: number, n: number): string {
   return formatShare(k, n);
 }
 
-/** Wilson bounds of 0/n or n/n land within rounding error of 0 or 1. */
-const EDGE = 1e-9;
-
-/**
- * An interval bound with the share's precision. Bounds of 0 or 1 print as 0% / 100%; any other
- * bound gets one or two more decimals rather than rounding to them, and one still within 0.005
- * points of 0% or 100% after two decimals prints as "< 0.01%" / "> 99.99%".
- */
+/** An interval bound with the share's precision (src/share/share-format.ts). */
 export function formatBound(x: number, n: number): string {
-  if (x <= EDGE) return formatPct(0, 0);
-  if (x >= 1 - EDGE) return formatPct(1, 0);
-  let digits = shareDigits(n);
-  while (digits < 2) {
-    const step = 10 ** -digits / 100;
-    const rounded = Math.round(x / step) * step;
-    if (rounded > 0 && rounded < 1) break;
-    digits++;
-  }
-  const step = 10 ** -digits / 100;
-  const rounded = Math.round(x / step) * step;
-  if (rounded <= 0) return `< ${formatPct(step, digits)}`;
-  if (rounded >= 1) return `> ${formatPct(1 - step, digits)}`;
-  return formatPct(x, digits);
+  return runBoundText(x, n, locale());
 }
 
 export type OutcomeKind = 'heavy' | 'pack' | 'draw';

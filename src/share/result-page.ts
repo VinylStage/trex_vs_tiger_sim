@@ -20,14 +20,13 @@ import {
   formatSeconds,
   freeResultView,
   freeStats,
-  pct,
-  pct1,
   resultView,
   viewShareText,
   xIntentUrl,
   type ResultView,
   type Side,
 } from './result-text.ts';
+import { LOCALE, runBoundText } from './share-format.ts';
 import { copyText, flash, saveImage, shareLink, tryCopy } from './share-ui.ts';
 
 /*
@@ -125,7 +124,7 @@ function winBar(v: ResultView): HTMLElement {
     const seg = el('span', `rp-seg ${SIDE_CLASS[side]}`);
     seg.style.width = `${v.shares[side] * 100}%`;
     bar.append(seg);
-    parts.push(`${sideName(v, side)} ${pct1(v.shares[side])}`);
+    parts.push(`${sideName(v, side)} ${v.shareTexts[side]}`);
   }
   bar.setAttribute('aria-label', parts.join(', '));
   return bar;
@@ -135,7 +134,8 @@ function sideName(v: ResultView, side: Side): string {
   return side === 'heavy' ? v.heavyName : side === 'pack' ? v.packName : t('result.draw');
 }
 
-function legend(v: ResultView, s: { ci?: readonly number[] }): HTMLElement {
+function legend(v: ResultView, s: { n: number; ci?: readonly number[] }): HTMLElement {
+  const bound = (x: number): string => runBoundText(x, s.n, LOCALE[lang]);
   const list = el('ul', 'rp-legend');
   (['heavy', 'pack', 'draw'] as const).forEach((side, i) => {
     const ci = s.ci;
@@ -149,9 +149,9 @@ function legend(v: ResultView, s: { ci?: readonly number[] }): HTMLElement {
         '',
         marker,
         el('span', 'rp-legend-name', sideName(v, side)),
-        el('strong', '', pct1(v.shares[side])),
+        el('strong', '', v.shareTexts[side]),
         lo !== undefined && hi !== undefined
-          ? el('span', 'rp-legend-ci', t('result.ci', { lo: pct1(lo), hi: pct1(hi) }))
+          ? el('span', 'rp-legend-ci', t('result.ci', { lo: bound(lo), hi: bound(hi) }))
           : null,
       ),
     );
@@ -198,7 +198,7 @@ function renderResult({
   seed,
 }: Shown): void {
   if (!root) return;
-  const winnerPct = pct(v.shares[v.winner]);
+  const winnerPct = v.shareTexts[v.winner];
   document.title = t('result.documentTitle', { headline: `${v.matchup} — ${v.headline}` });
   if (title) {
     title.textContent = '';

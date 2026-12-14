@@ -36,8 +36,9 @@ import {
 import { copyText } from '../../share/share-ui';
 import { strengthRatio } from '../../sim/strength';
 import { h, uniqueId, type Child } from '../dom';
-import { formatDuration, formatPct } from '../format';
-import { getLang, onLangChange, t, teamLabel } from '../i18n';
+import { formatDuration } from '../format';
+import { pairText } from '../../share/share-format';
+import { getLang, locale, onLangChange, t, teamLabel } from '../i18n';
 import { BANNER_KEYS } from '../live-model';
 import { createLiveMode, type LiveEnd, type LiveMode } from '../live';
 import { Priority, type SimPool } from '../pool';
@@ -138,7 +139,11 @@ const newSeed = (): number => {
   return a[0] as number;
 };
 
-const pct = (p: number): string => formatPct(p, 0);
+/** Both sides of a two-sided estimate, adding up to 100% (src/share/share-format.ts, #338). */
+const pair = (a: number): { a: string; b: string } => {
+  const [pa, pb] = pairText(a, locale());
+  return { a: pa, b: pb };
+};
 
 /** A cup input's card log as the engine's intervention objects. */
 const ivOf = (iv: readonly IvTuple[]): Intervention[] =>
@@ -866,7 +871,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       );
     }
     parts.push(
-      h('p', { class: 'cup-chance', text: ct('cup.chance', { a: pct(a), b: pct(1 - a) }) }),
+      h('p', { class: 'cup-chance', text: ct('cup.chance', pair(a)) }),
       h('p', { class: 'cup-basis hint', text: ct('cup.chanceBasis') }),
     );
     if (isEventMatch(sl.matchIndex)) {
@@ -974,7 +979,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         { class: 'cup-matchup cup-matchup-small' },
         matchupIconsEl(ea.sp, eb.sp, 32, 'cup-matchup-icons'),
         h('span', { text: `${names[0]} vs ${names[1]}` }),
-        h('span', { class: 'cup-basis', text: ct('cup.chance', { a: pct(a), b: pct(1 - a) }) }),
+        h('span', { class: 'cup-basis', text: ct('cup.chance', pair(a)) }),
       ),
       pick !== null
         ? h('p', { class: 'cup-basis', text: ct('cup.pick.chosen', { name: names[pick] }) })
@@ -1113,10 +1118,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       out.push(h('p', { class: 'cup-decision', text: ct('cup.result.decision') }));
       const detail =
         g.battleBy === 'strength'
-          ? ct('cup.by.strength', {
-              a: pct(g.result.strengthA),
-              b: pct(1 - g.result.strengthA),
-            })
+          ? ct('cup.by.strength', pair(g.result.strengthA))
           : g.battleBy === 'batch'
             ? ct('cup.by.batch', { a: b.a, b: b.b })
             : ct('cup.by.coin');
@@ -1218,7 +1220,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         known
           ? h('p', {
               class: 'cup-basis',
-              text: ct('cup.chance', { a: pct(shareA(known)), b: pct(1 - shareA(known)) }),
+              text: ct('cup.chance', pair(shareA(known))),
             })
           : null,
       );

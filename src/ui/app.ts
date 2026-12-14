@@ -67,6 +67,7 @@ import {
   parseFreeConfigInput,
 } from './share-free';
 import { copyText } from '../share/share-ui';
+import { tierChip } from './tier-chip';
 import { freeCheckFromHash } from '../share/free-result-codec';
 import { createConfigTransfer } from './config-transfer';
 import { createReproduceCheck, createResultShare } from './result-share';
@@ -501,6 +502,7 @@ export function startApp(root: HTMLElement): void {
   });
   const staleEl = h('p', { class: 'stale-banner', i18n: 'results.stale' });
   staleEl.hidden = true;
+  const tierSlot = h('div', { class: 'verdict-tier-slot' });
   const verdictEl = h('p', { class: 'verdict' });
   const precisionEl = h('p', { class: 'verdict-precision' });
   const caveatLink = h('a', { i18n: 'verdict.caveatLink' });
@@ -572,6 +574,7 @@ export function startApp(root: HTMLElement): void {
         class: 'verdict-box',
         attrs: { 'aria-live': 'polite', 'aria-atomic': 'true', 'data-tour': 'verdict' },
       },
+      tierSlot,
       verdictEl,
       precisionEl,
       caveatEl,
@@ -1147,6 +1150,10 @@ export function startApp(root: HTMLElement): void {
         elapsed,
       });
     if (!agg) {
+      // Held invisible while there is no result, so the verdict does not move when one arrives.
+      const held = tierChip({ heavy: 1, pack: 0, draw: 0 });
+      held.classList.add('is-held');
+      tierSlot.replaceChildren(held);
       verdictEl.textContent = t(`results.${placeholder ?? 'pending'}`);
       // Same text length as the final line, kept invisible: it holds the line's height.
       precisionEl.textContent = t('verdict.precision', { lo: '00%', hi: '00%' });
@@ -1154,6 +1161,13 @@ export function startApp(root: HTMLElement): void {
       return;
     }
     const lead = leadingOutcome(agg);
+    tierSlot.replaceChildren(
+      tierChip({
+        heavy: agg.heavyWins / agg.n,
+        pack: agg.packWins / agg.n,
+        draw: agg.draws / agg.n,
+      }),
+    );
     verdictEl.textContent = headline(lead);
     precisionEl.textContent = precisionLine(lead);
     basisEl.textContent = basis(formatDuration(elapsedMs / 1000));

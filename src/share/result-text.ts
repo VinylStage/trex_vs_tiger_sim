@@ -7,6 +7,7 @@ import { DEFAULT_BASELINE } from './baseline.ts';
 import { buffApplies, decodeAnyResultQuery, type FreeResultSummary } from './free-result-codec.ts';
 import type { FreeLive } from '../ui/share-free.ts';
 import { sm, type ShareMsgKey } from './messages.ts';
+import { LOCALE, runShareText } from './share-format.ts';
 import type { ResultSummary } from './result-codec.ts';
 
 /*
@@ -156,6 +157,11 @@ export interface ResultView {
   lang: Lang;
   free: boolean;
   shares: Shares;
+  /** Runs, and runs per outcome, behind `shares`. */
+  n: number;
+  counts: Record<Side, number>;
+  /** Each share as text, with the app's rules (src/share/share-format.ts, #338). */
+  shareTexts: Record<Side, string>;
   winner: Side;
   tier: Tier;
   tierLabel: string;
@@ -193,6 +199,7 @@ type ViewSides = Omit<
   ResultView,
   | 'lang'
   | 'winner'
+  | 'shareTexts'
   | 'tierLabel'
   | 'diffText'
   | 'heavyEmoji'
@@ -207,10 +214,13 @@ function viewOf(lang: Lang, x: ViewSides): ResultView {
   const winner = winnerOf(x.shares);
   const winnerName =
     winner === 'heavy' ? x.heavyOne : winner === 'pack' ? x.packOne : sm(lang, 'result.draw');
+  const share = (side: Side): string => runShareText(x.counts[side], x.n, LOCALE[lang]);
+  const shareTexts = { heavy: share('heavy'), pack: share('pack'), draw: share('draw') };
   return {
     ...x,
     lang,
     winner,
+    shareTexts,
     tierLabel: sm(lang, `tier.${x.tier}`),
     diffText: formatDiff(x.diff, lang),
     heavyEmoji: speciesEmoji(x.heavySpecies, 'heavy'),
@@ -222,7 +232,7 @@ function viewOf(lang: Lang, x: ViewSides): ResultView {
       packCount: x.packCount,
     }),
     winnerName,
-    headline: sm(lang, 'result.headline', { name: winnerName, pct: pct(x.shares[winner]) }),
+    headline: sm(lang, 'result.headline', { name: winnerName, pct: shareTexts[winner] }),
     winLabel:
       winner === 'draw' ? sm(lang, 'result.drawWin') : sm(lang, 'result.win', { name: winnerName }),
   };
@@ -234,6 +244,8 @@ export function resultView(config: ScenarioConfig, s: ResultSummary, lang: Lang)
   return viewOf(lang, {
     free: false,
     shares,
+    n: s.n,
+    counts: { heavy: s.h, pack: s.p, draw: s.d },
     tier: outcomeTier(shares),
     diff,
     heavyName: shortName(config.heavySpecies, config.heavyCount, lang),
@@ -298,6 +310,8 @@ export function freeResultView(
   return viewOf(lang, {
     free: true,
     shares,
+    n: s.n,
+    counts: { heavy: s.a, pack: s.b, draw: s.d },
     // Compared with itself the winner is never an upset: free matchups have no baseline.
     tier: outcomeTier(shares, shares),
     diff: 0,
@@ -334,15 +348,21 @@ export function freeStats(v: ResultView, s: FreeResultSummary): [string, string]
   const { lang } = v;
   const items: [string, string][] = [];
   if (s.t !== undefined) items.push([sm(lang, 'result.duration'), formatSeconds(s.t, lang)]);
-  const num = (x: number): string => x.toLocaleString(lang);
   const sides = [
-    { name: v.heavyName, sv: s.as, k: s.ak, r: s.ar, b: s.ab, bt: s.at },
-    { name: v.packName, sv: s.bs, k: s.bk, r: s.br, b: s.bb, bt: s.bt },
+    { name: v.heavyName, count: v.heavyCount, sv: s.as, k: s.ak, r: s.ar, b: s.ab, bt: s.at },
+    { name: v.packName, count: v.packCount, sv: s.bs, k: s.bk, r: s.br, b: s.bb, bt: s.bt },
   ];
   for (const x of sides) {
+    // One animal: the mean is the share of runs, written like the app's "판의 53%" (#338),
+    // never as a fraction of an animal.
+    const num = (m: number): string =>
+      x.count === 1
+        ? sm(lang, 'free.partOne', {
+            pct: runShareText(Math.round(m * s.n), s.n, LOCALE[lang]),
+          })
+        : (Math.round(m * 10) / 10).toLocaleString(lang);
     if (x.sv !== undefined && x.r !== undefined) {
-      const standing = Math.round(Math.max(0, x.sv - x.r) * 10) / 10;
-      items.push([sm(lang, 'free.standing', { side: x.name }), num(standing)]);
+      items.push([sm(lang, 'free.standing', { side: x.name }), num(Math.max(0, x.sv - x.r))]);
     }
     if (x.k !== undefined) {
       items.push([sm(lang, 'result.incapacitated', { pack: x.name }), num(x.k)]);
@@ -363,7 +383,10 @@ export function freeStats(v: ResultView, s: FreeResultSummary): [string, string]
       .map((k, code): [number, number] => [code, k])
       .filter(([, k]) => k > 0)
       .sort((x, y) => y[1] - x[1] || x[0] - y[0])
-      .map(([code, k]) => `${sm(lang, `free.end.${code}` as ShareMsgKey)} ${pct(k / n)}`);
+      .map(
+        ([code, k]) =>
+          `${sm(lang, `free.end.${code}` as ShareMsgKey)} ${runShareText(k, n, LOCALE[lang])}`,
+      );
     items.push([sm(lang, 'free.end'), parts.join(' · ')]);
   }
   return items;
@@ -414,9 +437,9 @@ export function viewShareText(v: ResultView, runs: number, url: string): string 
   const pcts = sm(v.lang, 'text.pcts', {
     heavyName: v.heavyOne,
     packName: v.packOne,
-    h: pct(v.shares.heavy),
-    p: pct(v.shares.pack),
-    d: pct(v.shares.draw),
+    h: v.shareTexts.heavy,
+    p: v.shareTexts.pack,
+    d: v.shareTexts.draw,
   });
   return [head, emojiBar(v.shares), pcts, url].join('\n');
 }
@@ -456,7 +479,7 @@ export function buildMeta(search: string, lang: Lang): ResultMeta | null {
     title: sm(lang, 'meta.title', {
       matchup: v.matchup,
       winner: v.winnerName,
-      pct: pct(v.shares[v.winner]),
+      pct: v.shareTexts[v.winner],
     }),
     description: v.free
       ? sm(lang, 'meta.descriptionFree', { runs, tier: v.tierLabel, context: v.context })

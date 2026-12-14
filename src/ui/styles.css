@@ -449,6 +449,43 @@ input[type='checkbox'] {
   margin-top: 8px;
 }
 
+/* The outcome chip of /r/ and the result card, shown with the app's own result (#338). */
+.verdict-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.verdict-tier::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-heavy);
+}
+
+.verdict-tier-pack::before {
+  background: var(--c-pack);
+}
+
+.verdict-tier-draw::before {
+  background: var(--c-draw);
+}
+
+.verdict-tier-slot:not(:empty) {
+  margin-bottom: 8px;
+}
+
+.verdict-tier.is-held {
+  visibility: hidden;
+}
+
 .evidence {
   display: inline-block;
   min-width: 1.5em;

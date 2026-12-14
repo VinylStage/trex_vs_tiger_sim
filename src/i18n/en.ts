@@ -635,6 +635,7 @@ export const en: Dictionary = {
   'free.stat.killed': '{side} incapacitated (mean)',
   'free.stat.routed': '{side} fled (mean)',
   'free.stat.part': '{pct} of {n}{counter}',
+  'free.stat.partOne': '1{counter}, share of runs',
   'free.rout.notice':
     'The group’s morale broke all at once. When {team} ({side}) lost, {pct} of them fled instead of being incapacitated.',
   'free.rout.why': 'Why?',
@@ -745,6 +746,7 @@ export const en: Dictionary = {
   'simple.fled': 'Fled',
   'simple.out': 'Incapacitated',
   'simple.part': '{mean} ({pct} of {n}{counter})',
+  'simple.partOne': '{pct} of runs',
   'simple.again': 'Run again (new seed)',
   'simple.next': 'Next match',
   'simple.next.swap': 'Swap sides',

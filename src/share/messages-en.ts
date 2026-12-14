@@ -120,6 +120,7 @@ export const shareEn: ShareDictionary = {
   'free.contextLive': 'One live battle · variable cards: {n} · {context}',
   'free.standing': 'Mean {side} still standing',
   'free.fled': 'Mean {side} fled',
+  'free.partOne': '{pct} of runs',
   'free.end': 'How runs ended',
   'free.end.0': 'All incapacitated',
   'free.end.1': 'Ended in flight',
