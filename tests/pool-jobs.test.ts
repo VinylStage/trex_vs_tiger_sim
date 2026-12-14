@@ -1,3 +1,4 @@
+import { ko } from '../src/i18n/ko';
 import { describe, expect, it } from 'vitest';
 import { defaultConfig, type ScenarioConfig } from '../src/sim/config';
 import type { BattleTrace, RunSummary } from '../src/sim/engine';
@@ -146,7 +147,7 @@ describe('SimPool.run', () => {
     const { pool, workers } = setup(2);
     const p = pool.run(config(20), () => undefined);
     (workers[1] as FakeWorker).crash('');
-    await expect(p).rejects.toThrow('worker failed to start');
+    await expect(p).rejects.toThrow(ko['run.workerFailed']);
   });
 });
 

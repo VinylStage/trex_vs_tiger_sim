@@ -6,7 +6,7 @@ import { CARD_IDS } from '../sim/free/cards';
 import { FREE_PRESETS, presetConfig, readyPresets, type FreePreset } from '../sim/free/presets';
 import { FREE_SPECIES_IDS } from '../sim/free/species';
 import { poolSize, splitRuns } from '../ui/chunks';
-import { trustedWorkerUrl } from '../ui/pool';
+import { trustedWorkerUrl } from '../ui/worker-url';
 import workerUrl from './bench.worker.ts?worker&url';
 import {
   RESIMS,

@@ -1,3 +1,4 @@
+import { ko } from '../src/i18n/ko';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultConfig, type ScenarioConfig } from '../src/sim/config';
@@ -261,7 +262,7 @@ describe('errors, hide and unload', () => {
     const b = scheduler.submit({ priority: Priority.NextMatch, tasks: tasks('B', 2) });
     const [w0, w1] = workers as [FakeWorker, FakeWorker];
     w0.crash('');
-    await expect(a.promise).rejects.toThrow('worker failed to start');
+    await expect(a.promise).rejects.toThrow(ko['run.workerFailed']);
     expect(w0.terminated).toBe(true);
     expect(w1.terminated).toBe(false);
     const w2 = workers[2] as FakeWorker;
