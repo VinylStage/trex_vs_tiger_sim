@@ -7,7 +7,7 @@ One small character icon per species, so the species are easy to tell apart in t
 | Surface                                                    | Icon                                                        |
 | ---------------------------------------------------------- | ----------------------------------------------------------- |
 | Species guide `/species/`: each card and each overview row | Yes (64 px on the card, 24 px in the table)                 |
-| Simple mode: species picker and matchup header             | Yes (32 px next to each picker, 40 px in the header)        |
+| Simple mode: species pickers in the match-up sentence      | Yes (32 px next to each picker, #335)                       |
 | Verdict header (results panel, Simple and Advanced)        | Yes (40 px, both sides)                                     |
 | Free replay legend                                         | Yes, small (18 px), after each side's abstract glyph        |
 | Free replay stage (agents)                                 | Yes (16–96 px, in a health rim; REPLAY.md §14, #323)        |

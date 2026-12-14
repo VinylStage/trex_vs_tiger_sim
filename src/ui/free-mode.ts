@@ -247,6 +247,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     configTitle,
     switchSlot,
     opts.notice,
+    simple.head,
     simple.form,
     formEl,
     runBar,
@@ -740,8 +741,12 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
   /** Show the parts of the current view; the other view's form is emptied, not kept in sync. */
   function applyView(): void {
     const isSimple = view === 'simple';
-    simple.form.hidden = !isSimple;
+    simple.setHidden(!isSimple);
     formEl.hidden = isSimple;
+    // Simple puts Run right after its match-up sentence (#335, audit F-08); Advanced after the form.
+    if (isSimple) simple.head.after(runBar);
+    else formEl.after(runBar);
+    configPanel.classList.toggle('is-simple', isSimple);
     freeTools.hidden = isSimple;
     liveSlot.hidden = isSimple;
     if (isSimple) liveMode?.close();
