@@ -46,6 +46,7 @@ Node version: see `.node-version`.
 - Declarative config (JSON, YAML, `_headers`, `_routes.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`) carries no comments; document it in `docs/CONFIGURATION.md`. The only exception is the `# vX.Y.Z` after a SHA-pinned action, which Dependabot maintains. Build code such as the Vite plugins (`vite.pages.ts`, `vite.seo.ts`) is code and is documented in place, like `src/`.
 - Model or parameter changes must cite sources in `docs/MODEL.md`.
 - Keep diffs minimal; no drive-by refactors.
+- This is a public repository: keep screenshots, recordings, logs and scratch files outside the working tree, stage files by path (never `git add -A` / `git add .`), and check `git status --short` before each commit. Images live only in `public/` and `docs/audit/evidence/<date>/`; `tests/repo-hygiene.test.ts` checks it, and `.gitignore` ignores images, videos and archives at the repository root.
 - A pull request touching `src/sim/**`, `src/ui/**`, `vite.*` or `bench/**` also runs the `perf` job: it fails when the engine is more than 25% slower than the base on any benchmark scenario or a page's startup JavaScript is over budget. An intended slowdown raises the affected budgets in `bench/budgets.json` in the same PR and says why in `docs/PERFORMANCE.md` ([how](docs/PERFORMANCE.md#updating-budgets)).
 - Documentation (`ARCHITECTURE.md`, `ROADMAP.md`, `IMPLEMENTATION_AUDIT.md`) is updated in the same PR as the code.
 

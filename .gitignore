@@ -12,3 +12,13 @@ brand/.cache/
 scripts/demand/.cache/
 bench/last-run.json
 bench/last-browser.json
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.webp
+/*.avif
+/*.webm
+/*.mp4
+/*.mov
+/*.zip
