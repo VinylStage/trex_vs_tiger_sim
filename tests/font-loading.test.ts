@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const main = readFileSync(fileURLToPath(new URL('../src/main.ts', import.meta.url)), 'utf8');
+const app = readFileSync(fileURLToPath(new URL('../src/ui/app.ts', import.meta.url)), 'utf8');
 const FONT_CSS = './assets/fonts/pretendard/pretendard-variable-dynamic-subset.css';
 
 describe('web font loading on /play/ (#332)', () => {
@@ -25,5 +26,10 @@ describe('web font loading on /play/ (#332)', () => {
 
   it('keeps the size-adjusted fallback face static', () => {
     expect(main).toMatch(/^import\s+'\.\/assets\/fonts\/pretendard-fallback\.css';/m);
+  });
+
+  it('redraws canvas text when the late faces finish loading', () => {
+    // `document.fonts.ready` can settle before the stylesheet is linked.
+    expect(app).toContain("document.fonts?.addEventListener('loadingdone', redrawCanvasText)");
   });
 });

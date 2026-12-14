@@ -88,8 +88,9 @@
 
 /*
  * 320–360 px: tighter links. At 360 px the Korean nav fits on one line; at 320 px and with the
- * longer English labels it wraps to a second line. At 360 px the line must also fit in Pretendard Fallback, or the header loses a row
- * when the web font arrives (#332, docs/PERFORMANCE.md).
+ * longer English labels it wraps to a second line. At 360 px the line must also fit in
+ * Pretendard Fallback, or the header loses a row when the web font arrives (#332,
+ * docs/PERFORMANCE.md).
  */
 @media (max-width: 360px) {
   .site-nav-list,
