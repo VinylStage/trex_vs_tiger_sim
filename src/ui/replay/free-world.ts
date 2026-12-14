@@ -80,6 +80,8 @@ export class FreeWorld {
   readonly head: Float32Array;
   readonly state: Uint8Array;
   readonly buffed: Uint8Array;
+  /** Health fraction from the earlier frame (1 = full, ≤ 0 none left; #323 icon rim). */
+  readonly hp: Float32Array;
   /** Per side: any of its agents is ever buffed (the legend then shows the ring). */
   readonly buffSides: [boolean, boolean];
   private readonly trace: FreeTrace;
@@ -97,6 +99,7 @@ export class FreeWorld {
     this.head = new Float32Array(this.n);
     this.state = new Uint8Array(this.n);
     this.buffed = new Uint8Array(this.n);
+    this.hp = new Float32Array(this.n);
     const everBuffed = (from: number, to: number): boolean =>
       trace.frames.some((f) => f.buffed.subarray(from, to).some((b) => b !== 0));
     this.buffSides = [everBuffed(0, this.nA), everBuffed(this.nA, this.n)];
@@ -109,8 +112,8 @@ export class FreeWorld {
   }
 
   /**
-   * Interpolate to `time`: position and heading linearly between the frames around it; state
-   * and buff flag from the earlier frame, so a change never shows before it happened.
+   * Interpolate to `time`: position and heading linearly between the frames around it; state,
+   * buff flag and health from the earlier frame, so a change never shows before it happened.
    */
   update(time: number): void {
     const frames = this.trace.frames;
@@ -134,6 +137,7 @@ export class FreeWorld {
       this.y[i] = lerp(a[o + 1] as number, b[o + 1] as number, g);
       this.head[i] = lerpAngle(a[o + 2] as number, b[o + 2] as number, g);
       this.buffed[i] = fa.buffed[i] as number;
+      this.hp[i] = a[o + 3] as number;
     }
   }
 

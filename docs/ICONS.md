@@ -1,6 +1,6 @@
 # Species icons
 
-One small character icon per species, so the species are easy to tell apart in the UI (#172). The icons are UI chrome only: the replay canvas, the share card, the OG cards, the brand icon and the favicon stay abstract ([REPLAY.md](REPLAY.md), [BRANDING.md](BRANDING.md)).
+One small character icon per species, so the species are easy to tell apart in the UI (#172). They appear in the UI chrome and, since #323 (owner decision 2026-12-14), on the free replay stage, where health is shown by a rim around the unchanged icon. The classic replay, the share card, the OG cards, the brand icon and the favicon stay abstract ([REPLAY.md](REPLAY.md), [BRANDING.md](BRANDING.md)).
 
 ## Scope (owner decision, 2026-11-20 and 2026-11-30)
 
@@ -10,7 +10,8 @@ One small character icon per species, so the species are easy to tell apart in t
 | Simple mode: species picker and matchup header             | Yes (32 px next to each picker, 40 px in the header)        |
 | Verdict header (results panel, Simple and Advanced)        | Yes (40 px, both sides)                                     |
 | Free replay legend                                         | Yes, small (18 px), after each side's abstract glyph        |
-| Replay canvas (agents)                                     | **No**: abstract glyphs only (REPLAY.md hard rule)          |
+| Free replay stage (agents)                                 | Yes (16–96 px, in a health rim; REPLAY.md §14, #323)        |
+| Classic replay canvas                                      | **No**: abstract glyphs only (REPLAY.md hard rule)          |
 | Share card (canvas PNG), `/r/` result page, OG cards       | No (images that travel outside the site; separate decision) |
 | Brand icon, favicon, app icons, header logo, lobby hero    | No                                                          |
 

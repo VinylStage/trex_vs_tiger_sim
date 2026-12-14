@@ -3,8 +3,17 @@ import type { FreeSpeciesId } from '../sim/free/species';
 import { h, uniqueId } from './dom';
 import { formatDuration, formatFixed } from './format';
 import { t } from './i18n';
-import { speciesIconEl } from './species-icons';
+import { speciesIconEl, speciesIconSrc } from './species-icons';
 import { makeViewport, type Viewport } from './replay/draw';
+import {
+  HP_STAGE_ALPHA,
+  ICON,
+  freeIconPx,
+  hpStage,
+  iconSide,
+  rimSegments,
+  shakeOffset,
+} from './replay/free-icons';
 import {
   FreeWorld,
   freeGlyphPx,
@@ -25,10 +34,12 @@ import {
 } from './replay/timeline';
 
 /*
- * Replay of one free-matchup battle (design §6, #50 item 3b). Abstract glyphs only, coloured by
- * side (A blue, B orange); shape follows size (triangles for large animals, dots for small
- * ones); a thin ring in the side colour marks an animal whose pack buff is active; grey = fled,
- * × = incapacitated. It keeps the classic replay's performance rules (docs/REPLAY.md §6, §11):
+ * Replay of one free-matchup battle (design §6, #50 item 3b). Each animal is its species' icon
+ * inside a side-coloured rim whose four segments show the health left (#323, replay/free-icons);
+ * a side with many animals, a zoomed-out stage or a missing icon falls back to abstract glyphs
+ * coloured by side (A blue, B orange), whose shape follows size (triangles for large animals,
+ * dots for small ones). A thin ring in the side colour marks an animal whose pack buff is
+ * active; grey = fled, × = incapacitated. It keeps the classic replay's performance rules (docs/REPLAY.md §6, §11):
  * one batched path per paint, level-of-detail squares when dots get small, the rAF loop only
  * while playing and on screen, pause when the page is hidden, no autoplay under reduced motion,
  * backing-store density capped at 3 (2 above 2,000 animals), a reserved 1:1 stage.
@@ -155,6 +166,8 @@ export class FreeReplayView {
   private sideNames: [string, string] = ['', ''];
   private herdSides: readonly [boolean, boolean] = [false, false];
   private sideSpecies: readonly [FreeSpeciesId, FreeSpeciesId] | null = null;
+  /** Per side: its species icon for the stage (#323); null without a species. */
+  private iconImgs: [HTMLImageElement | null, HTMLImageElement | null] = [null, null];
   private time = 0;
   private playing = false;
   private readonly autoPause = new AutoPause();
@@ -311,6 +324,7 @@ export class FreeReplayView {
     // A swap (`startAt`) is the same battle, so it keeps the herd sides unless told otherwise.
     this.herdSides = opts.herd ?? (opts.startAt === undefined ? [false, false] : this.herdSides);
     this.sideSpecies = opts.species ?? null;
+    this.setIcons(this.sideSpecies);
     this.time = plan.time;
     world.update(plan.time);
     this.slider.max = String(world.duration);
@@ -640,6 +654,12 @@ export class FreeReplayView {
     const sy = (i: number): number => vp.oy + (w.y[i] as number) * vp.scale;
     const color = paints.side[side];
 
+    const img = this.iconImgs[side];
+    if (img && img.complete && img.naturalWidth > 0 && iconSide(to - from, lod)) {
+      this.drawIcons(ctx, paints, w, side, img, freeIconPx(tri, len, r), sx, sy);
+      return;
+    }
+
     if (!tri && lod) {
       // Level of detail: squares grouped by paint, snapped to device pixels.
       const px = 1 / vp.dpr;
@@ -706,6 +726,117 @@ export class FreeReplayView {
     ctx.strokeStyle = paints.ring[side];
     ctx.lineWidth = 1;
     ctx.stroke(rings);
+  }
+
+  /** Load each side's species icon once; a late load redraws the stage (#323). */
+  private setIcons(species: readonly [FreeSpeciesId, FreeSpeciesId] | null): void {
+    for (const s of [0, 1] as const) {
+      const id = species?.[s];
+      if (!id) {
+        this.iconImgs[s] = null;
+        continue;
+      }
+      const src = speciesIconSrc(id);
+      if (this.iconImgs[s]?.getAttribute('src') === src) continue;
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener(
+        'load',
+        () => {
+          if (this.iconImgs[s] === img) this.draw();
+        },
+        { once: true },
+      );
+      img.src = src;
+      this.iconImgs[s] = img;
+    }
+  }
+
+  /**
+   * One side as species icons (#323, docs/REPLAY.md §4a): each living animal's icon, faded by
+   * its health stage and trembling at the last one, then the rims (lit and unlit segments),
+   * heading ticks, buff rings and dead crosses in batched paints. Fled animals are faint with a
+   * grey rim.
+   */
+  private drawIcons(
+    ctx: CanvasRenderingContext2D,
+    paints: Paints,
+    w: FreeWorld,
+    side: 0 | 1,
+    img: HTMLImageElement,
+    d: number,
+    sx: (i: number) => number,
+    sy: (i: number) => number,
+  ): void {
+    const from = side === 0 ? 0 : w.nA;
+    const to = side === 0 ? w.nA : w.n;
+    const half = d / 2;
+    const rimR = half + ICON.rimGap + ICON.rimWidth / 2;
+    const reduced = this.motionQuery.matches;
+    const dead = new Path2D();
+    const lit = new Path2D();
+    const unlit = new Path2D();
+    const fled = new Path2D();
+    const ticks = new Path2D();
+    const rings = new Path2D();
+    const cross = d * ICON.cross;
+    for (let i = from; i < to; i++) {
+      const st = w.state[i] as number;
+      if (st === FreeState.Left) continue;
+      const x = sx(i);
+      const y = sy(i);
+      if (st === FreeState.Dead) {
+        dead.moveTo(x - cross, y - cross);
+        dead.lineTo(x + cross, y + cross);
+        dead.moveTo(x - cross, y + cross);
+        dead.lineTo(x + cross, y - cross);
+        continue;
+      }
+      const out = st === FreeState.Routed;
+      const stage = hpStage(w.hp[i] as number);
+      const [dx, dy] = out ? [0, 0] : shakeOffset(stage, this.time, i, d, reduced);
+      const cx = x + dx;
+      const cy = y + dy;
+      ctx.globalAlpha = out ? ICON.fledAlpha : HP_STAGE_ALPHA[stage];
+      ctx.drawImage(img, cx - half, cy - half, d, d);
+      for (const seg of rimSegments(stage)) {
+        const p = out ? fled : seg.lit ? lit : unlit;
+        p.moveTo(cx + rimR * Math.cos(seg.start), cy + rimR * Math.sin(seg.start));
+        p.arc(cx, cy, rimR, seg.start, seg.end);
+      }
+      if (out) continue;
+      const a = w.head[i] as number;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const t0 = rimR + ICON.rimWidth / 2;
+      ticks.moveTo(cx + c * t0, cy + s * t0);
+      ticks.lineTo(cx + c * (t0 + ICON.tick), cy + s * (t0 + ICON.tick));
+      if ((w.buffed[i] as number) === 1) {
+        const rr = rimR + ICON.rimWidth + RING_GAP;
+        rings.moveTo(cx + rr, cy);
+        rings.arc(cx, cy, rr, 0, Math.PI * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    const color = paints.side[side];
+    // Spent segments: thinner and grey, so the lit count reads at a glance.
+    ctx.lineWidth = ICON.rimWidth * 0.5;
+    ctx.strokeStyle = paints.out;
+    ctx.stroke(unlit);
+    ctx.lineWidth = ICON.rimWidth;
+    ctx.strokeStyle = color;
+    ctx.stroke(lit);
+    ctx.strokeStyle = paints.out;
+    ctx.stroke(fled);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color;
+    ctx.stroke(ticks);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = paints.ring[side];
+    ctx.stroke(rings);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = paints.dead;
+    ctx.stroke(dead);
   }
 
   // ---------- labels ----------
@@ -795,6 +926,21 @@ export class FreeReplayView {
         label: this.sideNames[s],
         paint: (ctx) => glyph(ctx, g, color, 'fill'),
         ...(species ? { species } : {}),
+      });
+    }
+    if (w && this.sideSpecies && (iconSide(w.nA, false) || iconSide(w.n - w.nA, false))) {
+      // The icon rim (#323): four segments, three lit, in side A's colour.
+      items.push({
+        label: t('free.replay.rim'),
+        paint: (ctx) => {
+          for (const seg of rimSegments(3)) {
+            ctx.strokeStyle = seg.lit ? theme.heavy : theme.out;
+            ctx.lineWidth = seg.lit ? 2 : 1;
+            ctx.beginPath();
+            ctx.arc(15, 9, 6, seg.start, seg.end);
+            ctx.stroke();
+          }
+        },
       });
     }
     if (w) {

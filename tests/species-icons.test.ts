@@ -15,8 +15,9 @@ import {
 
 /*
  * Species character icons (#172, docs/ICONS.md): one file per species, inside the style sheet's
- * budget and content rules, used only on the UI-chrome surfaces the owner approved. The replay
- * canvas, the share card, the OG cards, the brand icon and the lobby hero stay abstract.
+ * budget and content rules, used only on the surfaces the owner approved: the UI chrome and, since
+ * #323, the free replay stage. The classic replay, the share card, the OG cards, the brand icon
+ * and the lobby hero stay abstract.
  */
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -126,18 +127,19 @@ describe('species icon markup', () => {
     );
   });
 
-  it('stays out of the replay canvas, the share card, the OG cards, the brand and the lobby', () => {
-    // The replay draws abstract glyphs only (docs/REPLAY.md hard rule): nothing under
-    // src/ui/replay/ and neither replay view's canvas code may load an icon.
+  it('stays out of the classic replay, the share card, the OG cards, the brand and the lobby', () => {
+    // The free replay stage draws the icons since #323 (owner decision 2026-12-14, docs/REPLAY.md
+    // §4a): only free-replay.ts loads them, through speciesIconSrc, and draws them with
+    // drawImage. The replay modules under src/ui/replay/ and the classic replay stay icon-free.
     const replayDir = join(ROOT, 'src/ui/replay');
     for (const f of readdirSync(replayDir)) {
       expect(read(`src/ui/replay/${f}`), f).not.toMatch(/species-icons|icons\/species/);
     }
-    expect(read('src/ui/replay.ts')).not.toMatch(/species-icons|icons\/species/);
-    // In the free replay view the icon appears only in the DOM legend, never on the stage.
+    expect(read('src/ui/replay.ts')).not.toMatch(/species-icons|icons\/species|drawImage/);
     const free = read('src/ui/free-replay.ts');
     expect(free.match(/speciesIconEl\(/g)).toHaveLength(1);
-    expect(free).not.toMatch(/drawImage/);
+    expect(free.match(/speciesIconSrc\(/g)).toHaveLength(1);
+    expect(free.match(/drawImage\(/g)).toHaveLength(1);
     for (const f of [
       'src/ui/result-card.ts',
       'src/share/result-page.ts',
