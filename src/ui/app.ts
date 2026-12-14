@@ -59,6 +59,7 @@ import {
 import { classicHashFromConfig } from './share';
 import { defaultFreeConfig } from '../sim/free/config';
 import { createFreeMode } from './free-mode';
+import { keepFocusClearOfRunBars, trackRunBarHeight } from './run-bar-focus';
 import {
   freeHashModelNewer,
   freeInputModelNewer,
@@ -467,17 +468,6 @@ export function startApp(root: HTMLElement): void {
       },
     }),
   );
-  // The sticky run bar must never cover a focused field (WCAG 2.4.11): its height feeds
-  // `scroll-padding-bottom` of the page (single column) and of the config panel (two columns).
-  if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(() => {
-      document.documentElement.style.setProperty(
-        '--runbar-h',
-        `${Math.ceil(runBar.offsetHeight)}px`,
-      );
-    }).observe(runBar);
-  }
-
   // ---------- results panel ----------
   const emptyEl = h('p', {
     class: 'results-empty',
@@ -644,6 +634,13 @@ export function startApp(root: HTMLElement): void {
       writeUrl();
     },
   });
+
+  // The sticky run bar must never cover a focused field (WCAG 2.4.11, #331): the shown bar's height
+  // feeds `scroll-padding-bottom` of the page (single column) and of the config panel (two
+  // columns), and a field already on screen under the bar is scrolled clear on focus.
+  const freeRunBar = free.configPanel.querySelector<HTMLElement>(':scope > .run-bar');
+  trackRunBarHeight(freeRunBar ? [runBar, freeRunBar] : [runBar]);
+  keepFocusClearOfRunBars();
 
   clear(root);
   root.append(

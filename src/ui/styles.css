@@ -58,9 +58,9 @@ html {
 }
 
 /*
- * Focused fields never hide under the sticky run bar (WCAG 2.4.11, technique C43). app.ts keeps
- * --runbar-h equal to the bar's height. The page scrolls in the single-column layout and the
- * config panel scrolls in the two-column one.
+ * Focused fields never hide under the sticky run bar (WCAG 2.4.11, technique C43). run-bar-focus.ts
+ * keeps --runbar-h equal to the shown bar's height and scrolls a field the bar already covers. The
+ * page scrolls in the single-column layout and the config panel scrolls in the two-column one.
  */
 @media (max-width: 999px) {
   html {
