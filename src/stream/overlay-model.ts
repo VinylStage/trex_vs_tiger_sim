@@ -39,3 +39,13 @@ export function streamPoolSize(hardwareConcurrency: number | undefined): number 
   const hc = hardwareConcurrency && hardwareConcurrency > 0 ? Math.floor(hardwareConcurrency) : 4;
   return Math.max(1, Math.min(hc - 2, 6));
 }
+
+/**
+ * Cup beats (the runner's `data-beat`) during which the session-start check may run (#315):
+ * no cup yet, a finished cup, a cup link or an error. Any other beat has a battle on screen or
+ * its batches running, which the check would slow down and which would skew its measurement.
+ */
+export const CHECK_BEATS: readonly string[] = ['setup', 'champion', 'link', 'error'];
+
+export const checkAllowed = (beat: string | undefined): boolean =>
+  beat !== undefined && CHECK_BEATS.includes(beat);

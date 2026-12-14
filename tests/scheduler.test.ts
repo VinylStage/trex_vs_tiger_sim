@@ -303,6 +303,34 @@ describe('errors, hide and unload', () => {
     expect(scheduler.workerCount).toBe(1);
   });
 
+  it('resize lowers the worker limit (idle ones now, busy ones when done) and raises it back', async () => {
+    const { scheduler, workers } = setup(4);
+    const job = scheduler.submit({ priority: Priority.WhatIf, tasks: tasks('R', 8) });
+    expect(scheduler.workerCount).toBe(4);
+    const [w0, w1, w2, w3] = workers as [FakeWorker, FakeWorker, FakeWorker, FakeWorker];
+    scheduler.resize(2);
+    expect(scheduler.size).toBe(2);
+    expect(scheduler.capacity).toBe(4);
+    // Every worker is busy: none goes until its task ends.
+    expect(workers.some((w) => w.terminated)).toBe(false);
+    w3.answer();
+    w2.answer();
+    expect(w3.terminated && w2.terminated).toBe(true);
+    expect(scheduler.workerCount).toBe(2);
+    while (w0.open.length > 0 || w1.open.length > 0) {
+      if (w0.open.length > 0) w0.answer();
+      if (w1.open.length > 0) w1.answer();
+    }
+    expect(await job.promise).toHaveLength(8);
+    expect(workers).toHaveLength(4);
+    scheduler.resize(99);
+    expect(scheduler.size).toBe(4);
+    scheduler.submit({ priority: Priority.WhatIf, tasks: tasks('U', 4) });
+    expect(scheduler.workerCount).toBe(4);
+    scheduler.resize(0);
+    expect(scheduler.size).toBe(1);
+  });
+
   it('dispose cancels every job and terminates every worker', async () => {
     const { scheduler, workers } = setup(2);
     const job = scheduler.submit({ priority: Priority.WhatIf, tasks: tasks('X', 5) });

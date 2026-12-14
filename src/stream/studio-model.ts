@@ -3,7 +3,7 @@ import { CARD_IDS, cardDef, type CardId } from '../sim/free/cards';
 import { STREAM_STORE_KEY } from '../ui/cup/cup-key';
 import type { CupStorage } from '../ui/cup/cup-store';
 import { BEATS, COMMANDS, LINK_TIMEOUT_MS, type Beat, type Command } from './protocol';
-import type { ResultBody, StatusBody } from './protocol';
+import type { CheckNote, ResultBody, StatusBody } from './protocol';
 
 /*
  * The studio's state, without the DOM (#314, RENEWAL-1.0 §3.3 and §4.7 "Clips and VODs"): recording
@@ -25,6 +25,34 @@ export type LinkState = 'waiting' | 'ok' | 'lost';
 export function linkState(lastSeen: number | null, now: number): LinkState {
   if (lastSeen === null) return 'waiting';
   return now - lastSeen < LINK_TIMEOUT_MS ? 'ok' : 'lost';
+}
+
+// ---------------------------------------------------------------- session-start check
+
+/** The studio gives up on a check the overlay has not answered after this long (#315). */
+export const CHECK_TIMEOUT_MS = 60_000;
+
+/**
+ * The check's verdict for the streamer (#315): `all` when every reference battle keeps its effect
+ * numbers (`ok` or `reduced`), `most` when the light and typical ones do, `some` when only the
+ * light one does, `none` otherwise. `big` is how the heaviest reference fares when it is cut back
+ * further, for the second sentence.
+ */
+export function checkVerdict(notes: readonly CheckNote[]): {
+  level: 'all' | 'most' | 'some' | 'none';
+  big: Exclude<CheckNote, 'ok' | 'reduced'> | null;
+} {
+  const full = (n: CheckNote | undefined): n is 'ok' | 'reduced' => n === 'ok' || n === 'reduced';
+  const level = notes.every(full)
+    ? 'all'
+    : full(notes[0]) && full(notes[1])
+      ? 'most'
+      : full(notes[0])
+        ? 'some'
+        : 'none';
+  const last = notes[notes.length - 1];
+  if (last === undefined || full(last)) return { level, big: null };
+  return { level, big: last };
 }
 
 // ---------------------------------------------------------------- results

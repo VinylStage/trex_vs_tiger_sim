@@ -49,6 +49,16 @@ export const HEARTBEAT_MS = 2000;
 /** The studio reports the overlay as not answering after this long without a message (#314). */
 export const LINK_TIMEOUT_MS = 5000;
 
+/**
+ * How live cards fare on the overlay's PC (src/ui/live-gates.ts `GateNote`): every effect number,
+ * fewer what-if runs, no what-if numbers, pre-battle cards only, no cards.
+ */
+export const CHECK_NOTES = ['ok', 'reduced', 'noWhatIf', 'preBattle', 'noCards'] as const;
+export type CheckNote = (typeof CHECK_NOTES)[number];
+
+/** Reference battles of the session-start check, lightest first (src/stream/check-model.ts). */
+export const CHECK_REFERENCES = 3;
+
 /** Highest card code a command or an offer may carry, with room to spare. */
 const MAX_CARD = 255;
 /** Most cards in one offer. */
@@ -102,14 +112,38 @@ export interface StatusBody {
   readonly pick?: 0 | 1;
 }
 
+/** Studio → overlay: run the session-start check ("방송 전 점검", #315, RENEWAL-1.0 §10.7). */
+export type CheckRequestBody = Record<string, never>;
+
+/**
+ * Overlay → studio: the session-start check. `running` while it measures; `busy` when a battle
+ * is on screen, so it did not run; `failed` when a measurement failed; `done` with what it set.
+ */
+export type CheckBody =
+  | { readonly phase: 'running' | 'busy' | 'failed' }
+  | {
+      readonly phase: 'done';
+      /** Batch workers the overlay uses from now on, and the most it may use. */
+      readonly workers: number;
+      readonly maxWorkers: number;
+      /** The measured OBS load factor `c_obs`. */
+      readonly cObs: number;
+      /** Live-battle simulation time of each reference battle, ms, lightest first. */
+      readonly ms: readonly number[];
+      /** How live cards fare in each reference battle, lightest first. */
+      readonly notes: readonly CheckNote[];
+    };
+
 export type StudioMessage =
   | { readonly type: 'session'; readonly body: SessionBody }
-  | { readonly type: 'command'; readonly body: CommandBody };
+  | { readonly type: 'command'; readonly body: CommandBody }
+  | { readonly type: 'check'; readonly body: CheckRequestBody };
 
 export type OverlayMessage =
   | { readonly type: 'hello'; readonly body: HelloBody }
   | { readonly type: 'result'; readonly body: ResultBody }
-  | { readonly type: 'status'; readonly body: StatusBody };
+  | { readonly type: 'status'; readonly body: StatusBody }
+  | { readonly type: 'check'; readonly body: CheckBody };
 
 export type MessageOf<R extends Role> = R extends 'studio' ? StudioMessage : OverlayMessage;
 
@@ -188,6 +222,8 @@ function parseStudio(type: unknown, b: Record<string, unknown>): StudioMessage |
       const body = parseCommand(b);
       return body ? { type, body } : null;
     }
+    case 'check':
+      return Object.keys(b).length === 0 ? { type, body: {} } : null;
     default:
       return null;
   }
@@ -243,9 +279,45 @@ function parseOverlay(type: unknown, b: Record<string, unknown>): OverlayMessage
       };
       return { type, body };
     }
+    case 'check': {
+      const body = parseCheck(b);
+      return body ? { type, body } : null;
+    }
     default:
       return null;
   }
+}
+
+/** Most batch workers a check may report (`streamPoolSize` allows 6). */
+const MAX_WORKERS = 64;
+/** Highest load factor or reference time a check may report. */
+const MAX_CHECK_VALUE = 60_000;
+
+const isCount = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= MAX_WORKERS;
+const isMeasure = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_CHECK_VALUE;
+
+function parseCheck(b: Record<string, unknown>): CheckBody | null {
+  const phase = b['phase'];
+  if (phase === 'running' || phase === 'busy' || phase === 'failed') {
+    return Object.keys(b).length === 1 ? { phase } : null;
+  }
+  if (phase !== 'done') return null;
+  const { workers, maxWorkers, cObs, ms, notes } = b;
+  if (!isCount(workers) || !isCount(maxWorkers) || workers > maxWorkers) return null;
+  if (!isMeasure(cObs) || cObs < 1) return null;
+  if (!Array.isArray(ms) || ms.length !== CHECK_REFERENCES || !ms.every(isMeasure)) return null;
+  if (!Array.isArray(notes) || notes.length !== CHECK_REFERENCES) return null;
+  if (!notes.every((n) => oneOf(CHECK_NOTES, n))) return null;
+  return {
+    phase,
+    workers,
+    maxWorkers,
+    cObs,
+    ms: [...ms],
+    notes: [...notes],
+  };
 }
 
 /**

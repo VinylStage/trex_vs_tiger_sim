@@ -18,6 +18,7 @@ import { getLang, initLang, t, teamLabel, type MsgKey } from '../ui/i18n';
 import {
   openStreamLink,
   type Beat,
+  type CheckBody,
   type CommandBody,
   type ResultBody,
   type StatusBody,
@@ -29,6 +30,8 @@ import {
   battleOutcome,
   battleTeams,
   beatChanged,
+  CHECK_TIMEOUT_MS,
+  checkVerdict,
   cardId,
   cardSides,
   clockText,
@@ -110,6 +113,77 @@ export function startStudio(): void {
   const savedEl = h('p', { class: 'studio-warn', text: st('studio.notSaved') });
   savedEl.hidden = true;
 
+  // ---------------------------------------------------------------- session-start check
+
+  const checkBtn = h('button', {
+    class: 'btn',
+    text: st('studio.check.run'),
+    attrs: { type: 'button', 'data-studio': 'check' },
+  });
+  const checkWhy = h('p', { class: 'hint studio-check-why' });
+  const checkOut = h('p', { class: 'studio-check-out', attrs: { role: 'status' } });
+  const checkMore = h('p', { class: 'hint studio-check-more' });
+  let checking = false;
+  let checkTimer: ReturnType<typeof setTimeout> | null = null;
+  checkBtn.addEventListener('click', () => {
+    checking = true;
+    checkOut.textContent = st('studio.check.running');
+    checkMore.textContent = '';
+    if (checkTimer !== null) clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => {
+      checkTimer = null;
+      checking = false;
+      checkOut.textContent = st('studio.check.noAnswer');
+      updateCheck();
+    }, CHECK_TIMEOUT_MS);
+    updateCheck();
+    stream.send({ type: 'check', body: {} });
+  });
+
+  /** The button only while no cup runs and an overlay answers; the hint says why not. */
+  function updateCheck(): void {
+    const why =
+      run !== null
+        ? st('studio.check.duringCup')
+        : link !== 'ok'
+          ? st('studio.check.needOverlay')
+          : '';
+    checkBtn.disabled = checking || why !== '';
+    checkWhy.textContent = why;
+    checkWhy.hidden = why === '';
+  }
+
+  function onCheck(body: CheckBody): void {
+    if (body.phase === 'running') {
+      checkOut.textContent = st('studio.check.running');
+      return;
+    }
+    if (checkTimer !== null) clearTimeout(checkTimer);
+    checkTimer = null;
+    checking = false;
+    if (body.phase === 'done') {
+      const v = checkVerdict(body.notes);
+      checkOut.replaceChildren(
+        st(`studio.check.level.${v.level}`),
+        ...(v.big ? [h('br'), st(`studio.check.big.${v.big}`)] : []),
+      );
+      checkMore.replaceChildren(
+        st('studio.check.detail', {
+          workers: body.workers,
+          max: body.maxWorkers,
+          factor: body.cObs.toFixed(2),
+          ms: body.ms.join(' / '),
+        }),
+        h('br'),
+        st('studio.check.reload'),
+      );
+    } else {
+      checkOut.textContent = st(`studio.check.${body.phase}`);
+      checkMore.textContent = '';
+    }
+    updateCheck();
+  }
+
   const stage = h('div', { class: 'studio-stage' });
   root.append(
     h(
@@ -121,6 +195,15 @@ export function startStudio(): void {
       openNote,
       blocked,
       savedEl,
+      h(
+        'section',
+        { class: 'studio-check', attrs: { 'aria-labelledby': 'studio-check-title' } },
+        h('h2', { text: st('studio.check'), attrs: { id: 'studio-check-title' } }),
+        h('p', { class: 'hint', text: st('studio.check.note') }),
+        h('div', { class: 'studio-check-row' }, checkBtn, checkWhy),
+        checkOut,
+        checkMore,
+      ),
     ),
     stage,
   );
@@ -135,6 +218,7 @@ export function startStudio(): void {
       return;
     }
     if (e.type === 'status') onStatus(e.body);
+    else if (e.type === 'check') onCheck(e.body);
     else onResult(e.body);
   });
 
@@ -162,6 +246,7 @@ export function startStudio(): void {
     link = next;
     linkEl.dataset['link'] = next;
     linkEl.textContent = st(`studio.link.${next}`);
+    updateCheck();
     run?.update();
   }
 
@@ -303,6 +388,7 @@ export function startStudio(): void {
 
   function renderSetup(): void {
     run = null;
+    updateCheck();
     const lang = getLang();
     const startBtn = h('button', {
       class: 'btn btn-primary',
@@ -381,6 +467,7 @@ export function startStudio(): void {
       return;
     }
     run = null;
+    updateCheck();
     const restart = h('button', {
       class: stored.kind === 'ok' ? 'btn' : 'btn btn-primary',
       text: ct('cup.resume.restart'),
@@ -711,6 +798,7 @@ export function startStudio(): void {
       },
     };
     run = view;
+    updateCheck();
     pickKey = '';
     offerKey = '';
     view.refresh();

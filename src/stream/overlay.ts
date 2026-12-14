@@ -6,7 +6,8 @@ import { pageLang } from '../pages/routes';
 import { createCupMode } from '../ui/cup/cup-mode';
 import { initLang } from '../ui/i18n';
 import { SimPool } from '../ui/pool';
-import { fitScale, overlaySettings, streamPoolSize } from './overlay-model';
+import { runCheck } from './check';
+import { checkAllowed, fitScale, overlaySettings, streamPoolSize } from './overlay-model';
 import { HEARTBEAT_MS, openStreamLink, type StatusBody, type StreamLink } from './protocol';
 
 /*
@@ -50,12 +51,35 @@ export function startOverlay(): void {
   root.append(cup.el);
   cup.open();
 
+  // The session-start check (#315): only while no battle is on screen, one at a time.
+  let checking = false;
+  const check = (): void => {
+    if (checking) return;
+    if (!checkAllowed(cup.el.dataset['beat'])) {
+      link?.send({ type: 'check', body: { phase: 'busy' } });
+      return;
+    }
+    checking = true;
+    link?.send({ type: 'check', body: { phase: 'running' } });
+    runCheck(pool).then(
+      (body) => {
+        checking = false;
+        link?.send({ type: 'check', body });
+      },
+      () => {
+        checking = false;
+        link?.send({ type: 'check', body: { phase: 'failed' } });
+      },
+    );
+  };
+
   link = openStreamLink('overlay', (e, verdict) => {
     if (verdict === 'resync') {
       link?.send({ type: 'hello', body: {} });
       return;
     }
     if (e.type === 'session') cup.session(e.body.state);
+    else if (e.type === 'check') check();
     else cup.command(e.body);
   });
   link.send({ type: 'hello', body: {} });

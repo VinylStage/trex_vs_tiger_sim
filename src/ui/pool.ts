@@ -57,7 +57,11 @@ interface ReplayJob {
  * the chunk size: every run is seeded by its index and summaries come back in run order.
  */
 export class SimPool {
-  readonly size: number;
+  /**
+   * OBS load factor `c_obs` the streamer's session-start check measured on this PC (#315), or
+   * undefined for the gates' default (src/ui/live-gates.ts).
+   */
+  loadFactor: number | undefined;
   /** Background jobs at their own priority (they are not superseded by `run`). */
   readonly scheduler: Scheduler;
   /** The dedicated live worker (RENEWAL-1.0 §10.2 point 1, §10.7): one warm worker at P0. */
@@ -73,9 +77,13 @@ export class SimPool {
     size = poolSize(globalThis.navigator?.hardwareConcurrency),
     private readonly spawn: () => Worker = spawnWorker,
   ) {
-    this.size = size;
     this.scheduler = new Scheduler(size, spawn);
     this.live = new Scheduler(1, spawn);
+  }
+
+  /** Batch workers in use (the live and replay workers not counted). */
+  get size(): number {
+    return this.scheduler.size;
   }
 
   get running(): boolean {
