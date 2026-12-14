@@ -12,7 +12,7 @@ import {
 import { decodeResultQuery, encodeResult, reproduceHash } from '../src/share/result-codec';
 import { defaultConfig, type ScenarioConfig } from '../src/sim/config';
 import { FREE_MODEL_VERSION, defaultFreeConfig } from '../src/sim/free/config';
-import { routeHashChange, routeLink } from '../src/ui/link-route';
+import { linkUnreadable, routeHashChange, routeLink } from '../src/ui/link-route';
 import {
   withBuffSwitch,
   withFlightMode,
@@ -230,13 +230,6 @@ const FIXTURES: readonly Fixture[] = [
     check: false,
   },
   {
-    name: 'malformed settings payload (opens the defaults, as before)',
-    tail: '#s=%%',
-    mode: 'classic',
-    config: defaultConfig(),
-    check: false,
-  },
-  {
     name: 'settings code in the fragment (TVT3-)',
     tail: `#TVT3-${OLD_FREE.defaults}`,
     mode: 'classic',
@@ -395,8 +388,8 @@ describe('Simple mode on the play page (#146)', () => {
     }
   });
 
-  it('keeps malformed payloads and settings codes in the fragment on the classic defaults', () => {
-    for (const hash of ['#s=%%', `#TVT3-${OLD_FREE.defaults}`, '#tvt2-x']) {
+  it('keeps settings codes in the fragment on the classic defaults', () => {
+    for (const hash of [`#TVT3-${OLD_FREE.defaults}`, '#tvt2-x']) {
       const r = routeLink(hash, '');
       expect(r.mode).toBe('classic');
       expect(r.config).toEqual(defaultConfig());
@@ -595,8 +588,8 @@ describe('a link pasted into an open play page (hashchange, #154 review)', () =>
     });
     expect(routeHashChange(V2_HASH, '')).toEqual({ mode: 'classic', config: V2_CONFIG });
     expect(routeHashChange(`#s=${V1}`, '')).toEqual({ mode: 'classic', config: decodeConfig(V1) });
-    // A malformed payload opened the classic defaults before, and still does.
-    expect(routeHashChange('#s=%%', '')).toEqual({ mode: 'classic', config: defaultConfig() });
+    // A payload the page cannot read opens the Simple defaults, as on load (#345).
+    expect(routeHashChange('#s=%%', '')).toEqual({ mode: 'simple', config: defaultSimpleConfig() });
   });
 
   it.each(['', '#', '#main', '#faq', '#chk=x', DEFAULT_REPRO, `#TVT3-${OLD_FREE.defaults}`])(
@@ -642,6 +635,60 @@ describe('the classic address at the defaults (#158 review)', () => {
     for (const c of configs) {
       expect(classicHashFromConfig(c)).toBe(hashFromConfig(c));
       expect(classicHashFromConfig(c)).not.toBe('');
+    }
+  });
+});
+
+describe('links whose settings cannot be read (#345, audit F-20)', () => {
+  const UNREADABLE: [string, string][] = [
+    ['not base64url', '#s=@@@notbase64'],
+    ['percent signs', '#s=%%'],
+    ['an empty payload', '#s='],
+    ['base64url of text that is not JSON', `#s=${btoa('hello').replace(/=+$/, '')}`],
+    ['a JSON array', `#s=${b64([1, 2])}`],
+    [
+      'a free side with an unknown species',
+      `#s=${b64({ v: 3, m: 'free', a: { sp: 'dragon', n: 2 } })}`,
+    ],
+    ['the free marker under v1', `#s=${b64({ v: 1, m: 'free', a: { sp: 'lion', n: 3 } })}`],
+    ['a v2 classic link with an unknown heavy species', `#s=${b64({ v: 2, heavy: 'dragon' })}`],
+    ['a v2 classic link with an unknown pack species', `#s=${b64({ v: 2, pack: 'dragon' })}`],
+    ['an unreadable payload with a check', `#s=@@@&chk=x`],
+  ];
+
+  it.each(UNREADABLE)('opens %s at the Simple defaults with a note', (_name, hash) => {
+    expect(linkUnreadable(hash)).toBe(true);
+    for (const search of ['', '?tour=1']) {
+      expect(routeLink(hash, search)).toEqual({
+        mode: 'simple',
+        config: defaultSimpleConfig(),
+        check: null,
+        unreadable: true,
+      });
+    }
+    expect(routeHashChange(hash, '')).toEqual({ mode: 'simple', config: defaultSimpleConfig() });
+  });
+
+  it('reads every valid old and current link as before', () => {
+    const readable = [
+      '',
+      '#main',
+      '#chk=x',
+      `#TVT3-${OLD_FREE.defaults}`,
+      `#s=${V1}`,
+      V2_HASH,
+      `#s=${NEWER}`,
+      hashFromFreeConfig(defaultFreeConfig()),
+      hashFromFreeConfig(defaultSimpleConfig(), { simple: true }),
+      // v1 links had no species keys: the decoder drops them, as it always did.
+      `#s=${b64({ v: 1, heavy: 'dragon' })}`,
+      // A newer model may add species: its link keeps its own note (ADR-0008 §6).
+      `#s=${b64({ v: 3, m: 'free', mv: FREE_MODEL_VERSION + 1, a: { sp: 'dragon', n: 3 } })}`,
+    ];
+    for (const hash of readable) {
+      expect(linkUnreadable(hash), hash).toBe(false);
+      const route = routeLink(hash, '');
+      expect('unreadable' in route, hash).toBe(false);
     }
   });
 });

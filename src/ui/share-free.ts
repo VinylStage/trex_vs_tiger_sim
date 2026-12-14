@@ -290,7 +290,7 @@ export function freeLiveFromObject(
 }
 
 /** Decoded payload object, or null for anything malformed. */
-function parsePayloadObject(payload: string): unknown {
+export function parsePayloadObject(payload: string): unknown {
   if (payload.length === 0 || payload.length > MAX_SHARE_LENGTH) return null;
   if (!/^[A-Za-z0-9_-]*$/.test(payload)) return null;
   try {
