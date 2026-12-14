@@ -407,7 +407,7 @@ export const en: Dictionary = {
   'lobby.lead':
     'Pick the species and how many of each, press Run, and your browser plays the battle hundreds of times to show win chances and a replay.',
   'lobby.play': 'Start the simulator',
-  'lobby.note': 'Free · nothing to install · everything runs in your browser',
+  'lobby.note': 'Free, with nothing to install. Everything runs in your browser.',
   'play.documentTitle': 'Run the simulator – T-Rex vs Tiger',
 
   'intro.title': 'What is the T-Rex vs Tiger Simulator?',

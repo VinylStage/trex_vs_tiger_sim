@@ -152,6 +152,17 @@ describe('patch notes data', () => {
     expect(hits).toEqual([]);
   });
 
+  it('uses no emoji in titles, bullets or category headings (#350, audit F-29)', () => {
+    const emoji = /\p{Extended_Pictographic}/u;
+    const hits = allTexts()
+      .filter((t) => emoji.test(t.text))
+      .map((t) => `${t.where} (${t.lang})`);
+    for (const lang of LANGS)
+      for (const [cat, label] of Object.entries(CATEGORY_LABELS[lang]))
+        if (emoji.test(label)) hits.push(`category ${cat} (${lang})`);
+    expect(hits).toEqual([]);
+  });
+
   it('still recognises the words it rejects', () => {
     for (const s of ['죽은 호랑이', '사망', '피가 났다', '학살', 'a dead tiger', 'bloody', 'gore'])
       expect(forbiddenIn(s), s).not.toBeNull();

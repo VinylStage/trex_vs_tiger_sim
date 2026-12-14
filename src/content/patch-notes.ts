@@ -16,23 +16,23 @@ import type { Lang } from '../i18n/lang.ts';
 export const PATCH_CATEGORIES = ['new', 'improved', 'fixed', 'security', 'a11y', 'known'] as const;
 export type PatchCategory = (typeof PATCH_CATEGORIES)[number];
 
-/** Heading of each bullet group: an emoji and a word. */
+/** Heading of each bullet group, plain words (no emoji since #350, audit F-29). */
 export const CATEGORY_LABELS: Readonly<Record<Lang, Readonly<Record<PatchCategory, string>>>> = {
   ko: {
-    new: '✨ 새 기능',
-    improved: '🛠 개선',
-    fixed: '🐛 버그 수정',
-    security: '🔒 보안',
-    a11y: '♿ 접근성',
-    known: '⚠️ 알려진 이슈',
+    new: '새 기능',
+    improved: '개선',
+    fixed: '버그 수정',
+    security: '보안',
+    a11y: '접근성',
+    known: '알려진 이슈',
   },
   en: {
-    new: '✨ New',
-    improved: '🛠 Improvements',
-    fixed: '🐛 Bug fixes',
-    security: '🔒 Security',
-    a11y: '♿ Accessibility',
-    known: '⚠️ Known issues',
+    new: 'New',
+    improved: 'Improvements',
+    fixed: 'Bug fixes',
+    security: 'Security',
+    a11y: 'Accessibility',
+    known: 'Known issues',
   },
 };
 
@@ -62,8 +62,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.33',
     date: '2026-12-14',
     title: {
-      ko: '사이트가 어두운 경기장으로 바뀌었어요, 티라노와 호랑이 그림도 생겼어요 🦖',
-      en: 'The site moves into a dark arena, with a T. rex and a tiger on the front page 🦖',
+      ko: '사이트가 어두운 경기장으로 바뀌었어요, 티라노와 호랑이 그림도 생겼어요',
+      en: 'The site moves into a dark arena, with a T. rex and a tiger on the front page',
     },
     prs: [302, 304],
     items: [
@@ -91,8 +91,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.32',
     date: '2026-12-11',
     title: {
-      ko: '동물 최강전이 열렸어요, 토너먼트로 최강 동물을 가려요 🏆',
-      en: 'The Animal Cup is open: a tournament to crown the strongest animal 🏆',
+      ko: '동물 최강전이 열렸어요, 토너먼트로 최강 동물을 가려요',
+      en: 'The Animal Cup is open: a tournament to crown the strongest animal',
     },
     prs: [273, 280, 281, 282, 283, 284],
     items: [
@@ -126,8 +126,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.31',
     date: '2026-11-30',
     title: {
-      ko: '동물마다 얼굴이 생기고, 초식동물 무리가 서로를 지켜요 🐘',
-      en: 'Every animal gets a face, and herds now stand up for each other 🐘',
+      ko: '동물마다 얼굴이 생기고, 초식동물 무리가 서로를 지켜요',
+      en: 'Every animal gets a face, and herds now stand up for each other',
     },
     prs: [268, 265, 260, 267],
     items: [
@@ -161,8 +161,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.30',
     date: '2026-11-19',
     title: {
-      ko: '결과 화면이 덜컹거리지 않아요 📐',
-      en: 'Results no longer jump around 📐',
+      ko: '결과 화면이 덜컹거리지 않아요',
+      en: 'Results no longer jump around',
     },
     prs: [253, 255, 257, 250],
     items: [
@@ -190,8 +190,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.29',
     date: '2026-11-19',
     title: {
-      ko: '도망치는 상대도 끝까지 따라잡아요 🐾',
-      en: 'Chasers now catch a retreating rival 🐾',
+      ko: '도망치는 상대도 끝까지 따라잡아요',
+      en: 'Chasers now catch a retreating rival',
     },
     prs: [248, 243, 245, 247],
     items: [
@@ -225,8 +225,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.28',
     date: '2026-11-18',
     title: {
-      ko: '도망친 동물은 끝까지 도망가요, 그리고 실시간 대결 모드 🏃',
-      en: 'Runners now run all the way out, plus a live battle mode 🏃',
+      ko: '도망친 동물은 끝까지 도망가요, 그리고 실시간 대결 모드',
+      en: 'Runners now run all the way out, plus a live battle mode',
     },
     prs: [240, 238, 236, 234, 231, 235, 232],
     items: [
@@ -266,8 +266,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.27',
     date: '2026-11-16',
     title: {
-      ko: '어느 브라우저에서나 같은 결과, 그리고 현실 모드 🧭',
-      en: 'Same result in every browser, plus a realistic mode 🧭',
+      ko: '어느 브라우저에서나 같은 결과, 그리고 현실 모드',
+      en: 'Same result in every browser, plus a realistic mode',
     },
     prs: [225, 221, 223],
     items: [
@@ -295,8 +295,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.26',
     date: '2026-11-05',
     title: {
-      ko: '코뿔소, 스피노사우루스, 트리케라톱스가 합류했어요 🦏',
-      en: 'The rhino, Spinosaurus and Triceratops join in 🦏',
+      ko: '코뿔소, 스피노사우루스, 트리케라톱스가 합류했어요',
+      en: 'The rhino, Spinosaurus and Triceratops join in',
     },
     prs: [215, 217, 218],
     items: [
@@ -324,8 +324,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.25',
     date: '2026-11-05',
     title: {
-      ko: '하마와 랩터 무리가 왔어요 🦛',
-      en: 'The hippo and the raptor pack arrive 🦛',
+      ko: '하마와 랩터 무리가 왔어요',
+      en: 'The hippo and the raptor pack arrive',
     },
     prs: [209, 213, 205],
     items: [
@@ -353,8 +353,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.24',
     date: '2026-11-04',
     title: {
-      ko: '실시간 카드를 위한 엔진 정비 🔧',
-      en: 'Engine work for live cards 🔧',
+      ko: '실시간 카드를 위한 엔진 정비',
+      en: 'Engine work for live cards',
     },
     prs: [201, 200],
     items: [
@@ -376,8 +376,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.23',
     date: '2026-11-02',
     title: {
-      ko: '북극곰이 얼음을 깨고 왔어요 🐻‍❄️',
-      en: 'A polar bear breaks the ice 🐻‍❄️',
+      ko: '북극곰이 얼음을 깨고 왔어요',
+      en: 'A polar bear breaks the ice',
     },
     prs: [198, 192, 193, 195],
     items: [
@@ -399,8 +399,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.22',
     date: '2026-10-28',
     title: {
-      ko: '동물 도감이 열렸어요 🗂',
-      en: 'The species guide is open 🗂',
+      ko: '동물 도감이 열렸어요',
+      en: 'The species guide is open',
     },
     prs: [163],
     items: [
@@ -428,8 +428,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.21',
     date: '2026-10-28',
     title: {
-      ko: '친절한 안내서가 왔어요 📖',
-      en: 'A proper manual 📖',
+      ko: '친절한 안내서가 왔어요',
+      en: 'A proper manual',
     },
     prs: [159],
     items: [
@@ -457,8 +457,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.20',
     date: '2026-10-28',
     title: {
-      ko: '보낸 그대로 열려요 📮',
-      en: 'Opens just the way you sent it 📮',
+      ko: '보낸 그대로 열려요',
+      en: 'Opens just the way you sent it',
     },
     prs: [155],
     items: [
@@ -486,8 +486,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.19',
     date: '2026-10-27',
     title: {
-      ko: '버튼 하나면 충분해요 🎯',
-      en: 'One button is enough 🎯',
+      ko: '버튼 하나면 충분해요',
+      en: 'One button is enough',
     },
     prs: [151],
     items: [
@@ -515,8 +515,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.18',
     date: '2026-10-27',
     title: {
-      ko: '입구가 생겼어요 🚪',
-      en: 'A front door 🚪',
+      ko: '입구가 생겼어요',
+      en: 'A front door',
     },
     prs: [143],
     items: [
@@ -544,8 +544,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.17',
     date: '2026-10-27',
     title: {
-      ko: '도망친 녀석은 따로 셉니다 🏃',
-      en: 'Counting the ones who ran 🏃',
+      ko: '도망친 녀석은 따로 셉니다',
+      en: 'Counting the ones who ran',
     },
     prs: [132, 133, 134, 139],
     items: [
@@ -579,8 +579,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.16',
     date: '2026-10-26',
     title: {
-      ko: '방송 켠 채로 다시 보기 🎥',
-      en: 'Replays that keep up with your stream 🎥',
+      ko: '방송 켠 채로 다시 보기',
+      en: 'Replays that keep up with your stream',
     },
     prs: [116, 120],
     items: [
@@ -614,8 +614,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.15',
     date: '2026-10-26',
     title: {
-      ko: '자유 대결도 다시 보기 ⏪',
-      en: 'Free matches get a rewind button ⏪',
+      ko: '자유 대결도 다시 보기',
+      en: 'Free matches get a rewind button',
     },
     prs: [110, 112],
     items: [
@@ -649,8 +649,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.14',
     date: '2026-10-23',
     title: {
-      ko: '필요할 때만 꺼내 쓰기 🎒',
-      en: 'Packed light, unpacked on demand 🎒',
+      ko: '필요할 때만 꺼내 쓰기',
+      en: 'Packed light, unpacked on demand',
     },
     prs: [106],
     items: [
@@ -672,8 +672,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.13',
     date: '2026-10-23',
     title: {
-      ko: '자유 대결 결과, 이제 자랑하세요 📣',
-      en: 'Free-match results, now made for bragging 📣',
+      ko: '자유 대결 결과, 이제 자랑하세요',
+      en: 'Free-match results, now made for bragging',
     },
     prs: [102, 104],
     items: [
@@ -707,8 +707,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.12',
     date: '2026-10-20',
     title: {
-      ko: '뭉치면 강해진다: 무리 버프 등장 🐺',
-      en: 'Stronger together: the pack buff arrives 🐺',
+      ko: '뭉치면 강해진다: 무리 버프 등장',
+      en: 'Stronger together: the pack buff arrives',
     },
     prs: [100],
     items: [
@@ -748,8 +748,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.11',
     date: '2026-10-20',
     title: {
-      ko: '게시판 개장, 그리고 버벅임 퇴치 📜',
-      en: 'A notice board, and no more freezes 📜',
+      ko: '게시판 개장, 그리고 버벅임 퇴치',
+      en: 'A notice board, and no more freezes',
     },
     prs: [95, 96],
     items: [
@@ -782,8 +782,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.10',
     date: '2026-10-20',
     title: {
-      ko: '무대 뒤 점검 주간 🔍',
-      en: 'Backstage maintenance week 🔍',
+      ko: '무대 뒤 점검 주간',
+      en: 'Backstage maintenance week',
     },
     prs: [91, 92],
     items: [
@@ -817,8 +817,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.9',
     date: '2026-10-20',
     title: {
-      ko: '누구든 덤벼라: 자유 대결 개장 🥊',
-      en: 'Anyone vs anyone: Free matchup is open 🥊',
+      ko: '누구든 덤벼라: 자유 대결 개장',
+      en: 'Anyone vs anyone: Free matchup is open',
     },
     prs: [90],
     items: [
@@ -849,8 +849,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.8',
     date: '2026-10-20',
     title: {
-      ko: '모두를 위한 대청소 🧹',
-      en: 'Accessibility spring cleaning 🧹',
+      ko: '모두를 위한 대청소',
+      en: 'Accessibility spring cleaning',
     },
     prs: [88],
     items: [
@@ -883,8 +883,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.7',
     date: '2026-10-20',
     title: {
-      ko: '현관에 자물쇠 세 개 추가 🔐',
-      en: 'Three more locks on the front door 🔐',
+      ko: '현관에 자물쇠 세 개 추가',
+      en: 'Three more locks on the front door',
     },
     prs: [85],
     items: [
@@ -912,8 +912,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.6',
     date: '2026-10-20',
     title: {
-      ko: '무대 뒤에서 새 엔진 시동 ⚙️',
-      en: 'A new engine, idling backstage ⚙️',
+      ko: '무대 뒤에서 새 엔진 시동',
+      en: 'A new engine, idling backstage',
     },
     prs: [83],
     items: [
@@ -944,8 +944,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.5',
     date: '2026-10-20',
     title: {
-      ko: '자유 대결 설계도에 도장 쾅 📐',
-      en: 'Free matchup blueprints, stamped 📐',
+      ko: '자유 대결 설계도에 도장 쾅',
+      en: 'Free matchup blueprints, stamped',
     },
     prs: [77],
     items: [
@@ -971,8 +971,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.4',
     date: '2026-10-20',
     title: {
-      ko: '모든 종에게 같은 이력서 양식 📋',
-      en: 'One résumé template for every species 📋',
+      ko: '모든 종에게 같은 이력서 양식',
+      en: 'One résumé template for every species',
     },
     prs: [75],
     items: [
@@ -999,8 +999,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.3',
     date: '2026-10-20',
     title: {
-      ko: '결과 자랑 타임 📤',
-      en: 'Show-off time 📤',
+      ko: '결과 자랑 타임',
+      en: 'Show-off time',
     },
     prs: [56],
     items: [
@@ -1036,8 +1036,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.2',
     date: '2026-10-20',
     title: {
-      ko: '매머드와 호모 에렉투스 입장 🦣',
-      en: 'Enter the mammoth (and Homo erectus) 🦣',
+      ko: '매머드와 호모 에렉투스 입장',
+      en: 'Enter the mammoth (and Homo erectus)',
     },
     prs: [54],
     items: [
@@ -1068,8 +1068,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.1',
     date: '2026-10-20',
     title: {
-      ko: '더 빠르게, 더 또렷하게 ⚡',
-      en: 'Faster, clearer, comfier ⚡',
+      ko: '더 빠르게, 더 또렷하게',
+      en: 'Faster, clearer, comfier',
     },
     prs: [52],
     items: [
@@ -1105,8 +1105,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.2.0',
     date: '2026-10-20',
     title: {
-      ko: '한 페이지에서 사이트로 이사 🏗',
-      en: 'Moving from one page to a whole site 🏗',
+      ko: '한 페이지에서 사이트로 이사',
+      en: 'Moving from one page to a whole site',
     },
     prs: [32, 34, 37, 38, 39, 41, 43, 44, 45, 48],
     items: [
@@ -1152,8 +1152,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     version: '0.1.0',
     date: '2026-10-19',
     title: {
-      ko: '첫 출근했습니다 🎉',
-      en: 'Hello, world (of Monte Carlo) 🎉',
+      ko: '첫 출근했습니다',
+      en: 'Hello, world (of Monte Carlo)',
     },
     prs: [8, 11, 15],
     items: [
