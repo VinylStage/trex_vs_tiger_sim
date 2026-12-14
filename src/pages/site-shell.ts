@@ -9,7 +9,7 @@ import { NAV_GROUPS, NAV_LABEL_KEYS, pagePath, type NavGroup, type PageId } from
  */
 
 /**
- * The header logo of every page: the original icon the owner chose (docs/BRANDING.md#assets).
+ * The header logo of every page: the large brand mark (docs/BRANDING.md#assets).
  * The app header shows it at 40 px, the content-page header at 32 px; `alt` is empty because the
  * brand text or the app title sits next to it.
  */

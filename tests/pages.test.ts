@@ -1550,6 +1550,48 @@ describe('public/site.webmanifest', () => {
       expect(m[k], k).not.toMatch(/\b(the|and|on|in|your)\b/i);
     }
   });
+
+  it('uses the arena background as its splash and theme colour (#301)', () => {
+    const m = JSON.parse(read('public/site.webmanifest')) as Record<string, string>;
+    const bg = /--bg:\s*(#[0-9a-f]{6});/i.exec(read('src/ui/styles.css'))?.[1];
+    expect(bg).toBe('#0d0f16');
+    expect(m['background_color']).toBe(bg);
+    expect(m['theme_color']).toBe(bg);
+  });
+});
+
+describe('brand mark (#301)', () => {
+  type Mark = {
+    markArt: (trex: string, tiger: string) => unknown;
+    faviconSvg: (art: unknown) => string;
+    headerLogoSvg: (art: unknown) => string;
+  };
+  const load = async (): Promise<{ mark: Mark; art: unknown }> => {
+    const url = new URL('../brand/src/mark.mjs', import.meta.url).href;
+    const mark = (await import(/* @vite-ignore */ url)) as Mark;
+    const art = mark.markArt(read('src/assets/art/trex.svg'), read('src/assets/art/tiger.svg'));
+    return { mark, art };
+  };
+
+  it('ships favicon.svg and header-logo.svg exactly as brand/render.mjs writes them', async () => {
+    const { mark, art } = await load();
+    expect(read('public/favicon.svg')).toBe(mark.faviconSvg(art));
+    expect(read('public/header-logo.svg')).toBe(mark.headerLogoSvg(art));
+  });
+
+  it('draws the lobby art: the T. rex mirrored to face the tiger, no background shapes', () => {
+    for (const f of ['public/favicon.svg', 'public/header-logo.svg']) {
+      const svg = read(f);
+      expect(svg, f).toContain('<g transform="translate(5077 0) scale(-1 1)">');
+      expect(svg, f).not.toMatch(/#adb8d9|#fab59e/i);
+      expect(svg, f).not.toMatch(/<script|href=|<image/i);
+    }
+  });
+
+  it('keeps the small variant in the favicon only', () => {
+    expect(read('public/favicon.svg')).toContain('@media (max-width: 40px)');
+    expect(read('public/header-logo.svg')).not.toContain('@media');
+  });
 });
 
 describe('public/_headers', () => {
