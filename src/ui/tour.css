@@ -39,7 +39,7 @@
 
 .tour-ring {
   position: absolute;
-  border-radius: 10px;
+  border-radius: var(--radius);
   box-shadow:
     0 0 0 2px var(--accent),
     0 0 0 6px rgb(91 139 255 / 0.32);
@@ -78,7 +78,7 @@
 
 .tour-count {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -87,7 +87,7 @@
 .tour-progress {
   flex: 1;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -102,13 +102,13 @@
 }
 
 .tour-title {
-  font-size: 1.05rem;
+  font-size: var(--text-base);
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
 
 .tour-body {
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
@@ -122,7 +122,7 @@
 
 .tour-note {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 

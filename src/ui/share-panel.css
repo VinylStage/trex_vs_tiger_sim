@@ -15,7 +15,7 @@
 }
 
 .xfer-label {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -28,7 +28,7 @@
   background: var(--bg);
   color: var(--fg);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   word-break: break-all;
   resize: vertical;
 }
@@ -48,13 +48,13 @@
 .xfer-error {
   margin: 0;
   color: var(--error-fg);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .xfer-status {
   margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .xfer-preview {
@@ -73,7 +73,7 @@
 .xfer-preview-list {
   margin: 0 0 8px;
   padding-left: 1.2em;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .result-share {
@@ -85,12 +85,12 @@
 }
 
 .result-share-open {
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .result-share-status {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .repro-check {
@@ -99,7 +99,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: var(--surface-2);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 .repro-check[data-outcome='same'],

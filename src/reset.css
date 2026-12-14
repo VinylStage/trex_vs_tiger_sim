@@ -6,6 +6,13 @@
   --track: #e3e2de;
   --accent: #2a78d6;
   --link: #1f62b8;
+  --radius-small: 8px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.85rem;
+  --text-md: 0.9rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,20 +54,20 @@ body {
 
 .reset-title {
   display: grid;
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
   font-weight: 650;
 }
 
 .reset-title [lang='en'] {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   font-weight: 500;
 }
 
 .reset-note {
   max-width: 36rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 
 /*
@@ -68,7 +75,7 @@ body {
  * `visibility` (not opacity) keeps the link out of the tab order until it is shown.
  */
 .reset-fallback {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   visibility: hidden;
   animation: reset-reveal 0s linear 3s forwards;
 }
@@ -111,7 +118,7 @@ body {
 
 .reset-body[lang='en'] {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 
 .reset-warn {
@@ -119,7 +126,7 @@ body {
   max-width: 36rem;
   padding: 10px 12px;
   border: 1px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-weight: 650;
 }
 
@@ -142,7 +149,7 @@ body {
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid var(--muted);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   color: var(--fg);
   text-decoration: none;
 }

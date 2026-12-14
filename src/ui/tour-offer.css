@@ -23,13 +23,13 @@
 }
 
 .tour-offer-title {
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   font-weight: 650;
 }
 
 .tour-offer-body {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .tour-offer-actions {
