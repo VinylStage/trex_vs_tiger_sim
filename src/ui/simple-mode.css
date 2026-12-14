@@ -208,6 +208,12 @@
   overflow-wrap: anywhere;
 }
 
+.simple-end-why {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .simple-breakdown-side {
   border: 1px solid var(--border);
   border-radius: var(--radius-small);

@@ -3,7 +3,7 @@ import { FREE_LIMITS, hasFlightMode, type FreeConfig } from '../sim/free/config'
 import { readyPresets } from '../sim/free/presets';
 import { FREE_SPECIES, FREE_SPECIES_IDS } from '../sim/free/species';
 import { h } from './dom';
-import { endReasonBreakdown } from './end-reason';
+import { endReasonBreakdown, endsMostlyInRout } from './end-reason';
 import { formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
 import { withSideCount, withSideSpecies, type FreeSideIndex } from './free-form-model';
@@ -407,6 +407,10 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
             : t('end.part', { label: t('end.wipeout'), pct: blank }),
         }),
       ),
+      // Why a rout happens, where it decided most runs (#328, audit F-01).
+      ...(agg && endsMostlyInRout(agg.endReasons)
+        ? [h('p', { class: 'simple-end-why', text: t('simple.routWhy') })]
+        : []),
       h('div', { class: 'simple-again simple-value' }, againBtn),
     );
   }

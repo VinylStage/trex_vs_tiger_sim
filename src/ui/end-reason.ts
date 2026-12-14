@@ -26,6 +26,13 @@ export function commonEndReason(counts: EndReasonCounts): EndReasonCode {
   return best as EndReasonCode;
 }
 
+/**
+ * True when rout is the most common way the batch ended: Simple then explains it in one line
+ * under the breakdown, since its note promises no size-based retreat (#328).
+ */
+export const endsMostlyInRout = (counts: EndReasonCounts): boolean =>
+  counts.some((k) => k > 0) && commonEndReason(counts) === EndReason.Rout;
+
 /** Every end reason that occurred, most common first: "All incapacitated 97% · Draw: time limit 3%". */
 export function endReasonBreakdown(counts: EndReasonCounts): string {
   const n = counts.reduce((a, b) => a + b, 0);

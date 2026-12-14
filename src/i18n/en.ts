@@ -693,7 +693,9 @@ export const en: Dictionary = {
   'simple.socialChips':
     'For a group-living species the quick picks stop at {n}; type a larger number in the field.',
   'simple.flightNote':
-    'A thought experiment: every animal fights to the end, however much bigger its opponent. Realistic mode, in which animals back off from a far bigger opponent, is under Advanced.',
+    'No animal backs off just because its opponent is bigger, but one may run when wounds or fallen allies break its morale. Realistic mode, in which animals back off from a far bigger opponent, is under Advanced.',
+  'simple.routWhy':
+    'A run ends in flight when one side’s morale breaks, from wounds or fallen allies, and it runs off the arena.',
   'simple.hiddenEdits':
     'Values changed under Advanced are not used here: a Run in Simple mode uses the defaults for everything except species and counts.',
   'simple.seedNote':
