@@ -264,6 +264,7 @@ export const en: Dictionary = {
     'Precision: with another seed this share would usually land between {lo} and {hi} (95% interval). It reflects only the number of runs, not whether the model’s assumptions are right.',
   'verdict.caveat': 'Educational toy model. Not a prediction of a real fight.',
   'verdict.caveatLink': 'See the model’s assumptions',
+  'verdict.precisionLink': 'How the interval is computed',
   'verdict.basis': '{heavyTeam} vs {packTeam} · {n} runs · seed {seed} · computed in {elapsed}',
 
   'outcome.heavy': '{Heavy} victory',
@@ -741,6 +742,7 @@ export const en: Dictionary = {
     'No animal backs off just because its opponent is bigger, but one may run when wounds or fallen allies break its morale. Realistic mode, in which animals back off from a far bigger opponent, is under Advanced.',
   'simple.routWhy':
     'A run ends in flight when one side’s morale breaks, from wounds or fallen allies, and it runs off the arena.',
+  'simple.routWhyLink': 'See the morale and flight rules',
   'simple.hiddenEdits':
     'Values changed under Advanced are not used here: a Run in Simple mode uses the defaults for everything except species and counts.',
   'simple.seedNote':

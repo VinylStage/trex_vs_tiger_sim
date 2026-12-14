@@ -1,3 +1,4 @@
+import { pagePath } from '../pages/routes';
 import type { FreeAggregate } from '../sim/free/aggregate';
 import { FREE_LIMITS, hasFlightMode, type FreeConfig } from '../sim/free/config';
 import { readyPresets } from '../sim/free/presets';
@@ -585,7 +586,18 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       ),
       // Why a rout happens, where it decided most runs (#328, audit F-01).
       ...(agg && endsMostlyInRout(agg.endReasons)
-        ? [h('p', { class: 'simple-end-why', text: t('simple.routWhy') })]
+        ? [
+            h(
+              'p',
+              { class: 'simple-end-why' },
+              `${t('simple.routWhy')} `,
+              // The model page's account of morale in this model (#348, audit F-26).
+              h('a', {
+                attrs: { href: `${pagePath('model', getLang())}#free-model` },
+                text: t('simple.routWhyLink'),
+              }),
+            ),
+          ]
         : []),
     );
   }

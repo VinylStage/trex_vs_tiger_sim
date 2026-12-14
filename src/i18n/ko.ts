@@ -264,6 +264,7 @@ export const ko = {
     '정밀도: 시드를 바꿔 다시 돌려도 이 비율은 대개 {lo}–{hi} 사이입니다 (95% 구간). 실행 횟수만 반영할 뿐, 모델의 가정이 맞는지는 알려 주지 않습니다.',
   'verdict.caveat': '교육용 장난감 모델입니다. 실제 싸움의 예측이 아닙니다.',
   'verdict.caveatLink': '모델의 가정 보기',
+  'verdict.precisionLink': '구간을 구하는 방법',
   'verdict.basis': '{heavyTeam} vs {packTeam} · {n}회 시뮬레이션 · 시드 {seed} · 계산 {elapsed}',
 
   'outcome.heavy': '{Heavy} 승리',
@@ -735,6 +736,7 @@ export const ko = {
     '몸집 차이만으로 물러나는 동물은 없습니다. 다만 다치거나 동료가 쓰러져 사기가 꺾이면 도망칠 수 있습니다. 훨씬 큰 상대 앞에서 물러나는 현실 모드는 고급 모드에서 고를 수 있습니다.',
   'simple.routWhy':
     '도주로 끝난 판은 다치거나 동료가 쓰러져 사기가 꺾인 쪽이 경기장 밖으로 달아난 경우입니다.',
+  'simple.routWhyLink': '사기와 도주 규칙 보기',
   'simple.hiddenEdits':
     '고급 설정에서 바꾼 값은 간단 모드에서 쓰지 않습니다. 여기서 실행하면 종과 수 말고는 모두 기본값으로 계산합니다.',
   'simple.seedNote':

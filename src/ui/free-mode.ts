@@ -343,7 +343,10 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
   // Verdict header (#172): the two species' character icons, decorative (the verdict names them).
   const verdictHeadEl = h('div', { class: 'verdict-matchup' });
   const verdictEl = h('p', { class: 'verdict' });
-  const precisionEl = h('p', { class: 'verdict-precision' });
+  // The precision line links how the model page computes the 95% interval (#348, audit F-26).
+  const precisionText = h('span', {});
+  const precisionLink = h('a', {});
+  const precisionEl = h('p', { class: 'verdict-precision' }, precisionText, ' ', precisionLink);
   // Rout notice (design §3.2, #42): a rout should read as a rout, not as a bug.
   const routEl = h('p', { class: 'free-rout-notice' });
   routEl.hidden = true;
@@ -1186,7 +1189,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       simple.renderPending(skeleton);
       verdictEl.textContent = t('results.pending');
       // Same text length as the final line, kept invisible: it holds the line's height.
-      precisionEl.textContent = t('verdict.precision', { lo: '00%', hi: '00%' });
+      precisionText.textContent = t('verdict.precision', { lo: '00%', hi: '00%' });
       // The rout notice is only known with the results; its line is held where one can appear.
       routEl.hidden = !routNoticePossible(skeleton);
       routEl.replaceChildren(rout(skeleton, 1, '00%'));
@@ -1215,7 +1218,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
             team: team(c, lead.key === 'a' ? 0 : 1),
           });
     const iv = lead.key === 'a' ? agg.pA : lead.key === 'b' ? agg.pB : agg.pDraw;
-    precisionEl.textContent = t('verdict.precision', {
+    precisionText.textContent = t('verdict.precision', {
       lo: formatBound(iv.lo, agg.n),
       hi: formatBound(iv.hi, agg.n),
     });
@@ -1330,6 +1333,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     caveatLink.textContent = t('verdict.caveatLink');
     caveatLink.href = pagePath('model', getLang());
     caveatEl.replaceChildren(h('span', { text: t('verdict.caveat') }), ' ', caveatLink);
+    precisionLink.textContent = t('verdict.precisionLink');
+    precisionLink.href = `${pagePath('model', getLang())}#statistics`;
     replayTitle.textContent = t('replay.title');
     repBtn.textContent = t('replay.representative');
     randomBtn.textContent = t('replay.random');
