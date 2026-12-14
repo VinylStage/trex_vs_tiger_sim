@@ -55,7 +55,9 @@ export const en: Dictionary = {
   'version.reload': 'Load the latest version (clear cache & storage)',
   'version.confirmTitle': 'Clear cache and storage?',
   'version.confirmBody':
-    'This clears the cache and data this site keeps in your browser, then loads the latest version. The record that you dismissed or finished the tutorial is reset. The current scenario and language live in the URL, so they are kept.',
+    'This clears the cache and data this site keeps in your browser, then loads the latest version. A saved Animal Cup in progress and the record that you dismissed or finished the tutorial are deleted. The current scenario and language live in the URL, so they are kept.',
+  'version.confirmCup':
+    'An Animal Cup in progress is saved in this browser. Clearing deletes it, and the cup starts over.',
   'version.confirm': 'Clear and reload',
   'version.cancel': 'Cancel',
   'version.resetting': 'Clearing…',

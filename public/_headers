@@ -24,6 +24,8 @@
 
 /reset/*
   Cache-Control: no-store
+
+/reset/run/*
   Clear-Site-Data: "cache", "storage"
 
 /r/*

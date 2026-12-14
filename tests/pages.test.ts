@@ -1607,8 +1607,13 @@ describe('public/_headers', () => {
     expect(h['cache-control']).toEqual(['no-cache, no-transform']);
   });
 
-  it('never stores /reset/ and clears cache and storage there, not cookies', () => {
-    const h = headersFor(src, '/reset/');
+  it('never stores /reset/, clears cache and storage only on /reset/run/, not cookies', () => {
+    const ask = headersFor(src, '/reset/');
+    expect(ask['content-security-policy']).toHaveLength(1);
+    expect(ask['cache-control']?.join(', ')).toBe('no-cache, no-transform, no-store');
+    // #333: /reset/ only asks; opening it must not clear anything.
+    expect(ask['clear-site-data']).toBeUndefined();
+    const h = headersFor(src, '/reset/run/');
     expect(h['content-security-policy']).toHaveLength(1);
     expect(h['cache-control']?.join(', ')).toBe('no-cache, no-transform, no-store');
     expect(h['clear-site-data']).toEqual(['"cache", "storage"']);

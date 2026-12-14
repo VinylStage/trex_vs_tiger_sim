@@ -5,7 +5,7 @@
 > - 헤더의 배지가 지금 실행 중인 릴리스 버전(`v0.1.0`)과 상태(**확인 중 / 최신 / 새 버전 / 새 빌드 / 변경됨 / 확인 불가**)를 보여 줍니다. 상태 문구는 고정된 짧은 목록이라 배지 폭이 바뀌지 않고(레이아웃 이동 없음), 배포된 버전 번호는 배너·대화상자와 스크린 리더용 텍스트에 나옵니다. 모든 페이지의 정적 푸터에 릴리스 노트 링크가 있고, 앱은 그 자리에 `버전 v0.1.0 (커밋 7자리)`를, 안내 페이지는 `버전 v0.1.0`을 채웁니다.
 > - 버전은 빌드 시점에 `package.json`의 `version`(release-please가 올림)과 커밋 SHA(`CF_PAGES_COMMIT_SHA`, 없으면 `git rev-parse HEAD`)에서 가져와 번들에 넣고, 같은 내용을 `dist/version.json`으로도 내보냅니다.
 > - 페이지는 로드 직후, 탭이 다시 보일 때(10분 간격 제한), 보이는 동안 30분마다 `/version.json`을 `no-store`로 받아 자기 버전과 비교합니다. 버전이 더 높거나, 버전이 같아도 커밋이 다르면 새 배포로 봅니다.
-> - 새 배포가 있으면 화면 아래쪽에 고정 배너가 뜹니다(넓은 화면은 오른쪽 아래, 좁은 화면은 실행 버튼 막대 바로 위). 레이아웃을 밀지 않고, 헤더를 가리지 않으며, 배너가 떠 있는 동안 포커스된 요소는 배너 위로 스크롤되고, Esc로 닫을 수 있습니다. 배지를 누르면 버전 정보 대화상자가 열립니다. **최신 버전 불러오기 (캐시·저장소 초기화)** 를 확인하면 Cache Storage, 서비스 워커, localStorage, sessionStorage, 이 호스트의 JS 쿠키를 지운 뒤 `/reset/`으로 이동합니다. `/reset/` 응답의 `Clear-Site-Data: "cache", "storage"` 헤더가 브라우저 캐시와 저장소를 한 번 더 비우고, 페이지는 `/play/?_r=<시각>`(영어판에서 시작했다면 `/en/play/?_r=<시각>`)으로 새로 불러옵니다. 시나리오(URL `#s=`)와 언어(URL 경로)는 유지됩니다.
+> - 새 배포가 있으면 화면 아래쪽에 고정 배너가 뜹니다(넓은 화면은 오른쪽 아래, 좁은 화면은 실행 버튼 막대 바로 위). 레이아웃을 밀지 않고, 헤더를 가리지 않으며, 배너가 떠 있는 동안 포커스된 요소는 배너 위로 스크롤되고, Esc로 닫을 수 있습니다. 배지를 누르면 버전 정보 대화상자가 열립니다. **최신 버전 불러오기 (캐시·저장소 초기화)** 를 확인하면 Cache Storage, 서비스 워커, localStorage, sessionStorage, 이 호스트의 JS 쿠키를 지운 뒤 `/reset/run/`으로 이동합니다. 확인창은 진행 중인 동물 최강전도 지워진다고 알리고, 저장된 대회가 있으면 따로 한 줄로 경고합니다(#333). `/reset/run/` 응답의 `Clear-Site-Data: "cache", "storage"` 헤더가 브라우저 캐시와 저장소를 한 번 더 비우고, 페이지는 `/play/?_r=<시각>`(영어판에서 시작했다면 `/en/play/?_r=<시각>`)으로 새로 불러옵니다. 시나리오(URL `#s=`)와 언어(URL 경로)는 유지됩니다.
 > - 튜토리얼 안내 기록(`trexsim.tour`)은 초기화됩니다(확인 문구에 안내). 언어는 저장하지 않고 URL로 정하므로 그대로입니다.
 > - `Clear-Site-Data`에 `"cookies"`는 **넣지 않습니다.** 명세와 MDN에 따르면 이 지시어는 응답 출처의 **등록 도메인 전체**(`vinylims.com`과 모든 `*.vinylims.com` 하위 도메인)의 쿠키를 지우므로, 소유자의 다른 사이트 로그인까지 끊을 수 있습니다. 대신 JS로 이 호스트의 쿠키만 만료시킵니다(HttpOnly 쿠키는 JS로 지울 수 없음).
 
@@ -28,14 +28,14 @@
 
 ## What the visitor sees
 
-| Element           | Where                                   | Content                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version badge     | Header, right of the title              | `v0.1.0` and a status: **확인 중 / Checking**, **최신 / Latest**, **새 버전 / New version**, **새 빌드 / New build** (same version, newer commit), **변경됨 / Changed** (lower version, e.g. a rollback), **확인 불가 / Can't check**. Screen readers also hear the deployed version ("새 버전 v0.2.0")                                                   |
-| Version dialog    | Opens from the badge (modal `<dialog>`) | Current version + short SHA, build time, latest deployed version, last check time, **패치노트 보기 / Patch notes** (the running version's card on [/patch-notes/](PAGES.md#patch-notes)), link to the [release notes](https://github.com/VinylStage/trex_vs_tiger_sim/releases), **다시 확인 / Check again**, **최신 버전 불러오기 (캐시·저장소 초기화)** |
-| Update banner     | Fixed to the bottom edge (see below)    | "새 버전이 배포되었습니다: v0.2.0" with **바뀐 점 보기 / What’s new** (the deployed version’s patch notes card), **업데이트** (opens the dialog at the confirmation step) and **나중에** (hides it for this deployment); Esc also hides it                                                                                                                |
-| Post-reset notice | Same place as the banner, 6 s           | "최신 버전을 불러왔습니다 (v0.2.0)." with **닫기**                                                                                                                                                                                                                                                                                                        |
-| Footer            | Static footer of every page             | `버전 v0.1.0 (21c02f5)` in the app, `버전 v0.1.0` on the content pages; a static link to the release notes whose number is filled in by script (see [below](#footer-version))                                                                                                                                                                             |
-| `/reset/` page    | Shown for about half a second           | "업데이트 중… / Updating…" with a spinner, then the app reloads                                                                                                                                                                                                                                                                                           |
+| Element            | Where                                   | Content                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version badge      | Header, right of the title              | `v0.1.0` and a status: **확인 중 / Checking**, **최신 / Latest**, **새 버전 / New version**, **새 빌드 / New build** (same version, newer commit), **변경됨 / Changed** (lower version, e.g. a rollback), **확인 불가 / Can't check**. Screen readers also hear the deployed version ("새 버전 v0.2.0")                                                   |
+| Version dialog     | Opens from the badge (modal `<dialog>`) | Current version + short SHA, build time, latest deployed version, last check time, **패치노트 보기 / Patch notes** (the running version's card on [/patch-notes/](PAGES.md#patch-notes)), link to the [release notes](https://github.com/VinylStage/trex_vs_tiger_sim/releases), **다시 확인 / Check again**, **최신 버전 불러오기 (캐시·저장소 초기화)** |
+| Update banner      | Fixed to the bottom edge (see below)    | "새 버전이 배포되었습니다: v0.2.0" with **바뀐 점 보기 / What’s new** (the deployed version’s patch notes card), **업데이트** (opens the dialog at the confirmation step) and **나중에** (hides it for this deployment); Esc also hides it                                                                                                                |
+| Post-reset notice  | Same place as the banner, 6 s           | "최신 버전을 불러왔습니다 (v0.2.0)." with **닫기**                                                                                                                                                                                                                                                                                                        |
+| Footer             | Static footer of every page             | `버전 v0.1.0 (21c02f5)` in the app, `버전 v0.1.0` on the content pages; a static link to the release notes whose number is filled in by script (see [below](#footer-version))                                                                                                                                                                             |
+| `/reset/run/` page | Shown for about half a second           | "업데이트 중… / Updating…" with a spinner, then the app reloads                                                                                                                                                                                                                                                                                           |
 
 Design notes:
 
@@ -99,7 +99,7 @@ The link exists without JavaScript, so crawlers and no-JS visitors can reach the
 - The constants are Vite `define` replacements; their TypeScript declarations are in `src/env.d.ts`.
 - `npm run dev` serves the same JSON at `/version.json` from a dev-server middleware, so the badge reads "최신" in development as well.
 - `vite.config.ts` uses `node:child_process`, `node:fs`, `node:process` and `node:url`, so `@types/node` is a dev dependency, pinned to `~24.x` to match `.node-version`. It is a type package only; the runtime bundle still has zero dependencies ([ADR-0004](adr/0004-no-runtime-dependencies.md)).
-- `reset/index.html` is a second HTML entry. Vite 8 names the option `build.rolldownOptions.input` (`build.rollupOptions` is its deprecated alias). The entry keys are `index`, `en` (the English app, same `src/main.ts`), `reset` and the content pages. Because `index` and `en` share the app module, the bundler emits it as a shared chunk named after `src/main.ts` (`assets/main-<hash>.js` / `.css`); the name may change. Code shared by both entries (`version-model.ts`, `site-data.ts`) lands in a small common chunk.
+- `reset/index.html` (the confirmation, #333) and `reset/run/index.html` (the clearing page) are HTML entries. Vite 8 names the option `build.rolldownOptions.input` (`build.rollupOptions` is its deprecated alias). The entry keys are `index`, `en` (the English app, same `src/main.ts`), `reset`, `reset-run` and the content pages. Because `index` and `en` share the app module, the bundler emits it as a shared chunk named after `src/main.ts` (`assets/main-<hash>.js` / `.css`); the name may change. Code shared by both entries (`version-model.ts`, `site-data.ts`) lands in a small common chunk.
 
 ## How a release-please version reaches the page
 
@@ -149,13 +149,13 @@ sequenceDiagram
     actor Visitor
     participant Page as App page
     participant CDN as Cloudflare Pages
-    participant Reset as /reset/ page
+    participant Reset as /reset/run/ page
     Visitor->>Page: 최신 버전 불러오기 → 초기화하고 불러오기
     Page->>Page: delete every Cache Storage entry (caches.keys)
     Page->>Page: unregister service workers
     Page->>Page: localStorage.clear(), sessionStorage.clear()
     Page->>Page: expire this host's JS-visible cookies
-    Page->>CDN: location.replace("/reset/?from=0.1.0[&to=/en/play/]#s=…")
+    Page->>CDN: location.replace("/reset/run/?from=0.1.0[&to=/en/play/]#s=…")
     CDN-->>Reset: HTML + Clear-Site-Data: "cache", "storage"
     Note over Reset: the browser clears the origin's HTTP cache and storage<br/>before the page runs (where supported)
     Reset->>Reset: repeat the JS clean-up, show "업데이트 중…" ≥ 0.4 s
@@ -164,11 +164,11 @@ sequenceDiagram
     Page->>Page: drop _r from the URL, show "최신 버전을 불러왔습니다"
 ```
 
-- **Confirmation.** The action asks first, inside the dialog, and says that the tutorial record (`trexsim.tour` in `localStorage`, the only key the site writes; the v0.1.0 key `trexsim.lang` is deleted on every load, `src/pages/legacy-storage.ts`) is reset. The scenario and the language are kept: the scenario lives in the URL fragment (`#s=…`), which both redirects carry along, and the language is the URL path.
+- **Confirmation.** The action asks first, inside the dialog, and says what is deleted: a saved Animal Cup in progress (`trexsim.cup`, docs/CUP.md §6) and the tutorial record (`trexsim.tour`); the v0.1.0 key `trexsim.lang` is deleted on every load, `src/pages/legacy-storage.ts`. When a cup is saved (`hasSavedCup()` in `src/ui/site-data.ts`), the dialog adds a bold line saying so (#333). The confirmed dialog goes straight to `/reset/run/`, so it asks only once. The scenario and the language are kept: the scenario lives in the URL fragment (`#s=…`), which both redirects carry along, and the language is the URL path.
 - **Language round-trip.** The app passes its play page path to `resetUrl()`; from the English app the reset URL gets `&to=%2Fen%2Fplay%2F`. `src/reset.ts` reads it with `returnPathFromSearch()`, which accepts only `/play/` and `/en/play/`, plus the lobbies `/` and `/en/` that a tab of a build before #142 names; those two map to `/play/` and `/en/play/`, so the reload lands in the app (which drops `?_r=`) rather than on the lobby. Anything else falls back to `/play/`, so the parameter cannot redirect off-site. `reloadUrl()` sends the visitor back to `/en/play/?_r=…#s=…`.
 - **`location.replace`** is used for both hops, so Back does not return to the old page or to `/reset/`.
 - **`?_r=<timestamp>`** gives `index.html` a URL that no cache has seen. `index.html` is already `no-cache`, and assets are content-hashed, so this is a belt-and-braces measure for intermediaries and for Chrome's partial `"cache"` support (see below). The app removes `_r` with `history.replaceState` right away, so shared links stay clean; other query parameters are kept.
-- **Opening `/reset/` directly** works too: it is a support link that fixes a stuck client (`https://trex-vs-tiger.vinylims.com/reset/`). The page repeats the JavaScript clean-up for browsers without `Clear-Site-Data`.
+- **Opening `/reset/` directly** asks first (#333): it is the support link that fixes a stuck client (`https://trex-vs-tiger.vinylims.com/reset/`), and until #333 it cleared on load, so a mistyped or shared link deleted a saved cup without warning. The page sends no `Clear-Site-Data`; it lists what is deleted, warns when a cup is saved, and offers **초기화하고 불러오기 · Clear and reload** (to `/reset/run/` with the same query string and fragment, `resetRunUrl()`) and **돌아가기 · Go back** (to the app it names, nothing cleared, `resetCancelUrl()`). Without JavaScript the links are plain `/reset/run/` and `/`. `/reset/run/` repeats the JavaScript clean-up for browsers without `Clear-Site-Data`. A tab of an older build still sends its confirmed reset to `/reset/` after clearing storage itself; it gets the question once more, which costs one click and clears nothing by surprise.
 - **Fallback link.** If the hand-off has not happened after 3 s (also without JavaScript), the reset page shows a "Continue" link. It is revealed with a CSS animation of `visibility`, not `opacity`, so it stays out of the tab order while it is invisible. `src/reset.ts` points it at the same `/play/?_r=<ms>#s=…` (or `/en/play/…`) URL as the automatic hand-off, so it keeps the scenario too; without JavaScript it is a plain `/`, since HTML alone cannot carry the current fragment. Its colour (`--link` in `src/reset.css`, `#1f62b8` light) is 5.56:1 on the light background and 5.07:1 on the dark one.
 - Every async step has a 5 s ceiling, so an unresponsive browser API cannot strand the visitor.
 
@@ -182,6 +182,8 @@ sequenceDiagram
 
 /reset/*
   Cache-Control: no-store
+
+/reset/run/*
   Clear-Site-Data: "cache", "storage"
 ```
 
@@ -192,9 +194,9 @@ The site-wide `/*/` rule ([DEPLOYMENT.md](DEPLOYMENT.md)) also matches `/reset/`
 | `/version.json` | `Cache-Control: no-store`             | Neither the browser nor any intermediary may keep a copy; every check sees the current deployment. The client also sends `cache: 'no-store'`.                                                                                                                   |
 | `/reset/*`      | `Cache-Control: no-store`             | The reset page must always come from the network, otherwise the browser would not see the `Clear-Site-Data` header again.                                                                                                                                       |
 | `/*/`           | `no-transform`                        | `/reset/` is HTML. On the custom domain, Bot Fight Mode would otherwise inject its inline JavaScript Detections script, which the strict CSP blocks ([DEPLOYMENT.md](DEPLOYMENT.md#bot-fight-mode-and-javascript-detections)).                                  |
-| `/reset/*`      | `Clear-Site-Data: "cache", "storage"` | Server-side complement to the JavaScript clean-up: clears the origin's HTTP cache (which JavaScript cannot touch) and DOM storage — localStorage, sessionStorage, IndexedDB, service worker registrations and Cache Storage. Directives must be quoted strings. |
+| `/reset/run/*`  | `Clear-Site-Data: "cache", "storage"` | Server-side complement to the JavaScript clean-up: clears the origin's HTTP cache (which JavaScript cannot touch) and DOM storage — localStorage, sessionStorage, IndexedDB, service worker registrations and Cache Storage. Directives must be quoted strings. |
 
-The splat in `/reset/*` matches the empty string, so the rule applies to `/reset/` itself (verified on the branch preview: `clear-site-data: "cache", "storage"` on `GET /reset/`, and Chrome logs `Cleared data types: "cache", "storage".`). Pages answers `/reset` and `/reset/index.html` with a `308` to `/reset/`; the second also matches the rule, so its redirect carries the header as well, which only repeats the clearing. The app always links to `/reset/`. The CSP and other headers of the `/*` rule apply as usual. `vite preview` and `npm run dev` do not apply `_headers`; check them on a Pages preview (see [Verify](#verify)).
+The splat in `/reset/run/*` matches the empty string, so `Clear-Site-Data` applies to `/reset/run/` itself and to nothing else; `/reset/` (the confirmation) gets only `/reset/*`, so opening it clears nothing (#333, asserted in `tests/pages.test.ts`). Before #333 the header sat on `/reset/*`, and the branch preview showed `clear-site-data: "cache", "storage"` on `GET /reset/` with Chrome logging `Cleared data types: "cache", "storage".`. Pages answers `/reset/run` and `/reset/run/index.html` with a `308` to `/reset/run/`; the second also matches the rule, so its redirect carries the header as well, which only repeats the clearing. The version dialog links to `/reset/run/`, support links to `/reset/`. The CSP and other headers of the `/*` rule apply as usual. `vite preview` and `npm run dev` do not apply `_headers`; check them on a Pages preview (see [Verify](#verify)).
 
 ## Clear-Site-Data: browser support
 
@@ -241,16 +243,17 @@ Chrome caveats for `"cache"` (from the same data): some requests may still be se
 
 ```bash
 # Build output
-npm run build && cat dist/version.json && ls dist/reset/index.html
+npm run build && cat dist/version.json && ls dist/reset/index.html dist/reset/run/index.html
 
 # Headers on a deployment (production or a preview alias)
 host=https://trex-vs-tiger.vinylims.com
 curl -sSI "$host/version.json" | grep -iE '^(content-type|cache-control):'
 curl -sSI "$host/reset/" | grep -iE '^(cache-control|clear-site-data|content-security-policy):'
+curl -sSI "$host/reset/run/" | grep -iE '^(cache-control|clear-site-data|content-security-policy):'
 curl -s "$host/version.json"
 ```
 
-Expected: `version.json` has `cache-control: no-store` and the deployed version and SHA; `/reset/` has `cache-control: no-cache, no-transform, no-store` and `clear-site-data: "cache", "storage"`, plus the site CSP.
+Expected: `version.json` has `cache-control: no-store` and the deployed version and SHA; `/reset/` and `/reset/run/` have `cache-control: no-cache, no-transform, no-store` and the site CSP; only `/reset/run/` has `clear-site-data: "cache", "storage"`.
 
 In the browser: the badge shows "최신" a moment after load. To see the update path without a new release, block or override `/version.json` in DevTools (Network → right-click → **Override content**) with a higher version: the badge and banner change at the next check (switch tabs away for 10 min, or open the dialog and press **다시 확인**).
 
