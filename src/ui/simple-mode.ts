@@ -21,6 +21,7 @@ import {
   matchingPreset,
   presetShown,
   SIMPLE_PRESETS_SHOWN,
+  simpleLongRun,
   simpleRunConfig,
 } from './simple-model';
 import { nextMatches, type NextMatch } from './next-match';
@@ -373,6 +374,8 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     // Simple always runs `allIn` (MODEL.md §3.8); its note says so, and where the other mode is.
     if (hasFlightMode(c)) out.push(h('p', { class: 'free-note', text: t('simple.flightNote') }));
     if (hasHiddenEdits(c)) out.push(h('p', { class: 'free-note', text: t('simple.hiddenEdits') }));
+    // A large match-up can run for minutes; say so before the Run (#347, audit F-22).
+    if (simpleLongRun(c)) out.push(h('p', { class: 'free-note', text: t('simple.longRun') }));
     const seed = opts.linkSeed();
     out.push(
       h('p', {
