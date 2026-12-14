@@ -112,3 +112,11 @@
   background: var(--warn-bg);
   color: var(--warn-fg);
 }
+
+/* Touch screens: 44 px fields with 16 px text, so iOS does not zoom in on focus (#336). */
+@media (pointer: coarse) {
+  .xfer-field {
+    min-height: 44px;
+    font-size: max(1rem, 16px);
+  }
+}
