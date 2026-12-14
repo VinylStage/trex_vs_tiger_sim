@@ -341,7 +341,9 @@ describe.each(ROUTES)('$file generated head', ({ page, lang, html, input, built 
       const d: Readonly<Record<string, string>> = DICTIONARIES[lang];
       items.forEach((item, i) => {
         expect(item.question).toBe(d[`faq.q${i + 1}`]);
-        expect(item.answer).toBe((d[`faq.a${i + 1}`] ?? '').replace(/\s+/g, ' ').trim());
+        // An answer may end in a link of its own (`faq.aNLink`, #348), which is visible text too.
+        const text = [d[`faq.a${i + 1}`], d[`faq.a${i + 1}Link`]].filter(Boolean).join(' ');
+        expect(item.answer).toBe(text.replace(/\s+/g, ' ').trim());
       });
     }
   });
