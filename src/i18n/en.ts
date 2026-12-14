@@ -354,8 +354,8 @@ export const en: Dictionary = {
   'replay.reducedNote':
     'After {time} the event log was full, so the replay joins stored samples: state changes may show late or not at all.',
   'replay.failed': 'Could not load the replay: {msg}',
-  'replay.prevEvent': '◀ Previous event',
-  'replay.nextEvent': 'Next event ▶',
+  'replay.prevEvent': 'Previous event',
+  'replay.nextEvent': 'Next event',
   'replay.skipContact': 'Skip to contact',
   'replay.valueText': '{cur} of {total}',
   'replay.scene':

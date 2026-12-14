@@ -163,6 +163,15 @@ describe('patch notes data', () => {
     expect(hits).toEqual([]);
   });
 
+  it('keeps emoji out of the page headings (#350)', () => {
+    for (const page of ['patch-notes/index.html', 'en/patch-notes/index.html']) {
+      const html = read(page);
+      const h1 = /<h1>([^<]*)<\/h1>/.exec(html)?.[1];
+      expect(h1, page).toBeTruthy();
+      expect(h1, page).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+
   it('still recognises the words it rejects', () => {
     for (const s of ['죽은 호랑이', '사망', '피가 났다', '학살', 'a dead tiger', 'bloody', 'gore'])
       expect(forbiddenIn(s), s).not.toBeNull();
