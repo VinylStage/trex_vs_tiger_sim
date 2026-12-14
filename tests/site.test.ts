@@ -40,7 +40,7 @@ import {
   renderAppLogo,
   renderSiteHeader,
 } from '../src/pages/site-header';
-import { findHtmlEntries, siteHeader } from '../vite.pages';
+import { entriesForBranch, findHtmlEntries, PREVIEW_ONLY_ENTRIES, siteHeader } from '../vite.pages';
 import { NAV_CUP, cupNavHref } from '../src/pages/site-shell';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -404,6 +404,27 @@ describe('findHtmlEntries', () => {
     }
     expect(entries['404']).toBe(join(ROOT, '404.html'));
     expect(entries['en-404']).toBe(join(ROOT, 'en', '404.html'));
+  });
+});
+
+describe('entriesForBranch (#391)', () => {
+  const entries = findHtmlEntries(ROOT);
+
+  it('names only pages that exist', () => {
+    for (const key of PREVIEW_ONLY_ENTRIES) expect(entries).toHaveProperty(key);
+  });
+
+  it('leaves the streamer pages out of the production build only', () => {
+    const production = entriesForBranch(entries, 'main');
+    expect(Object.keys(production).sort()).toEqual(
+      Object.keys(entries)
+        .filter((k) => !PREVIEW_ONLY_ENTRIES.has(k))
+        .sort(),
+    );
+    expect(production).toHaveProperty('index');
+    expect(production).toHaveProperty('404');
+    expect(entriesForBranch(entries, 'fix/391-stream-pages-off-production')).toEqual(entries);
+    expect(entriesForBranch(entries, undefined)).toEqual(entries);
   });
 });
 

@@ -49,6 +49,36 @@ export function findHtmlEntries(root: string): Record<string, string> {
 }
 
 /**
+ * Build entry keys left out of the production build: the streamer mode pages (`/overlay/`,
+ * `/studio/` and their `/en/` twins). They have not been captured in OBS or sent to a streaming
+ * platform yet (#311), so production answers them with the site 404 until that test passes (#391).
+ */
+export const PREVIEW_ONLY_ENTRIES: ReadonlySet<string> = new Set([
+  'overlay',
+  'en-overlay',
+  'studio',
+  'en-studio',
+]);
+
+/** Cloudflare Pages' production branch (docs/DEPLOYMENT.md). */
+export const PRODUCTION_BRANCH = 'main';
+
+/**
+ * The build inputs for the branch Cloudflare Pages builds (`CF_PAGES_BRANCH`): the production
+ * branch drops PREVIEW_ONLY_ENTRIES; preview branches, CI and local builds (no branch) keep every
+ * page, so the tests and bundle budgets still cover them and a preview URL can serve them.
+ */
+export function entriesForBranch(
+  entries: Record<string, string>,
+  branch: string | undefined,
+): Record<string, string> {
+  if (branch !== PRODUCTION_BRANCH) return entries;
+  return Object.fromEntries(
+    Object.entries(entries).filter(([key]) => !PREVIEW_ONLY_ENTRIES.has(key)),
+  );
+}
+
+/**
  * Fills the shared header and footer into every page (docs/PAGES.md#site-header, #footer):
  * `<!-- site-footer -->` in every page with the footer, `<!-- site-header -->` in
  * the content and 404 pages and `<!-- app-logo -->` in the simulator's static head become the

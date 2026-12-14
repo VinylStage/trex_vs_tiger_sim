@@ -173,7 +173,7 @@ Testing rule (#61): every module with branching logic has a test that imports it
 
 ### Entry points (multi-page build)
 
-`vite.pages.ts` `findHtmlEntries()` turns every `index.html` in the repository into a build input, so a new page needs no config change ([docs/PAGES.md](docs/PAGES.md)).
+`vite.pages.ts` `findHtmlEntries()` turns every `index.html` in the repository into a build input, so a new page needs no config change ([docs/PAGES.md](docs/PAGES.md)). `entriesForBranch()` then drops `PREVIEW_ONLY_ENTRIES` (the streamer pages `/overlay/` and `/studio/` with their `/en/` twins) when Cloudflare Pages builds the production branch (`CF_PAGES_BRANCH=main`), so they stay on preview deployments until the OBS test passes (#391, #311).
 
 | Entry                                                 | Script                                                                | Purpose                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
