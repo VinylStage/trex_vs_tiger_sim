@@ -92,3 +92,10 @@
     border: 0;
   }
 }
+
+/* Every footer target at least 24 px high, the version link included (#336, audit F-09). */
+.footer-meta a {
+  display: inline-block;
+  min-height: 24px;
+  padding: 2px 0;
+}

@@ -302,3 +302,10 @@
     flex: 0 1 auto;
   }
 }
+
+/* Touch screens: the format chips are key controls, 44 px high (#336, audit F-09). */
+@media (pointer: coarse) {
+  .rp-chip {
+    min-height: 44px;
+  }
+}

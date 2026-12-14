@@ -36,6 +36,7 @@
   - [The guide's Advanced settings manual](#the-guides-advanced-settings-manual)
 - [Footer](#footer)
 - [Colour contrast](#colour-contrast)
+- [Touch targets and text size](#touch-targets-and-text-size)
 - [Fonts](#fonts)
 - [SEO](#seo)
 - [AdSense readiness](#adsense-readiness)
@@ -299,6 +300,18 @@ Checked pairs, computed with the WCAG 2.x formula:
 | `--warn-fg` on `--warn-bg`                  | Warning text and its links, speculative tag | 10.53:1 |
 
 `tests/pages.test.ts` resolves these pairs from `site.css` (its `:root` tokens plus the `html { }` roles) and fails below 4.5:1, so a token change in the app that breaks contrast on the pages is caught. When you add a rule that puts text on a new background, add the pair to `PAIRS` in that test.
+
+## Touch targets and text size
+
+Since #336 (audit F-09, earlier audit A19), under `@media (pointer: coarse)`:
+
+- Key controls are at least **44 px** high: `.btn` (all sizes and chips), `.btn-icon` (44 × 44), number, text and search inputs, selects and textareas, the replay slider, the site nav links, the brand link and the language switch, the `/r/` format chips and the settings-code field. A checkbox inside a pill label (the Advanced switch) counts as the label's 44 px target.
+- Form text is `max(1rem, 16px)`, so iOS Safari does not zoom in when a field gets focus.
+- Bare checkboxes and radios are 24 × 24 px.
+
+On every screen, table-of-contents and breadcrumb links and the footer's meta links (version included) are at least **24 px** high (WCAG 2.5.8); links inside running text are exempt. Body text is 1rem (16 px unless the reader changed the default) on phones: the app and the pages no longer shrink it below 560 px. Remaining items under 44 px are 24 px or more and are not key controls: footer links (26 px), the version badge (26 px) and the skip link (40 px, visible on focus only).
+
+The play pages set `viewport-fit=cover`. The run bar adds `env(safe-area-inset-bottom)` to its bottom padding below 1000 px, and the body adds the left and right insets, so on a notched phone Run stays above the home indicator and no content goes under the notch in landscape. On other devices the insets are 0. Not yet checked on a real iPhone.
 
 ## Fonts
 

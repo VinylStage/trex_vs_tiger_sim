@@ -1575,3 +1575,65 @@ input.param-input {
     transition: none;
   }
 }
+
+/*
+ * Touch screens (#336, audit F-09): key controls at least 44 px high, every other target at
+ * least 24 px, and form text at least 16 px so iOS does not zoom in on focus.
+ */
+@media (pointer: coarse) {
+  .btn,
+  .btn-small,
+  .btn-chip {
+    min-height: 44px;
+  }
+
+  .btn-icon {
+    min-height: 44px;
+    width: 44px;
+  }
+
+  input[type='number'],
+  input[type='text'],
+  input[type='search'],
+  input.param-input,
+  select,
+  .inline-field select,
+  textarea {
+    min-height: 44px;
+    font-size: max(1rem, 16px);
+  }
+
+  .replay-slider {
+    min-height: 44px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Phone body text at the reader's default size, 16 px unless they changed it (#336). */
+@media (max-width: 559.98px) {
+  body {
+    font-size: 1rem;
+  }
+}
+
+/*
+ * The run bar stays clear of the home indicator (#336). The play pages set viewport-fit=cover, so
+ * the insets are real on notched phones and 0 everywhere else.
+ */
+@media (max-width: 999.98px) {
+  .run-bar {
+    padding-bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@supports (padding: env(safe-area-inset-left)) {
+  body {
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+}
