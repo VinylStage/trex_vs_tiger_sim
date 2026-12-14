@@ -4,7 +4,13 @@ import { env } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { findHtmlEntries, patchNotes, siteHeader, speciesGuide } from './vite.pages.ts';
+import {
+  entriesForBranch,
+  findHtmlEntries,
+  patchNotes,
+  siteHeader,
+  speciesGuide,
+} from './vite.pages.ts';
 import { lobbyPrefetch } from './vite.prefetch.ts';
 import { seo } from './vite.seo.ts';
 
@@ -83,7 +89,7 @@ export default defineConfig({
     sourcemap: false,
     modulePreload: { polyfill: false },
     rolldownOptions: {
-      input: findHtmlEntries(root),
+      input: entriesForBranch(findHtmlEntries(root), env.CF_PAGES_BRANCH),
     },
   },
   worker: {

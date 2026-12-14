@@ -87,13 +87,15 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 
 ### M4 core — streamer mode (epic #127)
 
+On hold since 2026-12-15 (#391): the streamer pages are left out of the production build and served only on preview deployments until the OBS test of #311 passes. #315 waits on its branch (PR #392, not merged); #316, #317 and site links wait as well.
+
 | Item                                         | Issue | Status                                                                                                                     |
 | -------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
 | Capture routes B, C and A spike              | #311  | Open: headless part done in [docs/research/STREAM_SPIKE.md](docs/research/STREAM_SPIKE.md); OBS checks need the owner's PC |
 | Typed, versioned channel protocol            | #312  | Done: `src/stream/protocol.ts`                                                                                             |
 | `/overlay/` broadcast view                   | #313  | Done: [docs/CUP.md §17](docs/CUP.md#17-streamer-mode)                                                                      |
 | `/studio/` control page                      | #314  | Done in review: cup setup and resume, overlay popup, commands, session log in `trexsim.stream`                             |
-| Session-start check                          | #315  | Not started                                                                                                                |
+| Session-start check                          | #315  | On hold: PR #392, not merged                                                                                               |
 | Hotkeys with an on-screen legend             | #316  | Not started                                                                                                                |
 | STREAMING.md rewrite and `/stream/` kit page | #317  | Not started                                                                                                                |
 
