@@ -2,7 +2,9 @@ import '../assets/fonts/pretendard/pretendard-variable-dynamic-subset.css';
 import '../assets/fonts/pretendard-fallback.css';
 import '../ui/styles.css';
 import './overlay.css';
+import { pageLang } from '../pages/routes';
 import { createCupMode } from '../ui/cup/cup-mode';
+import { initLang } from '../ui/i18n';
 import { SimPool } from '../ui/pool';
 import { fitScale, overlaySettings, streamPoolSize } from './overlay-model';
 import { openStreamLink, type StreamLink } from './protocol';
@@ -17,6 +19,7 @@ import { openStreamLink, type StreamLink } from './protocol';
 export function startOverlay(): void {
   const root = document.getElementById('overlay');
   if (!root) return;
+  initLang(pageLang(location.pathname, document.documentElement.lang));
   const obs = (window as { obsstudio?: unknown }).obsstudio !== undefined;
   const settings = overlaySettings(location.search, obs);
   document.documentElement.dataset['bg'] = settings.background;
