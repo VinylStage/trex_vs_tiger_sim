@@ -46,4 +46,4 @@ Owner rule, 2026-12-07: work records must survive session compaction with zero l
 
 ## Work scope
 
-- This repository's scope is `trex`: work on it stays in `trex` threads and their outputs, and work of another scope goes back to the coordinator. Studio-wide rule: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) section 18.
+- This repository's scope is `trex`. Scopes keep project materials apart: never mix another project's files, prompts or images into this repository's work, comparison sheets or an approval card's cost line. Scopes are never a reason to refuse or bounce a user request (owner, 2026-12-14 23:51). Studio-wide rule: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) section 18.
