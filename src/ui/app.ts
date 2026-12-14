@@ -519,7 +519,11 @@ export function startApp(root: HTMLElement): void {
   staleEl.hidden = true;
   const tierSlot = h('div', { class: 'verdict-tier-slot' });
   const verdictEl = h('p', { class: 'verdict' });
-  const precisionEl = h('p', { class: 'verdict-precision' });
+  // The precision line names the 95% interval; its link goes to how the model page computes it
+  // (#348, audit F-26).
+  const precisionText = h('span', {});
+  const precisionLink = h('a', { i18n: 'verdict.precisionLink' });
+  const precisionEl = h('p', { class: 'verdict-precision' }, precisionText, ' ', precisionLink);
   const caveatLink = h('a', { i18n: 'verdict.caveatLink' });
   const caveatEl = h(
     'p',
@@ -1155,6 +1159,7 @@ export function startApp(root: HTMLElement): void {
     elapsedMs: number,
   ): void {
     caveatLink.href = pagePath('model', getLang());
+    precisionLink.href = `${pagePath('model', getLang())}#statistics`;
     const note = matchupNote(cfg);
     badgeSlot.replaceChildren(matchupBadge(cfg), ...(note ? [note] : []));
     const basis = (elapsed: string): string =>
@@ -1172,7 +1177,7 @@ export function startApp(root: HTMLElement): void {
       tierSlot.replaceChildren(held);
       verdictEl.textContent = t(`results.${placeholder ?? 'pending'}`);
       // Same text length as the final line, kept invisible: it holds the line's height.
-      precisionEl.textContent = t('verdict.precision', { lo: '00%', hi: '00%' });
+      precisionText.textContent = t('verdict.precision', { lo: '00%', hi: '00%' });
       basisEl.textContent = basis('…');
       return;
     }
@@ -1185,7 +1190,7 @@ export function startApp(root: HTMLElement): void {
       }),
     );
     verdictEl.textContent = headline(lead);
-    precisionEl.textContent = precisionLine(lead);
+    precisionText.textContent = precisionLine(lead);
     basisEl.textContent = basis(formatDuration(elapsedMs / 1000));
   }
 
