@@ -1353,10 +1353,14 @@ export function startApp(root: HTMLElement): void {
   );
 
   // Canvas text does not reflow when a web font arrives; redraw once Pretendard is ready.
-  void document.fonts?.ready.then(() => {
+  // Its stylesheet is linked after the first paint (#332), so `ready` can settle before the
+  // faces exist: also redraw whenever a batch of font loads finishes.
+  const redrawCanvasText = (): void => {
     replayView?.refresh();
     redrawAllCharts();
-  });
+  };
+  void document.fonts?.ready.then(redrawCanvasText);
+  document.fonts?.addEventListener('loadingdone', redrawCanvasText);
 
   renderResults();
   writeUrl();

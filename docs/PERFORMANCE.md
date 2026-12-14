@@ -15,6 +15,7 @@
 > - 대응 규칙의 첫 적용(#254): `trex-erectus-100`(티라노 1 vs 호모 에렉투스 100)의 Simple 실행이 500회로 10.7–11.5초 걸려 10초 규칙을 넘었으므로 이 프리셋만 300회로 줄였습니다. 같은 측정으로 7.4초입니다. 엔진과 결과는 바뀌지 않았습니다.
 > - Simple 모드 결과가 처음 그려질 때의 레이아웃 이동(#251)은 결과 골격으로 0.1399 / 0.4000에서 0 / 0(1366×900 / 390×800)이 되었습니다. 첫 실행을 누르는 순간 막대, 판정 문장, 끝난 방식, 공유 버튼 자리를 최종 크기로 잡아 둡니다.
 > - 도주 방향 삼각함수 캐시(#256): 모델 3부터 패주한 동물은 첫 도주 방향을 끝까지 유지하는데, `steer`가 그 방향의 `cos`/`sin`을 매 틱 다시 계산하고 있었습니다. 동물마다 마지막 방향과 그 `cos`/`sin`을 저장해 두고, 방향이 비트 단위로 같을 때만 다시 씁니다. 결과는 모든 모델 버전에서 비트 단위로 같고(골든, JavaScriptCore 골든, 행렬 해시 `c3d307b09caa2695` 그대로), 도주가 많은 프리셋이 3–6% 빨라졌습니다(`trex-erectus-100` 0.94배).
+> - 시뮬레이터 첫 화면(#332): Pretendard 글꼴 파일이 앱 JavaScript와 대역폭을 다퉈 `/play/`의 LCP가 3.7–3.9초였습니다. 시뮬레이터는 이제 첫 페인트 뒤에 글꼴 스타일시트를 붙여서 같은 측정(Lighthouse 모바일)으로 1.4–1.6초입니다. 360px 한국어 메뉴가 대체 글꼴에서 0.8px 넘쳐 두 줄이 되던 것도 고쳐서 글꼴이 바뀔 때 헤더가 밀리지 않습니다(0.098 → 0). 로비에서 첫 결과까지(4배 감속, Slow 4G)는 운영과 같은 약 10.1–11.0초로, 10초 목표는 아직 넘습니다.
 
 This page records what issue #24 changed for speed and responsiveness and the before/after numbers. The investigation, the original baselines and the full list of candidate changes are in [research/PERFORMANCE.md](research/PERFORMANCE.md).
 
@@ -655,6 +656,40 @@ Every preset in both flight modes, base and head bundled into one process with t
 | `pride-five-tigers` `allIn`          |         45 % |            3.06 |          3.00 |         0.978 |
 
 Over all 36 preset rows the median is 0.98; 33 are at or below 1.00, and the three above (`lion-tiger` `allIn` 1.006, `trex-mirror` `allIn` 1.008, `tiger-bear` `allIn` 1.054) are sub-2 ms duels, inside the 1.8x noise of the cheapest rows ([The matrix](#the-matrix)). The largest gain, `bear-wolf-pack` `realistic` 0.875, is a 6 ms preset with 22 % routed calls, so part of it is noise too. The trial in #254 had 4–11 % on `trex-erectus-100`; here it is 6 % in this measurement and 4–9 % in the gate. With 300 Simple runs (#254) that preset's screen goes from 4.5 s to about 4.3 s.
+
+## Web font after the first paint on `/play/` (#332)
+
+Audit finding F-05: Lighthouse mobile put the LCP of `/play/` at 2.9–3.9 s while the other pages stayed near 1 s. The LCP element is the Advanced switch hint, which the app renders. Its render delay was 84% of the LCP. With every `.woff2` request blocked, LCP fell to 1.59 s and FCP stayed at about 1.5 s: Pretendard's Hangul subsets (about 16 files, 420 KB) were requested at first paint, from the stylesheet in the page's CSS, and shared the connection with the app's JavaScript (about 96 KB gzip).
+
+`src/main.ts` no longer imports the font stylesheet. It imports its URL (`?url`) and, one frame after `startApp`, appends a `<link rel="stylesheet">` to it. Until then text paints in `Pretendard Fallback` (see [Font swap](#font-swap)). The content pages still import the stylesheet from `src/pages/site.ts`; it applies without JavaScript there. A dynamic `import()` of the CSS was tried first. Rolldown then split the stylesheet into its own JavaScript chunk, every content page loaded that chunk and the runtime, and the lobby's load event under 4x CPU and Slow 4G came 0.4–0.6 s later (4.76 / 4.80 s on `feat/346` against 5.16 / 5.41 s). With `?url` the content pages load the same modules as before; the stylesheet becomes a separate file that they link and that `/play/` then takes from the cache.
+
+Canvas text does not reflow. `app.ts` redrew the charts and the replay on `document.fonts.ready`, which can now settle before the Pretendard faces exist, so it also redraws on every `loadingdone` event of `document.fonts`.
+
+At 360 px the Korean nav is meant to fit on one line. It needed 327.1 px of 328 in Pretendard and 328.8 px in `Pretendard Fallback`, so the header lost a row when the font arrived: a layout shift of 0.098 on `/play/` reached from the lobby (the nav, the tour offer and the app tools moved up 34 px). `letter-spacing: -0.02em` (was `-0.01em`) in the `max-width: 360px` block of `src/ui/site-nav.css` brings the line to 323.3 / 324.9 px. The same change removes the swap shift on the lobby at 360 px, which already existed (header 132 → 98 px). At 320 px and in English the nav wraps to two lines in both fonts, as before.
+
+Lighthouse 12, mobile, performance only, three runs each:
+
+| Build                             | LCP (ms)    | FCP (ms)    | Score     |
+| --------------------------------- | ----------- | ----------- | --------- |
+| Production `691e555` (0.2.33)     | 3,705–3,865 | about 1,530 | 0.85–0.86 |
+| Production, `.woff2` blocked      | 1,591–1,593 | about 1,500 |           |
+| Branch preview, dynamic import    | 1,442–1,592 | 1,355–1,530 | 0.99      |
+| Branch preview, `?url` link       | 1,586–1,597 | 1,230–1,530 | 0.99–1.00 |
+| Local `vite preview`, `main`      | 4,990–4,996 | 2,019–2,872 | 0.76–0.79 |
+| Local `vite preview`, `?url` link | 2,117–2,410 | 1,954–1,964 | 0.96–0.97 |
+
+The local preview serves files uncompressed and without the immutable cache rule, so its numbers are higher than the live ones; it is listed for the before/after pair on one machine. CLS stayed 0 in every run.
+
+Lobby to first result, 360×800 phone emulation, CDP CPU 4x and 562.5 ms latency at 1.26 Mbit/s, one new browser context per run (s):
+
+| Host                         | Click when   | Lobby     | `/play/` ready | Result    | Total       |
+| ---------------------------- | ------------ | --------- | -------------- | --------- | ----------- |
+| Production                   | load event   | 4.72–4.96 | 3.57–3.72      | 2.14–2.48 | 10.55–11.01 |
+| Branch preview (`?url` link) | load event   | 4.77–4.89 | 3.68–3.72      | 2.33–2.45 | 10.82–11.03 |
+| Production                   | link visible | 0.79–0.82 | 6.73–7.35      | 2.22–2.34 | 10.09–10.36 |
+| Branch preview (`?url` link) | link visible | 0.78      | 6.73–6.81      | 2.69–2.98 | 10.28–10.49 |
+
+In this flow the lobby has already cached the fonts, so the change neither helps nor hurts it beyond run-to-run spread; long tasks during the run add up to 164–290 ms on both. The audit's target of 10 s from the lobby to the first result is still missed by up to 1 s, and #332 stays open for it. When the link is clicked as soon as it shows, most of the time is `/play/` loading while the lobby's own requests are still in flight.
 
 ## Not changed
 
