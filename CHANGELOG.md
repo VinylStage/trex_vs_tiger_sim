@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.33](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.32...trex-vs-tiger-sim-v0.2.33) (2026-12-14)
+
+
+### Features
+
+* **brand:** icons, header logo and OG cards from the lobby art ([#304](https://github.com/VinylStage/trex_vs_tiger_sim/issues/304)) ([1f1178c](https://github.com/VinylStage/trex_vs_tiger_sim/commit/1f1178ce06774534e4afe1799a305c632777575e)), closes [#301](https://github.com/VinylStage/trex_vs_tiger_sim/issues/301)
+* **design:** arena dark theme and calm lobby art ([#302](https://github.com/VinylStage/trex_vs_tiger_sim/issues/302)) ([11242a0](https://github.com/VinylStage/trex_vs_tiger_sim/commit/11242a08e1532e2fd6110885c7134b35b1226785)), closes [#301](https://github.com/VinylStage/trex_vs_tiger_sim/issues/301)
+
 ## [0.2.32](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.31...trex-vs-tiger-sim-v0.2.32) (2026-12-11)
 
 
