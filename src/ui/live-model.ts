@@ -178,3 +178,14 @@ export function captionAt(list: readonly Caption[], time: number): Caption | nul
   }
   return found;
 }
+
+/**
+ * Whether a card pause counts down and so offers "시간 제한 끄기" (#345, audit F-19, WCAG 2.2.1):
+ * only a cup battle's pause (its hooks set `pauseMs`), never the pre-battle pick, and not once the
+ * viewer turned the timer off for that battle.
+ */
+export const pauseCountsDown = (
+  pauseMs: number | undefined,
+  preBattle: boolean,
+  timerOff: boolean,
+): boolean => pauseMs !== undefined && !preBattle && !timerOff;

@@ -27,6 +27,7 @@ import {
   captionAt,
   captions,
   cardTick,
+  pauseCountsDown,
   pauseTime,
   slowMoments,
   speedAt,
@@ -293,5 +294,21 @@ describe('sharing a live battle (#180)', () => {
       interventions: dec.live.iv,
     }).summary;
     expect(liveSnapshot(dec.config, again)).toEqual(dec.summary);
+  });
+});
+
+describe('cup card-pause timer (#345, audit F-19)', () => {
+  it('counts down only in a cup battle pause the viewer has not turned off', () => {
+    expect(pauseCountsDown(7000, false, false)).toBe(true);
+    expect(pauseCountsDown(7000, false, true)).toBe(false);
+    expect(pauseCountsDown(7000, true, false)).toBe(false);
+    expect(pauseCountsDown(undefined, false, false)).toBe(false);
+  });
+
+  it('names the button and the note in both languages', () => {
+    expect(ko['live.timerOff']).toBe('시간 제한 끄기');
+    expect(en['live.timerOff']).toBe('Turn off the timer');
+    expect(ko['live.timerOffNote']).toMatch(/시간 제한 없이/);
+    expect(en['live.timerOffNote']).toMatch(/No time limit/);
   });
 });
