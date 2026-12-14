@@ -49,18 +49,18 @@ export const OG_IMAGE: Readonly<
   Record<Lang, { url: string; width: number; height: number; type: string; alt: string }>
 > = {
   ko: {
-    url: `${SITE_ORIGIN}/og-image-ko.png`,
+    url: `${SITE_ORIGIN}/og-arena-ko.png`,
     width: 1200,
     height: 630,
     type: 'image/png',
-    alt: '티렉스 대 호랑이: 몬테카를로 전투 시뮬레이션. 티라노사우루스 10마리(파란 삼각형)와 호랑이 100마리(주황색 점)가 맞붙는 전투 재생 장면',
+    alt: '티렉스 대 호랑이: 몬테카를로 전투 시뮬레이션. 입을 다문 파란 티라노사우루스와 서 있는 호랑이를 옆에서 그린 그림, 그 사이에 "대"',
   },
   en: {
-    url: `${SITE_ORIGIN}/og-image-en.png`,
+    url: `${SITE_ORIGIN}/og-arena-en.png`,
     width: 1200,
     height: 630,
     type: 'image/png',
-    alt: 'T-Rex vs Tiger: Monte Carlo battle simulator. A replay frame of 10 T. rex (blue triangles) facing 100 tigers (orange dots)',
+    alt: 'T-Rex vs Tiger: Monte Carlo battle simulator. Side-view drawings of a blue T. rex with its mouth closed and a standing tiger, with "vs" between them',
   },
 };
 

@@ -156,7 +156,7 @@ Generated for every indexable page (the 20 URLs in the sitemap), inserted right 
 | `og:type`                                                                                    | `website` on `/`, `/en/`; `article` on content pages                                                             |
 | `og:site_name`, `og:locale`, `og:locale:alternate`                                           | 티렉스 대 호랑이 / T-Rex vs Tiger; `ko_KR` / `en_US` and the other one                                           |
 | `og:url`, `og:title`, `og:description`                                                       | Canonical URL, the page's `<title>` and description                                                              |
-| `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`             | `https://trex-vs-tiger.vinylims.com/og-image-ko.png` or `-en.png`, `image/png`, 1200, 630, alt text per language |
+| `og:image`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`             | `https://trex-vs-tiger.vinylims.com/og-arena-ko.png` or `-en.png`, `image/png`, 1200, 630, alt text per language |
 | `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt` | `summary_large_image` and the same values                                                                        |
 | `meta name="naver-site-verification"`, `msvalidate.01`                                       | Only on `/`, only when set in `SITE_VERIFICATION` ([owner actions](#owner-actions))                              |
 | `script type="application/ld+json"`                                                          | One JSON-LD graph, see below                                                                                     |

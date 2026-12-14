@@ -189,7 +189,7 @@ describe.each(ROUTES)('$file generated head', ({ page, lang, html, input, built 
   });
 
   it('shares the language’s 1200×630 card with alt text, also as summary_large_image', () => {
-    const image = `${SITE_ORIGIN}/og-image-${lang}.png`;
+    const image = `${SITE_ORIGIN}/og-arena-${lang}.png`;
     expect(oneMeta(built, 'property', 'og:image')).toBe(image);
     expect(oneMeta(built, 'property', 'og:image:width')).toBe('1200');
     expect(oneMeta(built, 'property', 'og:image:height')).toBe('630');

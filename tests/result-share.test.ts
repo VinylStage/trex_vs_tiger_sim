@@ -668,7 +668,7 @@ describe('result pages', () => {
         `<link rel="canonical" href="https://trex-vs-tiger.vinylims.com${resultPagePath(lang)}" />`,
       );
       expect(html).toContain('<!-- site-header -->');
-      const img = `og-result-${lang}.png`;
+      const img = `og-result-arena-${lang}.png`;
       expect(html).toContain(`content="https://trex-vs-tiger.vinylims.com/${img}"`);
       expect(existsSync(join(ROOT, 'public', img))).toBe(true);
       const png = readFileSync(join(ROOT, 'public', img));

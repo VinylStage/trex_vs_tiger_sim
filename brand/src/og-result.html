@@ -6,16 +6,16 @@
     <link rel="stylesheet" href="fonts.css" />
     <style>
       :root {
-        --bg: #f7f6f3;
-        --surface: #ffffff;
-        --fg: #1b1b1a;
-        --muted: #5f5e5a;
-        --sub: #45443f;
-        --grid: #e3e2de;
-        --border: #d9d8d2;
-        --trex: #2a78d6;
-        --tiger: #eb6834;
-        --draw: #8d8c87;
+        --bg: #0d0f16;
+        --surface: #171b28;
+        --fg: #f2f3f7;
+        --muted: #b7bccb;
+        --sub: #d9dce6;
+        --grid: #262c40;
+        --border: #2c3349;
+        --trex: #5b8bff;
+        --tiger: #ff8a45;
+        --draw: #8c92a6;
       }
       * {
         box-sizing: border-box;
@@ -125,9 +125,6 @@
         border-radius: 18px;
         background: var(--surface);
         border: 1.5px solid var(--border);
-        box-shadow:
-          0 1px 2px rgb(0 0 0 / 0.04),
-          0 10px 30px rgb(0 0 0 / 0.05);
         overflow: hidden;
       }
     </style>
@@ -136,7 +133,7 @@
     <div class="card">
       <div class="left">
         <div class="brand">
-          <img src="../../public/favicon.svg" alt="" /><span>trex-vs-tiger.vinylims.com</span>
+          <img src="../../public/header-logo.svg" alt="" /><span>trex-vs-tiger.vinylims.com</span>
         </div>
         <h1 id="title"></h1>
         <div class="rule">
@@ -197,10 +194,10 @@
         let d = '';
         for (let x = 0; x <= 467; x += 31.07) d += `M${x.toFixed(2)} 0V250`;
         for (let y = 0; y <= 250; y += 31.07) d += `M0 ${y.toFixed(2)}H466`;
-        el('path', { d, stroke: '#e3e2de', 'stroke-width': 1, fill: 'none' });
+        el('path', { d, stroke: '#262c40', 'stroke-width': 1, fill: 'none' });
         const tri = (x, y, L) =>
           `M${x + L * 0.62} ${y}L${x - L * 0.38} ${y - L * 0.34}L${x - L * 0.38} ${y + L * 0.34}Z`;
-        for (let i = 0; i < 5; i++) el('path', { d: tri(130, 60 + i * 34, 30), fill: '#2a78d6' });
+        for (let i = 0; i < 5; i++) el('path', { d: tri(130, 60 + i * 34, 30), fill: '#5b8bff' });
         let seed = 51;
         const rnd = () => {
           seed = (seed * 1103515245 + 12345) & 0x7fffffff;
@@ -215,20 +212,20 @@
           if (placed.some(([px, py]) => Math.hypot(px - x, py - y) < 19)) continue;
           if (rnd() > 0.35 + 0.65 * ((x - 185) / 255)) continue;
           placed.push([x, y]);
-          el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 6, fill: '#eb6834' });
+          el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 6, fill: '#ff8a45' });
         }
-        el('line', { x1: 0, y1: 250, x2: 466, y2: 250, stroke: '#d9d8d2', 'stroke-width': 1.5 });
+        el('line', { x1: 0, y1: 250, x2: 466, y2: 250, stroke: '#2c3349', 'stroke-width': 1.5 });
         const barY = 286;
-        el('rect', { x: 32, y: barY, width: 402, height: 30, rx: 15, fill: '#e3e2de' });
-        el('rect', { x: 32, y: barY, width: 236, height: 30, rx: 15, fill: '#2a78d6' });
-        el('rect', { x: 250, y: barY, width: 20, height: 30, fill: '#2a78d6' });
-        el('rect', { x: 273, y: barY, width: 130, height: 30, fill: '#eb6834' });
-        el('rect', { x: 406, y: barY, width: 28, height: 30, rx: 0, fill: '#8d8c87' });
-        el('rect', { x: 420, y: barY, width: 14, height: 30, rx: 7, fill: '#8d8c87' });
+        el('rect', { x: 32, y: barY, width: 402, height: 30, rx: 15, fill: '#262c40' });
+        el('rect', { x: 32, y: barY, width: 236, height: 30, rx: 15, fill: '#5b8bff' });
+        el('rect', { x: 250, y: barY, width: 20, height: 30, fill: '#5b8bff' });
+        el('rect', { x: 273, y: barY, width: 130, height: 30, fill: '#ff8a45' });
+        el('rect', { x: 406, y: barY, width: 28, height: 30, rx: 0, fill: '#8c92a6' });
+        el('rect', { x: 420, y: barY, width: 14, height: 30, rx: 7, fill: '#8c92a6' });
         const rows = [
-          ['tri', '#2a78d6', 300],
-          ['dot', '#eb6834', 170],
-          ['sq', '#8d8c87', 46],
+          ['tri', '#5b8bff', 300],
+          ['dot', '#ff8a45', 170],
+          ['sq', '#8c92a6', 46],
         ];
         rows.forEach(([kind, color, w], i) => {
           const y = 360 + i * 44;

@@ -15,10 +15,10 @@ OG_LIMIT = 300 * 1024
 
 # raw file -> (shipped file, mode); RGB where the platform shows no transparency
 PNGS = {
-    "og-ko.png": ("og-image-ko.png", "RGB"),
-    "og-en.png": ("og-image-en.png", "RGB"),
-    "og-result-ko.png": ("og-result-ko.png", "RGB"),
-    "og-result-en.png": ("og-result-en.png", "RGB"),
+    "og-ko.png": ("og-arena-ko.png", "RGB"),
+    "og-en.png": ("og-arena-en.png", "RGB"),
+    "og-result-ko.png": ("og-result-arena-ko.png", "RGB"),
+    "og-result-en.png": ("og-result-arena-en.png", "RGB"),
     "apple-touch-icon.png": ("apple-touch-icon.png", "RGB"),
     "icon-maskable-512.png": ("icon-maskable-512.png", "RGB"),
     "icon-192.png": ("icon-192.png", "RGBA"),

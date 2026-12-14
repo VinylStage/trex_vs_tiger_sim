@@ -214,7 +214,7 @@ Wording: the sides are named by species ("호랑이 1 vs 사자 1 — 호랑이 
 
 `r/index.html` and `en/r/index.html` are ordinary build entries (`vite.pages.ts`) with the shared header (`<!-- site-header -->`, no nav item marked) and footer. Their script `src/share/result-page.ts` imports the sharing core, the card and `src/pages/site.ts`; it never imports the simulator engine, the worker pool or the app (`tests/result-share.test.ts` walks the import graph, and the built chunk contains no worker reference).
 
-- Head: `noindex` (also `X-Robots-Tag` from `_headers`), canonical to `/r/` or `/en/r/` without the query, a static `og:image` (`/og-result-ko.png`, `/og-result-en.png`, rendered by `brand/render.mjs` from `brand/src/og-result.html`). Not in `INDEXABLE_ROUTES`, so absent from the sitemap and llms.txt.
+- Head: `noindex` (also `X-Robots-Tag` from `_headers`), canonical to `/r/` or `/en/r/` without the query, a static `og:image` (`/og-result-arena-ko.png`, `/og-result-arena-en.png`, rendered by `brand/render.mjs` from `brand/src/og-result.html`). Not in `INDEXABLE_ROUTES`, so absent from the sitemap and llms.txt.
 - Body: winner and win % as the `<h1>`, outcome tier, ± points vs the default matchup, matchup line, a win bar (CSSOM widths, no inline style attributes), the three rates with CIs, the optional means, the snapshot note, **Run it yourself**, **Try your own** (`/play/` or `/en/play/`), the card picker and buttons **Save image**, **Share**, **Copy link**, **Share as text**.
 - The language link in the header keeps the query (`/r/?r=…` ↔ `/en/r/?r=…`).
 - Mobile first: no horizontal overflow at 320 px (checked with Playwright at 320, 390 and 1280 px).

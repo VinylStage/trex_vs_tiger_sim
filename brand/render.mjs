@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { faviconSvg, maskableSvg, squareSvg } from './src/mark.mjs';
+import { faviconSvg, headerLogoSvg, markArt, maskableSvg, squareSvg } from './src/mark.mjs';
 
 const BRAND = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(BRAND, '..');
@@ -25,6 +25,7 @@ const CACHE = path.join(BRAND, '.cache');
 const FONT_DIR = path.join(CACHE, 'fonts');
 const RAW = path.join(CACHE, 'raw');
 const PUBLIC = path.join(ROOT, 'public');
+const ART = path.join(ROOT, 'src', 'assets', 'art');
 
 const args = process.argv.slice(2);
 const previewArg = args.indexOf('--preview');
@@ -189,14 +190,10 @@ async function verifyFonts(page, label, { expectHangul }) {
 function checkOgLayout(L) {
   const errors = [];
   const tol = 0.75;
-  if (L.counts.trex !== 10 || L.counts.tigers !== 100)
-    errors.push(
-      `arena counts ${L.counts.trex}/${L.counts.tigers}, expected 10/100 (the HUD must stay honest)`,
-    );
   for (const [name, b] of Object.entries(L.items)) {
     if (b.right > L.column.right + tol)
       errors.push(`${name} overflows the text column (${b.right.toFixed(1)} > ${L.column.right})`);
-    if (b.right > L.arenaLeft - 24) errors.push(`${name} runs into the arena panel`);
+    if (b.right > L.arenaLeft - 24) errors.push(`${name} runs into the art panel`);
     if (b.top < 0 || b.bottom > L.bandTop - 16)
       errors.push(`${name} leaves the safe vertical area`);
     if ('ink' in b && Math.abs(b.ink - L.column.left) > tol)
@@ -241,9 +238,14 @@ fs.mkdirSync(RAW, { recursive: true });
 const favicon = path.join(PUBLIC, 'favicon.svg');
 const square = path.join(CACHE, 'icon-square.svg');
 const maskable = path.join(CACHE, 'icon-maskable.svg');
-fs.writeFileSync(favicon, faviconSvg());
-fs.writeFileSync(square, squareSvg());
-fs.writeFileSync(maskable, maskableSvg());
+const art = markArt(
+  fs.readFileSync(path.join(ART, 'trex.svg'), 'utf8'),
+  fs.readFileSync(path.join(ART, 'tiger.svg'), 'utf8'),
+);
+fs.writeFileSync(favicon, faviconSvg(art));
+fs.writeFileSync(path.join(PUBLIC, 'header-logo.svg'), headerLogoSvg(art));
+fs.writeFileSync(square, squareSvg(art));
+fs.writeFileSync(maskable, maskableSvg(art));
 
 const chromium = await loadChromium();
 const browser = await chromium.launch();
