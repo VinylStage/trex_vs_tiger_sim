@@ -341,6 +341,7 @@ export const ko = {
   'replay.announceView': '보기: {view}',
   'replay.noMoreEvents': '그쪽으로는 더 이상 사건이 없습니다',
   'replay.keysTitle': '키보드 단축키',
+  'replay.keysHint': 'Space 재생 · , . 이전/다음 사건 · C 첫 접촉 · F 보기 전환',
   'replay.keyPlay': '재생 / 일시정지',
   'replay.keySeek': '1초 뒤로 / 앞으로',
   'replay.keySeekBig': '5초 뒤로 / 앞으로',
@@ -615,6 +616,9 @@ export const ko = {
   'free.replay.canvasLabel':
     '자유 대결 재생 애니메이션: A 진영은 파란색, B 진영은 주황색입니다. 큰 동물은 삼각형, 작은 동물은 점, 무리 버프가 적용된 개체는 얇은 고리, 도주는 회색, 전투 불능은 ×로 표시합니다',
   'free.replay.rim': '테두리 칸 = 남은 체력 (4단계)',
+  'free.replay.evContact': '{time} 첫 접촉',
+  'free.replay.evDown': '{time} {side}: 전투 불능 {n}',
+  'free.replay.evFled': '{time} {side}: 도주 {n}',
   'free.replay.ring': '고리 = 무리 버프 적용',
   'free.replay.lodNote':
     '멀리서는 작은 동물을 사각형으로 그리고 고리를 생략합니다. 확대하면 모양과 고리가 보입니다.',

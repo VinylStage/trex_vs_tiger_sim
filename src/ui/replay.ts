@@ -2,6 +2,7 @@ import type { BattleTrace } from '../sim/engine';
 import { h, uniqueId } from './dom';
 import { formatDuration, formatFixed, formatInt } from './format';
 import { t, type MsgKey } from './i18n';
+import { replayKeysHelp } from './replay/keys-help';
 import { CameraRig, CameraTarget, ZOOM_AUTO, ZOOM_FIT } from './replay/camera';
 import { StagePainter, makeViewport, paintOverview, type DrawOptions } from './replay/draw';
 import { ReplayLegend } from './replay/legend';
@@ -58,19 +59,6 @@ const DPR_CAP_DENSE = 2;
 const DENSE_AGENTS = 2000;
 /** Debug overlay refresh (ms). */
 const DEBUG_EVERY_MS = 250;
-
-/** Keyboard shortcuts as listed in the help and announced through aria-keyshortcuts. */
-const KEY_HELP: readonly { keys: readonly string[]; label: MsgKey }[] = [
-  { keys: ['Space', 'K'], label: 'replay.keyPlay' },
-  { keys: ['←', '→'], label: 'replay.keySeek' },
-  { keys: ['Shift + ←', 'Shift + →', 'J', 'L'], label: 'replay.keySeekBig' },
-  { keys: ['Page Up', 'Page Down'], label: 'replay.keyPage' },
-  { keys: ['Home', 'End'], label: 'replay.keyEnds' },
-  { keys: ['[', ']'], label: 'replay.keySpeed' },
-  { keys: [',', '.'], label: 'replay.keyEvent' },
-  { keys: ['C'], label: 'replay.keyContact' },
-  { keys: ['F'], label: 'replay.keyView' },
-];
 
 /** Counters behind `?debug=fps` (also `window.__fx`), for flash-safety and fps checks. */
 interface DebugStats {
@@ -309,16 +297,6 @@ export class ReplayView {
       attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
     });
 
-    const keyList = h('dl', { class: 'replay-keys-list' });
-    for (const item of KEY_HELP) {
-      const dt = h('dt', {});
-      item.keys.forEach((k, i) => {
-        if (i > 0) dt.append(' ');
-        dt.append(h('kbd', { text: k }));
-      });
-      keyList.append(h('div', {}, dt, h('dd', { i18n: item.label })));
-    }
-
     this.el = h(
       'div',
       { class: 'replay' },
@@ -353,7 +331,7 @@ export class ReplayView {
           ),
         ),
       ),
-      h('details', { class: 'replay-keys' }, h('summary', { i18n: 'replay.keysTitle' }), keyList),
+      replayKeysHelp(),
       this.legend.el,
       this.note,
       this.live,

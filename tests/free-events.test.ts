@@ -259,6 +259,19 @@ describe('free events: encirclement', () => {
     expect(enc).toEqual([{ kind: 'encircle', side: 1, t: 2, end: 4, target: k, attackers: k }]);
   });
 
+  it('skips the scan when asked, and nothing else changes (#330)', () => {
+    const k = ENCIRCLE_MIN_ATTACKERS;
+    const tr = makeTrace([k, 1], 6, (i, t) => {
+      if (i === k) return { x: 500, y: 500, st: after(t, 5, Dead) };
+      return t >= 2 && t < 4 ? ring(k, 0.95 * r)(i) : { x: i * 20, y: 0 };
+    });
+    const all = deriveFreeEvents(tr);
+    const fast = deriveFreeEvents(tr, { encircle: false });
+    expect(all.events.some((e) => e.kind === 'encircle')).toBe(true);
+    expect(fast.events).toEqual(all.events.filter((e) => e.kind !== 'encircle'));
+    expect({ ...fast, events: [] }).toEqual({ ...all, events: [] });
+  });
+
   it('ignores enemies just outside r, too few enemies, and fled enemies', () => {
     const k = ENCIRCLE_MIN_ATTACKERS;
     const outside = makeTrace([k, 1], 2, (i) =>

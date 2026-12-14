@@ -304,7 +304,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     if (view) return view;
     const { FreeReplayView } = await import('./free-replay');
     if (!view) {
-      view = new FreeReplayView();
+      view = new FreeReplayView({ events: false });
       view.onTime = onTime;
       replaySlot.replaceChildren(view.el);
     }

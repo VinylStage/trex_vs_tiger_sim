@@ -340,6 +340,7 @@ export const en: Dictionary = {
   'replay.announceView': 'View: {view}',
   'replay.noMoreEvents': 'No more events in that direction',
   'replay.keysTitle': 'Keyboard shortcuts',
+  'replay.keysHint': 'Space play · , . previous/next event · C first contact · F view',
   'replay.keyPlay': 'Play / pause',
   'replay.keySeek': 'Back / forward 1 s',
   'replay.keySeekBig': 'Back / forward 5 s',
@@ -620,6 +621,9 @@ export const en: Dictionary = {
   'free.replay.canvasLabel':
     'Free-matchup replay animation: side A in blue, side B in orange; large animals are triangles, small ones dots; a thin ring marks an active pack buff; fled animals are grey, incapacitated ones crosses',
   'free.replay.rim': 'Rim segments = health left (4 steps)',
+  'free.replay.evContact': '{time} first contact',
+  'free.replay.evDown': '{time} {side}: {n} incapacitated',
+  'free.replay.evFled': '{time} {side}: {n} fled',
   'free.replay.ring': 'Ring = pack buff active',
   'free.replay.lodNote':
     'Zoomed out, small animals are squares and rings are hidden. Zoom in to see shapes and rings.',

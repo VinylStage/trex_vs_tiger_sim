@@ -212,7 +212,7 @@ describe('free replay keys', () => {
     expect(freeKeyAction('KeyF', 'ㄹ', false)).toEqual({ kind: 'view' });
   });
 
-  it('keeps its own keys and leaves out the classic event keys', () => {
+  it('uses the whole classic map, event keys included (#330)', () => {
     expect(freeKeyAction('Space', ' ', false)).toEqual({ kind: 'toggle' });
     expect(freeKeyAction('KeyK', 'K', true)).toEqual({ kind: 'toggle' });
     expect(freeKeyAction('ArrowLeft', 'ArrowLeft', true)).toEqual({ kind: 'seekBy', seconds: -5 });
@@ -223,9 +223,10 @@ describe('free replay keys', () => {
     expect(freeKeyAction('Home', 'Home', false)).toEqual({ kind: 'seekTo', to: 'start' });
     expect(freeKeyAction('End', 'End', false)).toEqual({ kind: 'seekTo', to: 'end' });
     expect(freeKeyAction('BracketRight', ']', false)).toEqual({ kind: 'speed', dir: 1 });
-    expect(freeKeyAction('KeyC', 'ㅊ', false)).toBeNull();
-    expect(freeKeyAction('Comma', ',', false)).toBeNull();
-    expect(freeKeyAction('PageUp', 'PageUp', false)).toBeNull();
+    expect(freeKeyAction('KeyC', 'ㅊ', false)).toEqual({ kind: 'contact' });
+    expect(freeKeyAction('Comma', ',', false)).toEqual({ kind: 'event', dir: -1 });
+    expect(freeKeyAction('Period', '.', false)).toEqual({ kind: 'event', dir: 1 });
+    expect(freeKeyAction('PageUp', 'PageUp', false)).toEqual({ kind: 'seekFrac', frac: 0.1 });
   });
 
   it('changes speed from [ and ] typed with AltGr or Option, and leaves Ctrl+F to the browser', () => {

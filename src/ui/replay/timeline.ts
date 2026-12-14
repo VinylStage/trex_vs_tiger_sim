@@ -117,8 +117,11 @@ export function extractMarkers(p: Prepared): Marker[] {
   return out;
 }
 
-/** Seek targets for the event buttons: sorted, at least 0.05 s apart. */
-export function eventStops(markers: readonly Marker[], duration: number): Float64Array {
+/** Seek targets for the event buttons: sorted, at least 0.05 s apart. Also free markers (#330). */
+export function eventStops(
+  markers: readonly { readonly t: number; readonly kind: string; readonly count: number }[],
+  duration: number,
+): Float64Array {
   const raw = markers.map((m) => Math.min(duration, Math.max(0, m.t - EVENT_LEAD_S)));
   raw.sort((a, b) => a - b);
   const out: number[] = [];
