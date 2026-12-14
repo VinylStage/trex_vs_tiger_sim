@@ -39,6 +39,7 @@ import {
   captionAt,
   captions,
   cardTick,
+  pauseCountsDown,
   pauseTime,
   slowMoments,
   speedAt,
@@ -182,6 +183,8 @@ interface Match {
   hooks: LiveCupHooks | null;
   /** Whether a card offer was shown (one pause per battle), for the `rr` of the cup payload. */
   offered: boolean;
+  /** The viewer turned the cup's card-pause countdown off for this battle (#345). */
+  timerOff: boolean;
 }
 
 const sameSummary = (a: FreeResultSummary, b: FreeResultSummary): boolean =>
@@ -443,6 +446,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
         pauseAt: null,
         hooks,
         offered: false,
+        timerOff: false,
       };
       match = m;
       // The bar is computed in the prediction beat; in a fixed replay too (it reads no cards).
@@ -584,6 +588,9 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       onPick: (c) => void pick(m, c, time, tick),
       onReroll,
       onSkip: () => skip(m),
+      ...(pauseCountsDown(m.hooks?.pauseMs, pre, m.timerOff)
+        ? { onTimerOff: () => timerOff(m) }
+        : {}),
     });
     offerSlot.replaceChildren(offer.el);
     m.hooks?.onOffer?.({ cards: [...cards], canReroll: m.rerolls === 0 });
@@ -618,6 +625,10 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   function armPauseTimer(m: Match, ms = m.hooks?.pauseMs): void {
     stopPauseTimer();
     if (ms === undefined || m.plan.mode === 'preBattle') return;
+    if (m.timerOff) {
+      statusEl.textContent = t('live.timerOffNote');
+      return;
+    }
     pauseUntil = performance.now() + ms;
     const tick = (): void => {
       const left = Math.max(0, Math.ceil((pauseUntil - performance.now()) / 1000));
@@ -634,6 +645,15 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     };
     tick();
     pauseTimer = window.setInterval(tick, 250);
+  }
+
+  /** The viewer turned the countdown off (#345): the pause waits for a pick or a skip. */
+  function timerOff(m: Match): void {
+    if (m !== match || phase !== 'pause') return;
+    m.timerOff = true;
+    stopPauseTimer();
+    // statusEl is a polite live region, so the change is announced.
+    statusEl.textContent = t('live.timerOffNote');
   }
 
   function skip(m: Match): void {

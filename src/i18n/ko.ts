@@ -815,6 +815,8 @@ export const ko = {
   'live.picked': '{card}: {side}에 썼습니다.',
   'live.pickedBoth': '{card}: 양쪽 모두에 썼습니다.',
   'live.noCard': '카드 없이 진행합니다.',
+  'live.timerOff': '시간 제한 끄기',
+  'live.timerOffNote': '시간 제한 없이 기다립니다. 카드를 고르거나 카드 없이 계속하세요.',
   'live.result': '{winner} 승리 · {time}',
   'live.resultDraw': '무승부 · {time}',
   'live.share': '결과 링크 복사',

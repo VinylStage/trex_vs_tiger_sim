@@ -820,6 +820,8 @@ export const en: Dictionary = {
   'live.picked': '{card}: played on {side}.',
   'live.pickedBoth': '{card}: played on both sides.',
   'live.noCard': 'Continuing without a card.',
+  'live.timerOff': 'Turn off the timer',
+  'live.timerOffNote': 'No time limit now. Pick a card or continue without one.',
   'live.result': 'Winner: {winner} · {time}',
   'live.resultDraw': 'Draw · {time}',
   'live.share': 'Copy result link',

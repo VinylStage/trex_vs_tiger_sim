@@ -297,7 +297,7 @@ The longest stretch without a countdown or motion is far under §4.1's 8 s. Abou
 These fill gaps in the design and are recorded in [IMPLEMENTATION_AUDIT.md](../IMPLEMENTATION_AUDIT.md) (2026-11-30, #275):
 
 - The cup runs on `/play/` behind `#cup=play` until the M4 overlay exists.
-- Beats end by themselves (countdowns of 30, 20, 15 and 10 s); a card pause that runs out continues without a card.
+- Beats end by themselves (countdowns of 30, 20, 15 and 10 s); a card pause that runs out continues without a card. The card pause shows **시간 제한 끄기 / Turn off the timer** next to **카드 없이 계속**: it stops that battle's 20 s countdown, the status line says so (a polite live region), and the pause then waits for a pick or a skip (#345, audit F-19, WCAG 2.2.1). A studio's hold and release do not restart a countdown the viewer turned off.
 - One card pause per battle, as in Live battle mode; §4.2's two cards for the quarterfinals and semifinals are not added.
 - The realistic pack only; the what-if pack is not offered in a cup.
 - The semifinal count pick (`cnt`) has no control yet; the model and the link carry it.

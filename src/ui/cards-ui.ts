@@ -49,6 +49,11 @@ export interface CardOfferOptions {
   onPick: (choice: CardChoice) => void;
   onReroll: () => void;
   onSkip: () => void;
+  /**
+   * A cup's card pause runs a countdown; this turns it off for the pause (#345, audit F-19,
+   * WCAG 2.2.1). Absent: no timer, no button.
+   */
+  onTimerOff?: () => void;
 }
 
 export interface CardOffer {
@@ -119,6 +124,23 @@ export function createCardOffer(o: CardOfferOptions): CardOffer {
   });
   skip.addEventListener('click', () => o.onSkip());
   buttons.push(reroll, skip);
+  let timerOff: HTMLButtonElement | null = null;
+  if (o.onTimerOff) {
+    const off = o.onTimerOff;
+    const btn = h('button', {
+      class: 'btn btn-small',
+      text: t('live.timerOff'),
+      attrs: { type: 'button' },
+    });
+    btn.addEventListener('click', () => {
+      btn.hidden = true;
+      off();
+      // The button goes away with the timer: focus stays in the offer, on "카드 없이 계속".
+      skip.focus();
+    });
+    buttons.push(btn);
+    timerOff = btn;
+  }
   const el = h(
     'section',
     { class: 'live-cards', attrs: { 'aria-labelledby': headId } },
@@ -127,7 +149,7 @@ export function createCardOffer(o: CardOfferOptions): CardOffer {
     o.note ? h('p', { class: 'live-cards-note', text: o.note }) : null,
     list,
     h('p', { class: 'live-card-note', text: t('card.note') }),
-    h('div', { class: 'live-cards-tools' }, reroll, skip),
+    h('div', { class: 'live-cards-tools' }, reroll, skip, timerOff),
   );
   return {
     el,
