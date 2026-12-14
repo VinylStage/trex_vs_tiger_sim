@@ -621,12 +621,14 @@ export const en: Dictionary = {
   'free.replay.canvasLabel':
     'Free-matchup replay animation: side A in blue, side B in orange; large animals are triangles, small ones dots; a thin ring marks an active pack buff; fled animals are grey, incapacitated ones crosses',
   'free.replay.rim': 'Rim segments = health left (4 steps)',
+  'free.replay.shapeA': 'round marks',
+  'free.replay.shapeB': 'square marks',
   'free.replay.evContact': '{time} first contact',
   'free.replay.evDown': '{time} {side}: {n} incapacitated',
   'free.replay.evFled': '{time} {side}: {n} fled',
   'free.replay.ring': 'Ring = pack buff active',
   'free.replay.lodNote':
-    'Zoomed out, small animals are squares and rings are hidden. Zoom in to see shapes and rings.',
+    'Zoomed out, small animals are plain marks (side A round, side B square) and rings are hidden. Zoom in to see states and rings.',
   'free.replay.reducedNote':
     'Reduced motion is on, so the replay does not start by itself. Press Play to start it.',
   'free.copyCode': 'Copy settings code',

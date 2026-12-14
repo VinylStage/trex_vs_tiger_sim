@@ -44,6 +44,8 @@ export const ICON = {
   rimGap: 1.5,
   rimWidth: 2.5,
   segmentGap: 0.22,
+  /** Side B's square rim (#329): gap at each corner between its edges, in px. */
+  cornerGap: 2,
   /** Heading tick outside the rim. */
   tick: 5,
   /** Icon opacity of a fled agent. */
@@ -99,6 +101,44 @@ export function rimSegments(stage: HpStage): RimSegment[] {
   for (let k = 0; k < HP_STAGES; k++) {
     const a = -Math.PI / 2 + k * step;
     out.push({ start: a + half, end: a + step - half, lit: k < stage });
+  }
+  return out;
+}
+
+/** One edge of side B's square rim, relative to the icon's centre; `lit` as in `rimSegments`. */
+export interface RimEdge {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  lit: boolean;
+}
+
+/**
+ * Side B's rim (#329): a square of half-size `h` instead of side A's circle, so the sides differ by
+ * shape as well as colour. Its four edges are the four segments, clockwise from the top edge,
+ * each shortened by `gap` px at both corners; the first `stage` are lit.
+ */
+export function squareRimEdges(stage: HpStage, h: number, gap: number): RimEdge[] {
+  const c: [number, number][] = [
+    [-h, -h],
+    [h, -h],
+    [h, h],
+    [-h, h],
+  ];
+  const out: RimEdge[] = [];
+  for (let k = 0; k < HP_STAGES; k++) {
+    const [ax, ay] = c[k] as [number, number];
+    const [bx, by] = c[(k + 1) % HP_STAGES] as [number, number];
+    const len = Math.hypot(bx - ax, by - ay);
+    const g = len > 0 ? Math.min(gap, len / 2) / len : 0;
+    out.push({
+      x0: ax + (bx - ax) * g,
+      y0: ay + (by - ay) * g,
+      x1: bx - (bx - ax) * g,
+      y1: by - (by - ay) * g,
+      lit: k < stage,
+    });
   }
   return out;
 }

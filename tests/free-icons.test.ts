@@ -11,6 +11,7 @@ import {
   hpStage,
   iconSide,
   rimSegments,
+  squareRimEdges,
   shakeOffset,
 } from '../src/ui/replay/free-icons';
 import { FreeWorld } from '../src/ui/replay/free-world';
@@ -124,5 +125,24 @@ describe('world health', () => {
     for (let i = 0; i < w.n; i++) {
       if (w.state[i] === FreeState.Dead) expect(hpStage(w.hp[i] as number)).toBe(0);
     }
+  });
+});
+
+describe('side B square rim (#329)', () => {
+  it('has four edges clockwise from the top, the first `stage` lit', () => {
+    const e = squareRimEdges(3, 10, 2);
+    expect(e.map((x) => x.lit)).toEqual([true, true, true, false]);
+    expect(e[0]).toEqual({ x0: -8, y0: -10, x1: 8, y1: -10, lit: true });
+    expect(e[1]).toEqual({ x0: 10, y0: -8, x1: 10, y1: 8, lit: true });
+    expect(e[2]).toEqual({ x0: 8, y0: 10, x1: -8, y1: 10, lit: true });
+    expect(e[3]).toEqual({ x0: -10, y0: 8, x1: -10, y1: -8, lit: false });
+  });
+
+  it('lights none at stage 0 and all at stage 4, and keeps a gap no wider than half an edge', () => {
+    expect(squareRimEdges(0, 5, 1).every((x) => !x.lit)).toBe(true);
+    expect(squareRimEdges(4, 5, 1).every((x) => x.lit)).toBe(true);
+    const [top] = squareRimEdges(4, 1, 5);
+    expect(top?.x0).toBeCloseTo(0);
+    expect(top?.x1).toBeCloseTo(0);
   });
 });
