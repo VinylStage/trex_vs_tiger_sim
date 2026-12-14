@@ -191,3 +191,102 @@
 .verdict-matchup {
   margin-bottom: 8px;
 }
+
+/* Compared with the last run (#337, audit F-10, mockup C2). */
+.compare-box {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+
+.compare-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.compare-changed,
+.compare-share-label,
+.compare-end {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.compare-share-label,
+.compare-end,
+.compare-matchup,
+.compare-col-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.compare-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.compare-col p {
+  margin: 0;
+}
+
+.compare-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-col.is-prev .compare-value {
+  color: var(--muted);
+}
+
+.compare-track {
+  display: block;
+  height: 6px;
+  margin: 4px 0;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.compare-fill {
+  display: block;
+  height: 100%;
+}
+
+.compare-col.is-prev .compare-fill {
+  opacity: 0.55;
+}
+
+.compare-matchup {
+  overflow-wrap: anywhere;
+}
+
+.compare-shift {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.compare-noise {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.compare-history > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.compare-history ol {
+  margin: 6px 0 0;
+  padding-left: 1.4em;
+  font-size: 0.85rem;
+}
+
+/* A re-run in progress: placeholders hold the places of the values still to come. */
+.compare-wait,
+.compare-noise.is-off {
+  visibility: hidden;
+}

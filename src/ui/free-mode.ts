@@ -1,5 +1,10 @@
 import { LIMITS, SAMPLING_METHODS } from '../sim/config';
-import { routNotice, routNoticePossible, type FreeAggregate } from '../sim/free/aggregate';
+import {
+  routNotice,
+  routNoticePossible,
+  type EndReasonCounts,
+  type FreeAggregate,
+} from '../sim/free/aggregate';
 import { FreeOutcome, type FreeRunSummary } from '../sim/free/engine';
 import {
   FLIGHT_MODES,
@@ -15,6 +20,8 @@ import { FREE_SPECIES, FREE_SPECIES_IDS, freeSpeciesAt } from '../sim/free/speci
 import type { Interval } from '../sim/stats';
 import { copyText } from '../share/share-ui';
 import { pagePath } from '../pages/routes';
+import { pushRunRecord, RUN_HISTORY_MAX, runRecord, type RunRecord } from './compare-model';
+import { compareElement } from './compare-view';
 import { h } from './dom';
 import { formatDuration, formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
@@ -305,6 +312,11 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
   let replayToken = 0;
   const staleEl = h('p', { class: 'stale-banner' });
   staleEl.hidden = true;
+  // Before/after of the newest runs of this visit (#337): filled from the second result on.
+  let history: RunRecord[] = [];
+  const compareTitleId = nextId('free-compare-title');
+  const compareSlot = h('div', { class: 'compare-slot' });
+  compareSlot.hidden = true;
   const resultsBody = h(
     'div',
     { class: 'results-body' },
@@ -324,6 +336,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       caveatEl,
       basisEl,
     ),
+    compareSlot,
     simple.breakdown,
     cardsSlot,
     detailsEl,
@@ -801,6 +814,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     }
     opts.onRun?.(structuredClone(runCfg));
     running = true;
+    // A re-run: the compare box with the new settings now, its values when the run ends (#337).
+    if (result) renderCompare(runCfg);
     if (!result && isSimple) {
       // First Simple run: show the results skeleton now, within the click's input window (#251).
       pending = runCfg;
@@ -832,6 +847,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         elapsedMs: performance.now() - t0,
       };
       repro.afterRun(runCfg, agg);
+      history = pushRunRecord(history, runRecord(runCfg, agg));
       pending = null;
       setStatus(null);
       renderResults();
@@ -855,6 +871,9 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         // Cancelled or failed before any result: back to the empty state.
         pending = null;
         renderResults();
+      } else if (result) {
+        // Cancelled or failed re-run: the compare box of the runs that did finish.
+        renderCompare(null);
       }
       runBtn.disabled = false;
       cancelBtn.disabled = true;
@@ -963,6 +982,31 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
   cancelBtn.addEventListener('click', () => pool.cancel());
 
   // ---------- results ----------
+  /**
+   * The compare box (#337): the newest runs, or with `waiting` a run that has just started on top
+   * of them (drawn in the Run click's input window, values filled in when it ends); 'none' hides it.
+   */
+  function renderCompare(waiting: FreeConfig | 'none' | null): void {
+    const records =
+      waiting === null || waiting === 'none'
+        ? history
+        : [
+            {
+              config: waiting,
+              n: waiting.runs,
+              aWins: 0,
+              bWins: 0,
+              draws: 0,
+              endReasons: [0, 0, 0, 0] as EndReasonCounts,
+            },
+            ...history,
+          ].slice(0, RUN_HISTORY_MAX);
+    const el =
+      waiting === 'none' ? null : compareElement(records, compareTitleId, waiting !== null);
+    compareSlot.hidden = el === null;
+    compareSlot.replaceChildren(...(el ? [el] : []));
+  }
+
   function updateStale(): void {
     staleEl.hidden = !result || JSON.stringify(result.config) === JSON.stringify(cfg);
   }
@@ -1038,6 +1082,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
         matchupIconsEl(shown.sides[0].species, shown.sides[1].species, 40),
       );
     }
+    renderCompare(skeleton ? 'none' : null);
     if (skeleton) {
       simple.renderPending(skeleton);
       verdictEl.textContent = t('results.pending');
