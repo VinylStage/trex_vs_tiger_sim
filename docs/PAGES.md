@@ -319,6 +319,25 @@ On every screen, table-of-contents and breadcrumb links and the footer's meta li
 
 The play pages set `viewport-fit=cover`. The run bar adds `env(safe-area-inset-bottom)` to its bottom padding below 1000 px, and the body adds the left and right insets, so on a notched phone Run stays above the home indicator and no content goes under the notch in landscape. On other devices the insets are 0. Not yet checked on a real iPhone.
 
+## Type scale and radii
+
+Since #350 (audit F-29) font sizes and corner radii come from tokens defined in both `:root` blocks (`src/ui/styles.css` and `src/pages/site.css`, same values; `src/reset.css` defines the ones the reset page uses). Before, the stylesheets used 24 different `rem` sizes and 39 hard-coded radii (18 of them `999px`).
+
+| Token            | Value   | Took over                        |
+| ---------------- | ------- | -------------------------------- |
+| `--text-xs`      | 0.75rem | 0.7, 0.72, 0.75, 0.78rem         |
+| `--text-sm`      | 0.85rem | 0.8, 0.8125, 0.82, 0.84, 0.85rem |
+| `--text-md`      | 0.9rem  | 0.875, 0.9, 0.92, 0.9375rem      |
+| `--text-base`    | 1rem    | 0.95, 1, 1.05rem                 |
+| `--text-lg`      | 1.15rem | 1.1, 1.12, 1.15, 1.2, 1.25rem    |
+| `--text-xl`      | 1.5rem  | 1.35, 1.5, 1.6rem                |
+| `--radius-tiny`  | 4px     | 3px, 4px                         |
+| `--radius-small` | 8px     | 6px, 8px                         |
+| `--radius`       | 12px    | 10px, 12px                       |
+| `--radius-pill`  | 999px   | 999px                            |
+
+What stays literal: sizes relative to the parent (`0.85em`, which took over 0.8125, 0.86 and 0.875em, and `1.15em`), fluid headings (`clamp()`), the form-text floor `max(1rem, 16px)` and the print size (`11pt`); circles (`50%`), `0` and the 1 px hairline. The broadcast overlay (`src/stream/overlay.css`, a fixed 1920 × 1080 canvas in px) and the internal `/bench/` page are outside the scale. `tests/css-tokens.test.ts` fails on any other font size or radius under `src/` and when the two `:root` blocks disagree.
+
 ## Fonts
 
 The pages use the same typeface as the app: self-hosted **Pretendard** ([ADR-0005](adr/0005-self-hosted-pretendard.md)). `site.ts` imports `src/assets/fonts/pretendard/pretendard-variable-dynamic-subset.css`, the file `src/main.ts` also imports, and `site.css` mirrors the app's `--font-sans` stack (the token mirror test covers it). Because both entries import the same stylesheet, the build emits it once, in the shared chunk's CSS file (currently `assets/routes-<hash>.css`), and links it from every page's HTML, so it applies without JavaScript and is cached once for the whole site. The font files are same-origin, which `font-src 'self'` allows.

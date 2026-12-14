@@ -20,7 +20,7 @@
 .cup-disclaimer {
   margin: 4px 0 12px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--text-md);
 }
 
 .cup-stage {
@@ -37,7 +37,7 @@
 }
 
 .cup-matchup-small {
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .cup-stage > p {
@@ -120,12 +120,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  font-size: 1.35rem;
+  font-size: var(--text-xl);
   font-weight: 700;
 }
 
 .cup-chance {
-  font-size: 1.6rem;
+  font-size: var(--text-xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -152,7 +152,7 @@
 
 .cup-winner,
 .cup-champion {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 800;
 }
 
@@ -165,7 +165,7 @@
 .cup-decision {
   align-self: flex-start;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   font-weight: 700;
 }
@@ -212,7 +212,7 @@
 
 .cup-round-name {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-md);
   color: var(--muted);
 }
 

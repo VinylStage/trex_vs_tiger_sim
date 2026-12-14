@@ -29,7 +29,7 @@
   background: var(--bg);
   color: var(--fg);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   word-break: break-all;
   resize: vertical;
 }

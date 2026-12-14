@@ -55,7 +55,7 @@
 .rp-tier {
   display: inline-block;
   padding: 4px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent-fill);
   color: #ffffff;
   font-weight: 800;
@@ -76,7 +76,7 @@
 
 .rp-matchup {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   font-weight: 800;
   overflow-wrap: anywhere;
 }
@@ -90,7 +90,7 @@
   display: flex;
   height: 22px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--grid);
   gap: 3px;
 }
@@ -135,12 +135,12 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-tiny);
 }
 
 .rp-legend-ci {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .rp-stats {
@@ -159,19 +159,19 @@
 
 .rp-stats dt {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .rp-stats dd {
   margin: 2px 0 0;
-  font-size: 1.15rem;
+  font-size: var(--text-lg);
   font-weight: 700;
 }
 
 .rp-note,
 .rp-disclaimer {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 /* The app's caveat box (`.verdict-caveat`), under the win share (#343). */
@@ -181,7 +181,7 @@
   border-radius: 0 var(--radius-small) var(--radius-small) 0;
   background: var(--warn-bg);
   color: var(--warn-fg);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
@@ -246,8 +246,8 @@
 
 .rp-chip {
   min-height: 38px;
-  border-radius: 999px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
 }
 
 .rp-chip[aria-checked='true'] {
@@ -293,7 +293,7 @@
   min-height: 1.4em;
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
 }
 
 @media (min-width: 640px) {

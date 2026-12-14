@@ -66,7 +66,7 @@
 
 .chance-note {
   font-weight: 400;
-  font-size: 0.875em;
+  font-size: 0.85em;
 }
 
 .chance-row {
@@ -80,7 +80,7 @@
 .chance-track {
   display: block;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: var(--c-pack);
   overflow: hidden;
 }
@@ -122,7 +122,7 @@
   padding: 0 6px;
   border-radius: var(--radius-small);
   border: 1px solid var(--border);
-  font-size: 0.8125em;
+  font-size: 0.85em;
 }
 
 .live-card-choice {
@@ -135,13 +135,13 @@
   display: grid;
   gap: 2px;
   margin: 0;
-  font-size: 0.875em;
+  font-size: 0.85em;
 }
 
 .what-if-basis,
 .live-pending {
   color: var(--muted);
-  font-size: 0.875em;
+  font-size: 0.85em;
 }
 
 .what-if-swing {

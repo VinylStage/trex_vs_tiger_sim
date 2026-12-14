@@ -85,10 +85,10 @@
 }
 
 .free-badges li {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   padding: 2px 8px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   overflow-wrap: anywhere;
 }
@@ -137,7 +137,7 @@
 
 .free-note {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   margin: 0 0 12px;
 }
 
@@ -148,7 +148,7 @@
 
 .free-rout-notice {
   margin: 8px 0 0;
-  font-size: 0.9rem;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 
@@ -193,7 +193,7 @@
 
 .matchup-icons-vs {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -216,7 +216,7 @@
 
 .compare-title {
   margin: 0 0 6px;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .compare-changed,
@@ -231,7 +231,7 @@
 .compare-matchup,
 .compare-col-label {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .compare-cols {
@@ -246,7 +246,7 @@
 }
 
 .compare-value {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -259,7 +259,7 @@
   display: block;
   height: 6px;
   margin: 4px 0;
-  border-radius: 3px;
+  border-radius: var(--radius-tiny);
   background: var(--border);
   overflow: hidden;
 }
@@ -295,7 +295,7 @@
 .compare-history ol {
   margin: 6px 0 0;
   padding-left: 1.4em;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 /* A re-run in progress: placeholders hold the places of the values still to come. */
