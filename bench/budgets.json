@@ -302,79 +302,79 @@
   },
   "pages": {
     "404.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "about/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "bench/index.html": {
       "gzipBytes": 30802
     },
     "en/404.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/about/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/guide/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/learn/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/license/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/model/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/parameters/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/patch-notes/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/play/index.html": {
       "gzipBytes": 88005
     },
     "en/privacy/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "en/r/index.html": {
       "gzipBytes": 46623
     },
     "en/species/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "guide/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "learn/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "license/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "model/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "parameters/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "patch-notes/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "play/index.html": {
       "gzipBytes": 90246
     },
     "privacy/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     },
     "r/index.html": {
       "gzipBytes": 48864
@@ -386,7 +386,7 @@
       "gzipBytes": 3423
     },
     "species/index.html": {
-      "gzipBytes": 1692
+      "gzipBytes": 1986
     }
   },
   "addedAfterBaseline": {

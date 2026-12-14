@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { findHtmlEntries, patchNotes, siteHeader, speciesGuide } from './vite.pages.ts';
+import { lobbyPrefetch } from './vite.prefetch.ts';
 import { seo } from './vite.seo.ts';
 
 interface BuildInfo {
@@ -75,6 +76,7 @@ export default defineConfig({
     patchNotes(info.version),
     speciesGuide(),
     seo({ root, version: info.version, deepen: env.CF_PAGES === '1' }),
+    lobbyPrefetch(),
   ],
   build: {
     target: 'es2022',
