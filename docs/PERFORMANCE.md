@@ -715,6 +715,10 @@ The prefetch module adds 0.26 KB gzip to every content page's startup JavaScript
 
 The count and link notices of #345 (audit F-20: `countAdjustments`, `linkUnreadable`, their words) add about 0.8 KB gzip to the play pages' startup JavaScript: `/play/` 87.8 → 88.6 KB (90,682 bytes) and `/en/play/` 85.7 → 86.5 KB (88,558 bytes), measured with `bench/bundle-size.mjs` on builds of `main` and the branch. `main` was already at 99.6 % of both budgets, so the gate failed. The two budgets were raised to the new size + 10 % (99,750 and 97,414 bytes); every other page is unchanged.
 
+### Benchmark page and the worker error (#350)
+
+The worker error words of #350 (audit F-28, `src/ui/worker-error.ts`) made `pool.ts` import the i18n runtime. `/bench/` imported `trustedWorkerUrl` from `pool.ts`, so the runtime came along: `bench/index.html` went from 28.2 to 30.7 KB gzip, over its 30.1 KB budget. `trustedWorkerUrl` and `WORKER_POLICY` now live in `src/ui/worker-url.ts` (`pool.ts` re-exports them), and `/bench/` imports that module alone: 25.7 KB. No budget was changed.
+
 ## Not changed
 
 - No `SharedArrayBuffer`: it needs cross-origin isolation, which conflicts with third-party ad iframes ([research §3](research/PERFORMANCE.md)). Transfers are already zero-copy.

@@ -18,35 +18,10 @@ import {
   type TaskRequest,
 } from './scheduler';
 import { workerError } from './worker-error';
+import { trustedWorkerUrl, type TrustedTypesLike } from './worker-url';
 
 export { CancelledError, Priority, type PoolProgress } from './scheduler';
-
-/** The subset of the Trusted Types API used here (not in TypeScript's DOM lib yet). */
-interface TrustedTypesLike {
-  createPolicy(
-    name: string,
-    rules: { createScriptURL(input: string): string },
-  ): { createScriptURL(input: string): unknown };
-}
-
-/**
- * The CSP's only Trusted Types policy (`trusted-types sim-worker`, docs/DEPLOYMENT.md). The Worker
- * constructor is a TrustedScriptURL sink, so under `require-trusted-types-for 'script'` it needs a
- * policy-made value. The policy accepts nothing but the bundled worker URL.
- */
-export const WORKER_POLICY = 'sim-worker';
-
-/** `url` as the Worker constructor accepts it under Trusted Types; the plain URL elsewhere. */
-export function trustedWorkerUrl(url: string, tt: TrustedTypesLike | undefined): string {
-  if (!tt) return url;
-  const policy = tt.createPolicy(WORKER_POLICY, {
-    createScriptURL(input) {
-      if (input !== url) throw new TypeError(`${WORKER_POLICY}: unexpected URL`);
-      return input;
-    },
-  });
-  return policy.createScriptURL(url) as string;
-}
+export { trustedWorkerUrl, WORKER_POLICY } from './worker-url';
 
 let workerScript: string | undefined;
 
