@@ -1193,6 +1193,46 @@ input.param-input {
   accent-color: var(--accent);
 }
 
+/* Free replay (#330): event markers over the slider, inset by half a thumb so they line up. */
+.free-replay-track {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.free-replay-ticks {
+  position: relative;
+  height: 10px;
+  margin: 0 8px;
+}
+
+.free-replay-tick {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  border-radius: 1px;
+  background: var(--replay-out);
+}
+
+.free-replay-tick.is-contact {
+  background: var(--fg);
+}
+
+.replay-event-group {
+  display: flex;
+  gap: 6px;
+}
+
+.free-replay-tick.is-incapacitated.is-side-a {
+  background: var(--replay-heavy);
+}
+
+.free-replay-tick.is-incapacitated.is-side-b {
+  background: var(--replay-pack);
+}
+
 .replay-time:empty::before {
   /* Holds the clock's size before a trace loads. */
   content: '0:00 / 0:00';
@@ -1223,7 +1263,12 @@ input.param-input {
 
 .replay-keys summary {
   cursor: pointer;
-  width: max-content;
+  max-width: 100%;
+}
+
+/* The main keys stay on screen while the list is closed (audit F-03, #330). */
+.replay-keys-hint::before {
+  content: ' · ';
 }
 
 .replay-keys-list {

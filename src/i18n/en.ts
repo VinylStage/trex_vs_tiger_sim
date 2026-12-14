@@ -340,6 +340,7 @@ export const en: Dictionary = {
   'replay.announceView': 'View: {view}',
   'replay.noMoreEvents': 'No more events in that direction',
   'replay.keysTitle': 'Keyboard shortcuts',
+  'replay.keysHint': 'Space play · , . previous/next event · C first contact · F view',
   'replay.keyPlay': 'Play / pause',
   'replay.keySeek': 'Back / forward 1 s',
   'replay.keySeekBig': 'Back / forward 5 s',
@@ -622,6 +623,9 @@ export const en: Dictionary = {
   'free.replay.rim': 'Rim segments = health left (4 steps)',
   'free.replay.shapeA': 'round marks',
   'free.replay.shapeB': 'square marks',
+  'free.replay.evContact': '{time} first contact',
+  'free.replay.evDown': '{time} {side}: {n} incapacitated',
+  'free.replay.evFled': '{time} {side}: {n} fled',
   'free.replay.ring': 'Ring = pack buff active',
   'free.replay.lodNote':
     'Zoomed out, small animals are plain marks (side A round, side B square) and rings are hidden. Zoom in to see states and rings.',

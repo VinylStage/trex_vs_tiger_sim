@@ -217,8 +217,17 @@ function encircled(
   return best;
 }
 
+/** Options of `deriveFreeEvents`. */
+export interface FreeEventOptions {
+  /**
+   * Scan for encirclement episodes (default true). The replay's event stepping leaves it out:
+   * it is the only scan that is not linear in frames × animals.
+   */
+  readonly encircle?: boolean;
+}
+
 /** Derive the battle events of a free trace (v3). Pure: the same trace gives the same events. */
-export function deriveFreeEvents(trace: FreeTrace): FreeEvents {
+export function deriveFreeEvents(trace: FreeTrace, opts: FreeEventOptions = {}): FreeEvents {
   const frames = trace.frames;
   const [nA, nB] = trace.counts;
   const n = nA + nB;
@@ -320,7 +329,7 @@ export function deriveFreeEvents(trace: FreeTrace): FreeEvents {
   const r = trace.meta.radius[0] + trace.meta.radius[1] + ENCIRCLE_GAP_M;
   // Cells cover the arena plus one ring outside it; anything further out is clamped onto it.
   const g = Math.ceil(trace.arenaSize / r) + 3;
-  for (const s of [0, 1] as const) {
+  for (const s of opts.encircle === false ? [] : ([0, 1] as const)) {
     let open: { t: number; target: number; attackers: number } | null = null;
     for (const fr of frames) {
       const hit = encircled(fr.agents, s, nA, n, r, g);

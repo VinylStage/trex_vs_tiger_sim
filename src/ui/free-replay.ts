@@ -23,6 +23,8 @@ import {
   type FreeSideGlyph,
 } from './replay/free-world';
 import { GLYPH, heavyBoxArrow, heavyTriangle } from './replay/glyphs';
+import { freeStops, tickAtStop, type FreeStops, type FreeTick } from './replay/free-stops';
+import { replayKeysHelp } from './replay/keys-help';
 import { blend, readReplayTheme, type ReplayTheme } from './replay/theme';
 import {
   AutoPause,
@@ -30,6 +32,8 @@ import {
   SPEEDS,
   isChord,
   keyAction,
+  nextStop,
+  prevStop,
   stepSpeed,
   type ReplayAction,
 } from './replay/timeline';
@@ -84,15 +88,22 @@ function sideDot(p: Path2D, side: 0 | 1, x: number, y: number, r: number): void 
 
 type ViewMode = 'auto' | 'fit';
 
-type FreeKeyAction = Exclude<ReplayAction, { kind: 'seekFrac' | 'event' | 'contact' }>;
-
 /**
  * The classic keyboard map (`keyAction`, docs/REPLAY.md §8), so the physical keys also work while
- * a Korean IME is active, minus Page Up/Down, event jumps and skip-to-contact (§14).
+ * a Korean IME is active. Without event controls (Live battle mode), event jumps and
+ * skip-to-contact do nothing (§14).
  */
-export function freeKeyAction(code: string, key: string, shift: boolean): FreeKeyAction | null {
-  const a = keyAction(code, key, shift);
-  return a && a.kind !== 'seekFrac' && a.kind !== 'event' && a.kind !== 'contact' ? a : null;
+export function freeKeyAction(code: string, key: string, shift: boolean): ReplayAction | null {
+  return keyAction(code, key, shift);
+}
+
+/** Options of the `FreeReplayView` constructor. */
+export interface FreeReplayViewOptions {
+  /**
+   * Event markers, first-contact and previous / next event (default true, #330). Live battle mode
+   * turns them off: they would show what happens after its card pause.
+   */
+  events?: boolean;
 }
 
 interface Paints {
@@ -168,6 +179,12 @@ function clockText(seconds: number): string {
     : formatDuration(seconds);
 }
 
+/** Off, but focusable: a press says there is nothing that way (as in the classic replay). */
+function setOff(btn: HTMLButtonElement, off: boolean): void {
+  if ((btn.getAttribute('aria-disabled') === 'true') !== off)
+    btn.setAttribute('aria-disabled', String(off));
+}
+
 export class FreeReplayView {
   readonly el: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
@@ -176,6 +193,14 @@ export class FreeReplayView {
   private readonly viewSel: HTMLSelectElement;
   private readonly slider: HTMLInputElement;
   private readonly timeLabel: HTMLSpanElement;
+  private readonly withEvents: boolean;
+  private readonly prevBtn: HTMLButtonElement;
+  private readonly contactBtn: HTMLButtonElement;
+  private readonly nextBtn: HTMLButtonElement;
+  /** Event markers above the slider (decorative; the slider and the buttons are the controls). */
+  private readonly ticks: HTMLDivElement;
+  private readonly live: HTMLParagraphElement;
+  private stops: FreeStops | null = null;
   private readonly lodHint: HTMLParagraphElement;
   private readonly note: HTMLParagraphElement;
   /** How the shown run ended, over the arena once playback reaches the end (#230). */
@@ -230,7 +255,8 @@ export class FreeReplayView {
     this.updateNote();
   };
 
-  constructor() {
+  constructor(opts: FreeReplayViewOptions = {}) {
+    this.withEvents = opts.events ?? true;
     const legendId = uniqueId('free-replay-legend');
     this.canvas = h('canvas', {
       class: 'replay-canvas',
@@ -279,6 +305,32 @@ export class FreeReplayView {
     });
     this.slider.addEventListener('input', () => this.seek(Number(this.slider.value) || 0));
     this.timeLabel = h('span', { class: 'replay-time', attrs: { 'aria-hidden': 'true' } });
+
+    // Event stepping as in the classic replay (#330): aria-disabled, not disabled, so a button
+    // keeps focus at the last event and says so.
+    this.prevBtn = h('button', {
+      class: 'btn btn-small',
+      i18n: 'replay.prevEvent',
+      attrs: { type: 'button', 'aria-keyshortcuts': ',' },
+    });
+    this.prevBtn.addEventListener('click', () => this.jumpEvent(-1));
+    this.contactBtn = h('button', {
+      class: 'btn btn-small',
+      i18n: 'replay.skipContact',
+      attrs: { type: 'button', 'aria-keyshortcuts': 'C' },
+    });
+    this.contactBtn.addEventListener('click', () => this.jumpContact());
+    this.nextBtn = h('button', {
+      class: 'btn btn-small',
+      i18n: 'replay.nextEvent',
+      attrs: { type: 'button', 'aria-keyshortcuts': '.' },
+    });
+    this.nextBtn.addEventListener('click', () => this.jumpEvent(1));
+    this.ticks = h('div', { class: 'free-replay-ticks', attrs: { 'aria-hidden': 'true' } });
+    this.live = h('p', {
+      class: 'visually-hidden',
+      attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+    });
     this.lodHint = h('p', { class: 'replay-lod is-empty' });
     this.note = h('p', { class: 'replay-note is-empty' });
     this.endBanner = h('p', { class: 'replay-end is-empty', attrs: { 'aria-live': 'polite' } });
@@ -303,18 +355,42 @@ export class FreeReplayView {
         h(
           'div',
           { class: 'replay-scrub' },
-          h('div', { class: 'replay-slider-row' }, this.slider, this.timeLabel),
+          h(
+            'div',
+            { class: 'replay-slider-row' },
+            h(
+              'div',
+              { class: 'free-replay-track' },
+              ...(this.withEvents ? [this.ticks] : []),
+              this.slider,
+            ),
+            this.timeLabel,
+          ),
         ),
         h(
           'div',
           { class: 'replay-actions' },
           this.playBtn,
+          // One group, so the three wrap together on a narrow screen.
+          ...(this.withEvents
+            ? [
+                h(
+                  'div',
+                  { class: 'replay-event-group' },
+                  this.prevBtn,
+                  this.contactBtn,
+                  this.nextBtn,
+                ),
+              ]
+            : []),
           h('label', { class: 'inline-field', attrs: { for: speedId } }, speedLabel, this.speedSel),
           h('label', { class: 'inline-field', attrs: { for: viewId } }, viewLabel, this.viewSel),
         ),
       ),
+      ...(this.withEvents ? [replayKeysHelp()] : []),
       this.legend,
       this.note,
+      this.live,
     );
     this.el.addEventListener('keydown', (e) => this.onKey(e));
 
@@ -343,6 +419,8 @@ export class FreeReplayView {
       reducedMotion: this.motionQuery.matches,
     });
     this.world = world;
+    this.stops = this.withEvents ? freeStops(trace) : null;
+    this.buildTicks();
     this.sideNames = sideNames;
     // A swap (`startAt`) is the same battle, so it keeps the herd sides unless told otherwise.
     this.herdSides = opts.herd ?? (opts.startAt === undefined ? [false, false] : this.herdSides);
@@ -398,6 +476,8 @@ export class FreeReplayView {
 
   clear(): void {
     this.world = null;
+    this.stops = null;
+    this.buildTicks();
     this.autoPause.release();
     this.setPlaying(false);
     this.relocalize();
@@ -467,10 +547,76 @@ export class FreeReplayView {
     this.draw();
   }
 
+  /**
+   * Previous / next event (#330), as in the classic replay: to EVENT_LEAD_S before the event, and a
+   * spoken note when there is none that way.
+   */
+  private jumpEvent(dir: 1 | -1): void {
+    const s = this.stops;
+    if (!s || !this.world) return;
+    const to = dir > 0 ? nextStop(s.stops, this.time) : prevStop(s.stops, this.time);
+    if (to === null) {
+      this.announce(t('replay.noMoreEvents'));
+      return;
+    }
+    this.seek(to);
+    const tick = tickAtStop(s, to);
+    this.announce(tick ? this.tickText(tick) : clockText(this.time));
+  }
+
+  /** First contact (#330): CONTACT_LEAD_S before it, as in the classic replay. */
+  private jumpContact(): void {
+    const at = this.stops?.contact;
+    if (at === null || at === undefined) return;
+    this.seek(at);
+    const first = this.stops?.ticks.find((k) => k.kind === 'contact');
+    if (first) this.announce(this.tickText(first));
+  }
+
+  private tickText(k: FreeTick): string {
+    const time = clockText(k.t);
+    if (k.kind === 'contact') return t('free.replay.evContact', { time });
+    return t(k.kind === 'incapacitated' ? 'free.replay.evDown' : 'free.replay.evFled', {
+      time,
+      side: t(k.side === 1 ? 'free.sideB' : 'free.sideA'),
+      n: String(k.count),
+    });
+  }
+
+  private announce(text: string): void {
+    // Clear first, so the same text twice in a row is read again.
+    this.live.textContent = '';
+    requestAnimationFrame(() => {
+      this.live.textContent = text;
+    });
+  }
+
+  /** Event markers above the slider: first contact, then each side's incapacitations and flights. */
+  private buildTicks(): void {
+    const s = this.stops;
+    if (!s || s.duration <= 0) {
+      this.ticks.replaceChildren();
+      return;
+    }
+    this.ticks.replaceChildren(
+      ...s.ticks.map((k) => {
+        const el = h('span', {
+          class: `free-replay-tick is-${k.kind}${k.side === null ? '' : ` is-side-${k.side === 0 ? 'a' : 'b'}`}`,
+        });
+        el.style.left = `${((100 * k.t) / s.duration).toFixed(3)}%`;
+        return el;
+      }),
+    );
+  }
+
   /** As in the classic replay (docs/REPLAY.md §8): native keys and chords pass through. */
   private onKey(e: KeyboardEvent): void {
     if (!this.world || isChord(e)) return;
-    if (e.target instanceof HTMLSelectElement) return;
+    if (
+      e.target instanceof HTMLSelectElement ||
+      (e.target instanceof HTMLElement && e.target.tagName === 'SUMMARY')
+    )
+      return;
     const native = e.code === 'Space' || e.key === ' ' || e.key === 'Enter';
     if (e.target instanceof HTMLButtonElement && native) return;
     const a = freeKeyAction(e.code, e.key, e.shiftKey);
@@ -486,9 +632,18 @@ export class FreeReplayView {
       case 'seekTo':
         this.seek(a.to === 'start' ? 0 : this.world.duration);
         break;
+      case 'seekFrac':
+        this.seek(this.time + a.frac * this.world.duration);
+        break;
       case 'speed':
         this.speed = stepSpeed(this.speed, a.dir);
         this.speedSel.value = String(this.speed);
+        break;
+      case 'event':
+        this.jumpEvent(a.dir);
+        break;
+      case 'contact':
+        this.jumpContact();
         break;
       case 'view':
         this.setMode(this.mode === 'auto' ? 'fit' : 'auto');
@@ -899,12 +1054,21 @@ export class FreeReplayView {
     this.slider.disabled = w === null;
     this.timeLabel.textContent = w ? `${clockText(this.time)} / ${clockText(w.duration)}` : '';
     this.updateEnd();
+    this.updateEventButtons();
     if (w) {
       this.slider.setAttribute(
         'aria-valuetext',
         t('replay.valueText', { cur: clockText(this.time), total: clockText(w.duration) }),
       );
     }
+  }
+
+  private updateEventButtons(): void {
+    if (!this.withEvents) return;
+    const s = this.stops;
+    setOff(this.prevBtn, !s || prevStop(s.stops, this.time) === null);
+    setOff(this.nextBtn, !s || nextStop(s.stops, this.time) === null);
+    setOff(this.contactBtn, !s || s.contact === null);
   }
 
   /**
