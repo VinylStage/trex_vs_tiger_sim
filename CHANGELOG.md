@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.2.34](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.33...trex-vs-tiger-sim-v0.2.34) (2026-12-14)
+
+
+### Features
+
+* **learn:** link the Learn pages into the simulator and result terms to their explanation ([#377](https://github.com/VinylStage/trex_vs_tiger_sim/issues/377)) ([76e28e5](https://github.com/VinylStage/trex_vs_tiger_sim/commit/76e28e5f23d3ef1ada4074227fc1cd27aeac78a6))
+* **play:** load settings from the free form, with errors that name the format ([#376](https://github.com/VinylStage/trex_vs_tiger_sim/issues/376)) ([0681a0f](https://github.com/VinylStage/trex_vs_tiger_sim/commit/0681a0f86c24bd1b4603d25df5a67cb143862359))
+* **replay:** first contact, event stepping and shortcuts in the free replay ([#355](https://github.com/VinylStage/trex_vs_tiger_sim/issues/355)) ([be3c4bd](https://github.com/VinylStage/trex_vs_tiger_sim/commit/be3c4bdbf61d0001fbbdfa0c89aeab7de66b72fa))
+* **replay:** species icons and four health stages on the free stage ([#325](https://github.com/VinylStage/trex_vs_tiger_sim/issues/325)) ([1505c72](https://github.com/VinylStage/trex_vs_tiger_sim/commit/1505c722549f7a34c9901dc7330cdf7655b1d73a)), closes [#323](https://github.com/VinylStage/trex_vs_tiger_sim/issues/323)
+* **simple:** say before the Run that a large match-up can take minutes ([#379](https://github.com/VinylStage/trex_vs_tiger_sim/issues/379)) ([1ecf52b](https://github.com/VinylStage/trex_vs_tiger_sim/commit/1ecf52b9f7f56f0a15388633f73b8bc60a58c9d7))
+* **stream:** /overlay/ broadcast view driven by the studio channel ([#321](https://github.com/VinylStage/trex_vs_tiger_sim/issues/321)) ([cab0c4d](https://github.com/VinylStage/trex_vs_tiger_sim/commit/cab0c4dd4c5e5644f8e4e96b7ff63677334075a7)), closes [#313](https://github.com/VinylStage/trex_vs_tiger_sim/issues/313)
+* **stream:** typed, versioned channel protocol ([#318](https://github.com/VinylStage/trex_vs_tiger_sim/issues/318)) ([a6bb14c](https://github.com/VinylStage/trex_vs_tiger_sim/commit/a6bb14cae60f308b85bbde270093c677069ef384)), closes [#312](https://github.com/VinylStage/trex_vs_tiger_sim/issues/312)
+* **ui:** compare a re-run with the last run ([#361](https://github.com/VinylStage/trex_vs_tiger_sim/issues/361)) ([143a012](https://github.com/VinylStage/trex_vs_tiger_sim/commit/143a012ad9acf1c373cf41fd9ce5a741490e777d))
+* **ui:** result actions row and next-match chips ([#362](https://github.com/VinylStage/trex_vs_tiger_sim/issues/362)) ([691e555](https://github.com/VinylStage/trex_vs_tiger_sim/commit/691e555b2d8251983d43109842d7872376ab0958))
+
+
+### Bug Fixes
+
+* **a11y:** keep focused fields clear of the sticky run bar ([#354](https://github.com/VinylStage/trex_vs_tiger_sim/issues/354)) ([048d390](https://github.com/VinylStage/trex_vs_tiger_sim/commit/048d390eac614d757f83275793126a510d9d7f2a))
+* **a11y:** keep the focused result heading in view on desktop ([#370](https://github.com/VinylStage/trex_vs_tiger_sim/issues/370)) ([f3b690b](https://github.com/VinylStage/trex_vs_tiger_sim/commit/f3b690b8131d08fb5afdceb71a0648fa2c721689))
+* **bench:** open the full preset list before picking a preset ([#387](https://github.com/VinylStage/trex_vs_tiger_sim/issues/387)) ([ad70a60](https://github.com/VinylStage/trex_vs_tiger_sim/commit/ad70a6040e30dddfbb5c2899922bdfe3aaa16d77)), closes [#327](https://github.com/VinylStage/trex_vs_tiger_sim/issues/327)
+* **copy:** explain the seed where it is shown ([#367](https://github.com/VinylStage/trex_vs_tiger_sim/issues/367)) ([9a03304](https://github.com/VinylStage/trex_vs_tiger_sim/commit/9a033047b281e0b005e0e66f6146f5abc4f58ed2))
+* **copy:** one Korean name per species and action ([#366](https://github.com/VinylStage/trex_vs_tiger_sim/issues/366)) ([3606492](https://github.com/VinylStage/trex_vs_tiger_sim/commit/3606492f555b3da20890dcceeacc360d169515c2))
+* **copy:** plain patch-note headings, lobby line and overlay h1 ([#381](https://github.com/VinylStage/trex_vs_tiger_sim/issues/381)) ([c98aefd](https://github.com/VinylStage/trex_vs_tiger_sim/commit/c98aefdff1e8e7fba5c686365da822950f4b28c6))
+* **cup:** let a viewer turn off the card-pause timer ([#373](https://github.com/VinylStage/trex_vs_tiger_sim/issues/373)) ([2203f95](https://github.com/VinylStage/trex_vs_tiger_sim/commit/2203f952af6eba38adfd6089deca84f5da1cc310))
+* **lobby:** name every species in the FAQ and link the species guide ([#375](https://github.com/VinylStage/trex_vs_tiger_sim/issues/375)) ([33cd23e](https://github.com/VinylStage/trex_vs_tiger_sim/commit/33cd23e17837248634c32ac9b5bd7f7f6f1f7962))
+* **play:** explain load and worker failures ([#380](https://github.com/VinylStage/trex_vs_tiger_sim/issues/380)) ([7ac65f1](https://github.com/VinylStage/trex_vs_tiger_sim/commit/7ac65f1dad9243d75f7575d6c301e8ebe7bfdaa1))
+* **play:** say when a count or a link was changed ([#374](https://github.com/VinylStage/trex_vs_tiger_sim/issues/374)) ([d6d1aa2](https://github.com/VinylStage/trex_vs_tiger_sim/commit/d6d1aa2178ad657c25bf3f4990f03700bd695782))
+* **privacy:** disclose the Cloudflare scripts injected into 404 responses ([#378](https://github.com/VinylStage/trex_vs_tiger_sim/issues/378)) ([eba4481](https://github.com/VinylStage/trex_vs_tiger_sim/commit/eba44816965cc9bdc444b09176cf619f0c9e8a17))
+* **replay:** draw the play, pause and step controls as icons ([#382](https://github.com/VinylStage/trex_vs_tiger_sim/issues/382)) ([e04b995](https://github.com/VinylStage/trex_vs_tiger_sim/commit/e04b995990d9ca7f189cd6d76196b33a7dc420b8))
+* **replay:** fast-forward the approach and keep duel icons when zoomed out ([#369](https://github.com/VinylStage/trex_vs_tiger_sim/issues/369)) ([ae688f3](https://github.com/VinylStage/trex_vs_tiger_sim/commit/ae688f302afcd3812ccb3742bb18dd6afd91e670))
+* **replay:** tell the sides apart by shape as well as colour ([#356](https://github.com/VinylStage/trex_vs_tiger_sim/issues/356)) ([dc59a4d](https://github.com/VinylStage/trex_vs_tiger_sim/commit/dc59a4d90f7fd6565f1d423ceae27845cc98da5a))
+* **reset:** ask before clearing and name the saved cup ([#352](https://github.com/VinylStage/trex_vs_tiger_sim/issues/352)) ([b39a737](https://github.com/VinylStage/trex_vs_tiger_sim/commit/b39a7374eb991b37872a47bfa9bb2c63743c5644))
+* **share:** one number format on every result surface ([#365](https://github.com/VinylStage/trex_vs_tiger_sim/issues/365)) ([27a7a77](https://github.com/VinylStage/trex_vs_tiger_sim/commit/27a7a770358b999655567432865be83258579637))
+* **share:** put the model caveat under the win share on /r/ ([#368](https://github.com/VinylStage/trex_vs_tiger_sim/issues/368)) ([745d3b5](https://github.com/VinylStage/trex_vs_tiger_sim/commit/745d3b505c52b2daff67bc581d4098333cf42368))
+* **simple:** flight note matches results that end in flight ([#353](https://github.com/VinylStage/trex_vs_tiger_sim/issues/353)) ([c51b81c](https://github.com/VinylStage/trex_vs_tiger_sim/commit/c51b81c7422141cd3da6cf95ff02bd306bf93a74))
+* **stream:** set the overlay's language from its path ([#322](https://github.com/VinylStage/trex_vs_tiger_sim/issues/322)) ([895ce4a](https://github.com/VinylStage/trex_vs_tiger_sim/commit/895ce4a1c5027b876c1ce5780da0ade26712e805)), closes [#313](https://github.com/VinylStage/trex_vs_tiger_sim/issues/313)
+* **ui:** 44 px touch targets and 16 px text on phones ([#371](https://github.com/VinylStage/trex_vs_tiger_sim/issues/371)) ([56ebf03](https://github.com/VinylStage/trex_vs_tiger_sim/commit/56ebf035cebd6d25b97d40aec0679d82d8b929a7))
+* **ui:** leaving the cup steps back to the simulator ([#372](https://github.com/VinylStage/trex_vs_tiger_sim/issues/372)) ([f1bb16f](https://github.com/VinylStage/trex_vs_tiger_sim/commit/f1bb16fbdf12ef622560e0875f240d33650b466c))
+* **ui:** put the match-up and Run first in Simple mode ([#358](https://github.com/VinylStage/trex_vs_tiger_sim/issues/358)) ([6775014](https://github.com/VinylStage/trex_vs_tiger_sim/commit/677501484efad00c26952bf1dfb708f5b2b5d637))
+* **ui:** use the shared site nav on the play page ([#359](https://github.com/VinylStage/trex_vs_tiger_sim/issues/359)) ([bc913c7](https://github.com/VinylStage/trex_vs_tiger_sim/commit/bc913c7ea0c06f95a406563f473ec6d66df7859c))
+
+
+### Performance Improvements
+
+* **lobby:** prefetch the simulator page after the lobby has loaded ([#364](https://github.com/VinylStage/trex_vs_tiger_sim/issues/364)) ([be7133a](https://github.com/VinylStage/trex_vs_tiger_sim/commit/be7133a3612567a96647ceca7d08c2b19ad718c2))
+* **play:** load Pretendard after the first paint on /play/ ([#363](https://github.com/VinylStage/trex_vs_tiger_sim/issues/363)) ([8905a55](https://github.com/VinylStage/trex_vs_tiger_sim/commit/8905a558fccee50ed3632b851c425c38c17f3f9d))
+
 ## [0.2.33](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.32...trex-vs-tiger-sim-v0.2.33) (2026-12-14)
 
 
