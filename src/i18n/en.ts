@@ -743,6 +743,8 @@ export const en: Dictionary = {
   'simple.routWhy':
     'A run ends in flight when one side’s morale breaks, from wounds or fallen allies, and it runs off the arena.',
   'simple.routWhyLink': 'See the morale and flight rules',
+  'simple.longRun':
+    'With this many animals the runs can take a few minutes. While they run, the progress bar shows how far they are, and Cancel stops them.',
   'simple.hiddenEdits':
     'Values changed under Advanced are not used here: a Run in Simple mode uses the defaults for everything except species and counts.',
   'simple.seedNote':

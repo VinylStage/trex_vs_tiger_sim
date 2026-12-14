@@ -74,6 +74,21 @@ export function simpleRunConfig(c: FreeConfig, seed: number): FreeConfig {
   });
 }
 
+/**
+ * Animal-runs (the run count Simple will use times both sides' counts) from which Simple says
+ * before a Run that it can take minutes (#347, audit F-22). One core measured (2026-12-14, Node,
+ * 500 runs): T. rex 10 vs tiger 100 22 s, 50 vs 500 159 s, 10 vs 1,000 362 s; the play page
+ * splits runs over its workers, and a phone has fewer and slower cores. 150,000 is 500 runs of
+ * 300 animals, about a minute on two phone cores.
+ */
+export const SIMPLE_LONG_RUN_WORK = 150_000;
+
+/** Whether a Simple Run of `c` is large enough to warn that it can take minutes. */
+export function simpleLongRun(c: FreeConfig): boolean {
+  const r = simpleRunConfig(c, 0);
+  return r.runs * (r.sides[0].count + r.sides[1].count) >= SIMPLE_LONG_RUN_WORK;
+}
+
 /** The run count Simple asks for: the matching preset's, else the default (before the budget). */
 export const simpleRuns = (c: FreeConfig): number =>
   matchingPreset(c)?.runs ?? defaultFreeConfig().runs;
