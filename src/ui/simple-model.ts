@@ -33,6 +33,16 @@ export function countChips(species: FreeSpeciesId): number[] {
 /** The preset a cold play page lands on: preset #1 of design §6, lion vs tiger 1:1. */
 export const SIMPLE_DEFAULT_PRESET = 'lion-tiger';
 
+/** Preset cards Simple shows before "show all" (#335, audit F-08). */
+export const SIMPLE_PRESETS_SHOWN = 6;
+
+/**
+ * Whether the preset card at `index` shows: every card once "show all" is on, else the first
+ * `SIMPLE_PRESETS_SHOWN` and the picked preset wherever it is in the list.
+ */
+export const presetShown = (index: number, picked: boolean, showAll: boolean): boolean =>
+  showAll || picked || index < SIMPLE_PRESETS_SHOWN;
+
 /** The config of a cold play page: the default preset, every other setting at its default. */
 export function defaultSimpleConfig(): FreeConfig {
   const p = FREE_PRESETS.find((x) => x.id === SIMPLE_DEFAULT_PRESET);

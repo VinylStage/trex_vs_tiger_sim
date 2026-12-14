@@ -3,7 +3,9 @@
  *
  * `scroll-padding-bottom` (styles.css) covers a field the browser scrolls into view, but the
  * browser does not scroll a field that is already inside the viewport, even when the stuck bar
- * hides it. On focus this scrolls such a field clear of the bar of its own config panel.
+ * hides it. On focus this scrolls such a field clear of the bar of its own config panel. The bar
+ * sticks to the bottom, except in Simple mode on a wide screen, where it follows the match-up
+ * sentence and sticks to the top of the config panel (#335).
  */
 
 /** Space kept between a focused field and the run bar, matching the scroll padding in styles.css. */
@@ -25,6 +27,15 @@ export function runBarOverlap(target: Span, bar: Span, viewTop: number, gap: num
   return Math.max(0, Math.min(clearBottom, keepTop));
 }
 
+/**
+ * How far to scroll so `target` starts `gap` px below a bar stuck to the top: 0 when the two do
+ * not overlap, else a negative number (scroll up).
+ */
+export function runBarOverlapAbove(target: Span, bar: Span, gap: number): number {
+  if (target.bottom <= bar.top || target.top >= bar.bottom + gap) return 0;
+  return target.top - (bar.bottom + gap);
+}
+
 function scrollsItself(el: HTMLElement): boolean {
   const overflow = getComputedStyle(el).overflowY;
   return (overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight;
@@ -43,13 +54,13 @@ export function keepFocusClearOfRunBars(doc: Document = document): void {
       if (doc.activeElement !== target) return;
       const ownScroll = scrollsItself(panel);
       const viewTop = ownScroll ? panel.getBoundingClientRect().top : 0;
-      const delta = runBarOverlap(
-        target.getBoundingClientRect(),
-        bar.getBoundingClientRect(),
-        viewTop,
-        RUN_BAR_FOCUS_GAP_PX,
-      );
-      if (delta <= 0) return;
+      const box = target.getBoundingClientRect();
+      const barBox = bar.getBoundingClientRect();
+      const delta =
+        getComputedStyle(bar).bottom === 'auto'
+          ? runBarOverlapAbove(box, barBox, RUN_BAR_FOCUS_GAP_PX)
+          : runBarOverlap(box, barBox, viewTop, RUN_BAR_FOCUS_GAP_PX);
+      if (delta === 0) return;
       if (ownScroll) panel.scrollBy({ top: delta });
       else doc.defaultView?.scrollBy({ top: delta });
     });

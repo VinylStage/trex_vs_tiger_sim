@@ -120,7 +120,8 @@ describe('species icon markup', () => {
   it('is used on the approved UI-chrome surfaces', () => {
     expect(read('src/pages/species-page.ts')).toContain('speciesIconHtml(');
     expect(read('src/ui/simple-mode.ts')).toMatch(/speciesIconEl\(s\.species/);
-    expect(read('src/ui/simple-mode.ts')).toContain('matchupIconsEl(');
+    // The match-up sentence (#335) shows each side's icon next to its picker; no separate header.
+    expect(read('src/ui/simple-mode.ts')).not.toContain('matchupIconsEl(');
     expect(read('src/ui/free-mode.ts')).toContain('matchupIconsEl(');
     expect(read('src/ui/free-replay.ts')).toContain(
       "speciesIconEl(it.species, 18, 'legend-species-icon')",

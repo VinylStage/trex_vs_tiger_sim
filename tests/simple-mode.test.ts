@@ -23,6 +23,8 @@ import {
   freshSeed,
   hasHiddenEdits,
   matchingPreset,
+  presetShown,
+  SIMPLE_PRESETS_SHOWN,
   simpleCanShow,
   simpleKeepsAddress,
   simpleRunConfig,
@@ -33,6 +35,20 @@ import { en } from '../src/i18n/en';
 import { ko } from '../src/i18n/ko';
 
 /* Simple mode on the play page (docs/design/RENEWAL-1.0.md §3.2, #146): the pure part. */
+
+describe('preset cards (#335)', () => {
+  it('show the first six, and all of them once "show all" is on', () => {
+    const shown = readyPresets().filter((_, k) => presetShown(k, false, false));
+    expect(SIMPLE_PRESETS_SHOWN).toBe(6);
+    expect(shown).toHaveLength(Math.min(6, readyPresets().length));
+    expect(readyPresets().every((_, k) => presetShown(k, false, true))).toBe(true);
+  });
+
+  it('keep the picked preset in view when it is past the first six', () => {
+    expect(presetShown(SIMPLE_PRESETS_SHOWN, false, false)).toBe(false);
+    expect(presetShown(SIMPLE_PRESETS_SHOWN, true, false)).toBe(true);
+  });
+});
 
 describe('count chips', () => {
   it('are the design’s 1 · 2 · 5 · 10 · 50 · 100 · 1,000, all within the side cap', () => {
