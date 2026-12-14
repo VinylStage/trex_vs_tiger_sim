@@ -27,6 +27,8 @@ import {
   SIMPLE_PRESETS_SHOWN,
   simpleCanShow,
   simpleKeepsAddress,
+  simpleLongRun,
+  SIMPLE_LONG_RUN_WORK,
   simpleRunConfig,
   simpleRuns,
   withRequestedRuns,
@@ -195,6 +197,42 @@ describe('Simple mode words', () => {
     for (const d of [ko, en] as Record<string, string>[]) {
       for (const k of keys(d)) expect(d[k], k).not.toMatch(banned);
     }
+  });
+});
+
+describe('long-run note (#347)', () => {
+  const vs = (a: number, b: number) =>
+    withSideCount(
+      withSideCount(
+        withSideSpecies(withSideSpecies(defaultSimpleConfig(), 0, 'trex'), 1, 'tiger'),
+        0,
+        a,
+      ),
+      1,
+      b,
+    );
+
+  it('stays off for small match-ups and the default', () => {
+    expect(simpleLongRun(defaultSimpleConfig())).toBe(false);
+    expect(simpleLongRun(vs(10, 100))).toBe(false);
+  });
+
+  it('appears from 150,000 animal-runs, the audit case included', () => {
+    expect(SIMPLE_LONG_RUN_WORK).toBe(150_000);
+    expect(simpleLongRun(vs(10, 289))).toBe(false);
+    expect(simpleLongRun(vs(10, 290))).toBe(true);
+    expect(simpleLongRun(vs(10, 1000))).toBe(true);
+  });
+
+  it('counts the runs the budget leaves, which still warn at the largest counts', () => {
+    const c = vs(1, 5000);
+    expect(simpleRunConfig(c, 1).runs).toBeLessThan(simpleRuns(c));
+    expect(simpleLongRun(c)).toBe(true);
+  });
+
+  it('has words in both languages', () => {
+    expect(ko['simple.longRun']).toContain('취소');
+    expect(en['simple.longRun']).toContain('Cancel');
   });
 });
 
