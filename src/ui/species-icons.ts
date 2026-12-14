@@ -3,9 +3,10 @@ import type { FreeSpeciesId } from '../sim/free/species.ts';
 /*
  * Species character icons (#172, docs/ICONS.md): one hand-written "sticker head" SVG per species,
  * served as a same-origin static file from `public/icons/species/<file>` and shown with a plain
- * `<img>` (CSP `img-src 'self'`, no inline SVG, no script). UI chrome only: the species guide, the
- * Simple picker and matchup header, the verdict header and the replay legend. The replay canvas,
- * the OG cards, the share card, the brand icon and the favicon stay abstract (docs/REPLAY.md,
+ * `<img>` (CSP `img-src 'self'`, no inline SVG, no script). UI chrome: the species guide, the
+ * Simple picker and matchup header, the verdict header and the replay legend; since #323 also the
+ * free replay stage, which draws them from `speciesIconSrc`. The classic replay, the OG cards,
+ * the share card, the brand icon and the favicon stay abstract (docs/REPLAY.md,
  * docs/BRANDING.md).
  *
  * The map is keyed by species id and typed as a full `Record`, so a species added to

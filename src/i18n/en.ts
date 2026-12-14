@@ -617,6 +617,7 @@ export const en: Dictionary = {
     'the battle with the most common outcome whose length is closest to its median',
   'free.replay.canvasLabel':
     'Free-matchup replay animation: side A in blue, side B in orange; large animals are triangles, small ones dots; a thin ring marks an active pack buff; fled animals are grey, incapacitated ones crosses',
+  'free.replay.rim': 'Rim segments = health left (4 steps)',
   'free.replay.ring': 'Ring = pack buff active',
   'free.replay.lodNote':
     'Zoomed out, small animals are squares and rings are hidden. Zoom in to see shapes and rings.',

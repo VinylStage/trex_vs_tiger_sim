@@ -85,7 +85,7 @@ Appendices:
 
 ### 1.2 Rules carried into 1.0
 
-- **Glyphs only.** Agents are drawn as abstract glyphs: no animal or character shapes, faces, limbs, blood, wounds or corpses. See `CONTRIBUTING.md` (content framing rules) and `docs/REPLAY.md`. Animal emoji and pictograms never appear on the stage, in 2D or 3D. They stay limited to the text share. Text labels (viewer names, short species names) may sit next to glyphs in both 2D and 3D (R9, R28).
+- **Glyphs, plus icons on the free stage.** Agents are drawn as abstract glyphs: no limbs, blood, wounds or corpses. The one exception is the species character icon on the free replay stage, with health shown by a rim (owner decision 2026-12-14, #323). See `CONTRIBUTING.md` (content framing rules) and `docs/REPLAY.md`. Animal emoji and pictograms never appear on the stage, in 2D or 3D. They stay limited to the text share. Text labels (viewer names, short species names) may sit next to glyphs in both 2D and 3D (R9, R28).
 - **Neutral words.** Use 전투 불능 / incapacitated, 이탈 / fled and 끝까지 남은 / still standing. No gore or death words appear in the UI, share text, cards, captions or SFX names.
 - **No betting words.** Use 예측 / 응원 / 예상 승률, and "win chance" in English. Never use 베팅, 배당, "odds", stakes or prizes in the UI, copy, captions, the streamer kit or outreach.
 - **Roster limits.** No domestic animals, pets or livestock, and no living humans. The extinct _Homo erectus_ is the one hominin, and it always carries the thought-experiment note (`docs/SPECIES.md` §9).
