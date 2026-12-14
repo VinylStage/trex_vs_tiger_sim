@@ -6,8 +6,9 @@
  * blood, wounds or damaged variants: the stage shows only through the rim, the fade and the
  * tremble. Incapacitated agents keep the grey cross, fled agents are drawn faint.
  *
- * A side falls back to the abstract glyphs when the stage is zoomed out to LOD, when it has more
- * than ICON.maxPerSide agents, or while its icon has not loaded. Pure and DOM-free
+ * A side falls back to the abstract glyphs when it has more than ICON.maxPerSide agents, while its
+ * icon has not loaded, or when the stage is zoomed out to LOD and the side has more than
+ * ICON.fewAtLod agents (a duel keeps its icons while the two are still far apart, #334). Pure and DOM-free
  * (tests/free-icons.test.ts); src/ui/free-replay.ts draws it.
  */
 
@@ -35,6 +36,8 @@ export const HP_STAGE_ALPHA: readonly [number, number, number, number, number] =
 export const ICON = {
   /** Above this many agents on a side, the side keeps the abstract glyphs. */
   maxPerSide: 40,
+  /** A side of at most this many agents keeps its icons at LOD too (#334, audit F-07). */
+  fewAtLod: 3,
   /** Icon diameter: dot radius × dotScale or triangle length × triScale, clamped. */
   dotScale: 2.6,
   triScale: 1,
@@ -60,7 +63,7 @@ export const ICON = {
 
 /** Whether a side with `count` agents is drawn with icons at this zoom. */
 export const iconSide = (count: number, lod: boolean): boolean =>
-  !lod && count > 0 && count <= ICON.maxPerSide;
+  count > 0 && (count <= ICON.fewAtLod || (!lod && count <= ICON.maxPerSide));
 
 /** Icon diameter in CSS px for a side's glyph size (freeGlyphPx). */
 export function freeIconPx(tri: boolean, len: number, r: number): number {

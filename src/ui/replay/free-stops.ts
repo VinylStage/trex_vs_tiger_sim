@@ -27,6 +27,32 @@ export interface FreeStops {
   readonly contact: number | null;
 }
 
+/**
+ * Before first contact the playhead runs APPROACH_BOOST times the chosen speed (#334, audit F-07),
+ * so the approach, where the two sides only walk toward each other, does not look frozen.
+ */
+export const APPROACH_BOOST = 4;
+
+/** Whether the playhead at `time` is in the boosted approach (before `contact`, see FreeStops). */
+export const inApproach = (time: number, contact: number | null): boolean =>
+  contact !== null && time < contact;
+
+/**
+ * The playhead after `dt` real seconds at `speed`: APPROACH_BOOST × `speed` until `contact`, then
+ * `speed` for the rest of the step. With no contact (or events off) it is plain `speed`.
+ */
+export function advancePlayhead(
+  time: number,
+  dt: number,
+  speed: number,
+  contact: number | null,
+): number {
+  if (!inApproach(time, contact)) return time + dt * speed;
+  const fast = speed * APPROACH_BOOST;
+  const reach = ((contact as number) - time) / fast;
+  return dt <= reach ? time + dt * fast : (contact as number) + (dt - reach) * speed;
+}
+
 export function freeStopsFromEvents(ev: FreeEvents): FreeStops {
   const ticks: FreeTick[] = [];
   for (const e of ev.events) {

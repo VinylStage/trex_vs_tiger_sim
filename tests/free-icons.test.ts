@@ -80,12 +80,16 @@ describe('tremble', () => {
 });
 
 describe('fallback and size', () => {
-  it('draws icons for small sides only, never under LOD', () => {
+  it('draws icons for small sides only, and under LOD only for a few animals (#334)', () => {
     expect(iconSide(1, false)).toBe(true);
     expect(iconSide(ICON.maxPerSide, false)).toBe(true);
     expect(iconSide(ICON.maxPerSide + 1, false)).toBe(false);
     expect(iconSide(5, true)).toBe(false);
     expect(iconSide(0, false)).toBe(false);
+    expect(iconSide(1, true)).toBe(true);
+    expect(iconSide(ICON.fewAtLod, true)).toBe(true);
+    expect(iconSide(ICON.fewAtLod + 1, true)).toBe(false);
+    expect(iconSide(0, true)).toBe(false);
   });
 
   it('sizes the icon from the glyph, clamped', () => {
