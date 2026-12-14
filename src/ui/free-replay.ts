@@ -23,7 +23,15 @@ import {
   type FreeSideGlyph,
 } from './replay/free-world';
 import { GLYPH, heavyBoxArrow, heavyTriangle } from './replay/glyphs';
-import { freeStops, tickAtStop, type FreeStops, type FreeTick } from './replay/free-stops';
+import {
+  APPROACH_BOOST,
+  advancePlayhead,
+  freeStops,
+  inApproach,
+  tickAtStop,
+  type FreeStops,
+  type FreeTick,
+} from './replay/free-stops';
 import { replayKeysHelp } from './replay/keys-help';
 import { blend, readReplayTheme, type ReplayTheme } from './replay/theme';
 import {
@@ -41,7 +49,7 @@ import {
 /*
  * Replay of one free-matchup battle (design §6, #50 item 3b). Each animal is its species' icon
  * inside a side-coloured rim whose four segments show the health left (#323, replay/free-icons);
- * a side with many animals, a zoomed-out stage or a missing icon falls back to abstract glyphs
+ * a side with many animals, a zoomed-out stage (for more than three animals) or a missing icon falls back to abstract glyphs
  * coloured by side (A blue, B orange), whose shape follows size (triangles for large animals,
  * dots for small ones). A thin ring in the side colour marks an animal whose pack buff is
  * active; grey = fled, × = incapacitated. It keeps the classic replay's performance rules (docs/REPLAY.md §6, §11):
@@ -205,6 +213,8 @@ export class FreeReplayView {
   private readonly note: HTMLParagraphElement;
   /** How the shown run ended, over the arena once playback reaches the end (#230). */
   private readonly endBanner: HTMLParagraphElement;
+  /** "Fast-forwarding to first contact" while the playhead is in the boosted approach (#334). */
+  private readonly approachBanner: HTMLParagraphElement;
   private endText: (() => string) | null = null;
   private readonly legend: HTMLUListElement;
   private readonly labels: { el: HTMLElement; text: () => string }[] = [];
@@ -334,6 +344,7 @@ export class FreeReplayView {
     this.lodHint = h('p', { class: 'replay-lod is-empty' });
     this.note = h('p', { class: 'replay-note is-empty' });
     this.endBanner = h('p', { class: 'replay-end is-empty', attrs: { 'aria-live': 'polite' } });
+    this.approachBanner = h('p', { class: 'replay-approach is-empty' });
     this.legend = h('ul', { class: 'legend free-replay-legend', id: legendId });
 
     const speedLabel = h('span', {});
@@ -348,7 +359,14 @@ export class FreeReplayView {
     this.el = h(
       'div',
       { class: 'replay free-replay' },
-      h('div', { class: 'replay-stage' }, this.canvas, this.endBanner, this.lodHint),
+      h(
+        'div',
+        { class: 'replay-stage' },
+        this.canvas,
+        this.endBanner,
+        this.approachBanner,
+        this.lodHint,
+      ),
       h(
         'div',
         { class: 'replay-controls' },
@@ -671,7 +689,10 @@ export class FreeReplayView {
     const dt = this.lastTs === 0 ? 0 : Math.min(0.1, (ts - this.lastTs) / 1000);
     this.lastTs = ts;
     if (this.playing) {
-      this.time = Math.min(w.duration, this.time + dt * this.speed);
+      this.time = Math.min(
+        w.duration,
+        advancePlayhead(this.time, dt, this.speed, this.stops?.contact ?? null),
+      );
       const stop = this.stopTime;
       const stopped = stop !== null && this.time >= stop;
       if (stopped) this.time = Math.min(w.duration, stop);
@@ -1046,6 +1067,7 @@ export class FreeReplayView {
     this.playBtn.textContent = t(this.playing ? 'replay.pause' : 'replay.play');
     this.playBtn.setAttribute('aria-pressed', String(this.playing));
     this.playBtn.disabled = this.world === null;
+    this.updateApproach();
   }
 
   private updateTime(): void {
@@ -1054,6 +1076,7 @@ export class FreeReplayView {
     this.slider.disabled = w === null;
     this.timeLabel.textContent = w ? `${clockText(this.time)} / ${clockText(w.duration)}` : '';
     this.updateEnd();
+    this.updateApproach();
     this.updateEventButtons();
     if (w) {
       this.slider.setAttribute(
@@ -1080,6 +1103,14 @@ export class FreeReplayView {
     this.updateEnd();
   }
 
+  /** Shown only while playing through the boosted approach, so a paused stage stays quiet. */
+  private updateApproach(): void {
+    const on = this.playing && inApproach(this.time, this.stops?.contact ?? null);
+    const text = on ? t('free.replay.approach', { n: String(this.speed * APPROACH_BOOST) }) : '';
+    if (this.approachBanner.textContent !== text) this.approachBanner.textContent = text;
+    this.approachBanner.classList.toggle('is-empty', text === '');
+  }
+
   private updateEnd(): void {
     const w = this.world;
     const text = w && this.endText && this.time >= w.duration ? this.endText() : '';
@@ -1094,7 +1125,15 @@ export class FreeReplayView {
   }
 
   private updateLodHint(): void {
-    const on = this.lod && this.world !== null && this.world.glyphs.some((g) => g.glyph === 'dot');
+    const w = this.world;
+    // Only when some side really falls back to plain marks: a duel keeps its icons (#334).
+    const counts = w ? [w.nA, w.n - w.nA] : [];
+    const on =
+      this.lod &&
+      w !== null &&
+      w.glyphs.some(
+        (g, s) => g.glyph === 'dot' && !(this.iconImgs[s] && iconSide(counts[s] ?? 0, true)),
+      );
     this.lodHint.textContent = on ? t('free.replay.lodNote') : '';
     this.lodHint.classList.toggle('is-empty', !on);
   }
