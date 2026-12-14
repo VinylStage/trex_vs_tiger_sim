@@ -60,6 +60,7 @@ Node: see `.node-version` (24).
 | [docs/BRANDING.md](docs/BRANDING.md)               | Title, OG cards, icon set and how to re-render them                       |
 | [docs/ICONS.md](docs/ICONS.md)                     | Species character icons: scope, style sheet, palette, do and don't        |
 | [docs/ADSENSE.md](docs/ADSENSE.md)                 | AdSense readiness gates, owner actions, checklist                         |
+| [docs/audit/](docs/audit/AUDIT_CRITERIA.md)        | UI/UX full-audit criteria (Korean): scope, severity, checklist            |
 | [docs/research/](docs/research/README.md)          | Research records (UX, performance, SEO/GEO, AdSense, species, animation)  |
 | [ROADMAP.md](ROADMAP.md)                           | Planned work                                                              |
 | [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) | Implementation status, verification, deviations                           |
