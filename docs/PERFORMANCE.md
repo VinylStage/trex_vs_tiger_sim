@@ -15,7 +15,7 @@
 > - 대응 규칙의 첫 적용(#254): `trex-erectus-100`(티라노 1 vs 호모 에렉투스 100)의 Simple 실행이 500회로 10.7–11.5초 걸려 10초 규칙을 넘었으므로 이 프리셋만 300회로 줄였습니다. 같은 측정으로 7.4초입니다. 엔진과 결과는 바뀌지 않았습니다.
 > - Simple 모드 결과가 처음 그려질 때의 레이아웃 이동(#251)은 결과 골격으로 0.1399 / 0.4000에서 0 / 0(1366×900 / 390×800)이 되었습니다. 첫 실행을 누르는 순간 막대, 판정 문장, 끝난 방식, 공유 버튼 자리를 최종 크기로 잡아 둡니다.
 > - 도주 방향 삼각함수 캐시(#256): 모델 3부터 패주한 동물은 첫 도주 방향을 끝까지 유지하는데, `steer`가 그 방향의 `cos`/`sin`을 매 틱 다시 계산하고 있었습니다. 동물마다 마지막 방향과 그 `cos`/`sin`을 저장해 두고, 방향이 비트 단위로 같을 때만 다시 씁니다. 결과는 모든 모델 버전에서 비트 단위로 같고(골든, JavaScriptCore 골든, 행렬 해시 `c3d307b09caa2695` 그대로), 도주가 많은 프리셋이 3–6% 빨라졌습니다(`trex-erectus-100` 0.94배).
-> - 시뮬레이터 첫 화면(#332): Pretendard 글꼴 파일이 앱 JavaScript와 대역폭을 다퉈 `/play/`의 LCP가 3.7–3.9초였습니다. 시뮬레이터는 이제 첫 페인트 뒤에 글꼴 스타일시트를 붙여서 같은 측정(Lighthouse 모바일)으로 1.4–1.6초입니다. 360px 한국어 메뉴가 대체 글꼴에서 0.8px 넘쳐 두 줄이 되던 것도 고쳐서 글꼴이 바뀔 때 헤더가 밀리지 않습니다(0.098 → 0). 로비에서 첫 결과까지(4배 감속, Slow 4G)는 운영과 같은 약 10.1–11.0초로, 10초 목표는 아직 넘습니다.
+> - 시뮬레이터 첫 화면(#332): Pretendard 글꼴 파일이 앱 JavaScript와 대역폭을 다퉈 `/play/`의 LCP가 3.7–3.9초였습니다. 시뮬레이터는 이제 첫 페인트 뒤에 글꼴 스타일시트를 붙여서 같은 측정(Lighthouse 모바일)으로 1.4–1.6초입니다. 360px 한국어 메뉴가 대체 글꼴에서 0.8px 넘쳐 두 줄이 되던 것도 고쳐서 글꼴이 바뀔 때 헤더가 밀리지 않습니다(0.098 → 0). 로비에서 첫 결과까지(4배 감속, Slow 4G)는 로비가 다 뜬 뒤 시뮬레이터 페이지와 그 파일, 계산 워커를 미리 받아 두어서(prefetch), 로비에 3초 머문 경우 11.2–11.3초에서 7.6–8.0초, 1초 머문 경우 11.2–11.4초에서 10.0–10.8초가 되었습니다. 로비가 뜨자마자 누르면 이전과 같습니다. 미리 받기를 HTML에 바로 넣으면 로비 LCP가 1.1초에서 1.8초로 늦어져서, 로비의 load 이벤트 뒤에 시작합니다.
 
 This page records what issue #24 changed for speed and responsiveness and the before/after numbers. The investigation, the original baselines and the full list of candidate changes are in [research/PERFORMANCE.md](research/PERFORMANCE.md).
 
@@ -689,7 +689,27 @@ Lobby to first result, 360×800 phone emulation, CDP CPU 4x and 562.5 ms latency
 | Production                   | link visible | 0.79–0.82 | 6.73–7.35      | 2.22–2.34 | 10.09–10.36 |
 | Branch preview (`?url` link) | link visible | 0.78      | 6.73–6.81      | 2.69–2.98 | 10.28–10.49 |
 
-In this flow the lobby has already cached the fonts, so the change neither helps nor hurts it beyond run-to-run spread; long tasks during the run add up to 164–290 ms on both. The audit's target of 10 s from the lobby to the first result is still missed by up to 1 s, and #332 stays open for it. When the link is clicked as soon as it shows, most of the time is `/play/` loading while the lobby's own requests are still in flight.
+In this flow the lobby has already cached the fonts, so the change neither helps nor hurts it beyond run-to-run spread; long tasks during the run add up to 164–290 ms on both. The audit's target of 10 s from the lobby to the first result was still missed by up to 1 s; the [lobby prefetch](#lobby-prefetch-332) below addresses it. When the link is clicked as soon as it shows, most of the time is `/play/` loading while the lobby's own requests are still in flight.
+
+## Lobby prefetch (#332)
+
+After the web-font change, `/play/` reached from the lobby still took 3.6–3.7 s to become ready and the first result 2.1–2.5 s more: the page, about 20 module and CSS files and then the simulation worker, each behind a 562.5 ms round trip in the test profile. Adding `<link rel="prefetch">` for those files to the lobby from the test script, after its load event and with 3 s on the lobby, brought `/play/` ready from 3.82–3.88 s to 1.48–1.59 s.
+
+`vite.prefetch.ts` (build plugin `trexsim:lobby-prefetch`) walks the bundle from the simulator page's HTML entry (`play/index.html` for `index.html`, `en/play/index.html` for `en/index.html`; exact module ids, since a suffix match picked the English page for the Korean lobby): the entry chunk, its static imports and their stylesheets, minus what the lobby already loads, plus `sim.worker-*.js`. It writes the page and those URLs into `<meta name="play-prefetch">` in the lobby. `src/pages/play-prefetch.ts`, called from `site.ts`, adds a `rel="prefetch"` link per root-absolute path in that meta once the lobby's `load` event has fired, and adds none when the browser asks to save data (`navigator.connection.saveData`). Other pages have no meta and do nothing.
+
+The first version put the links in the lobby's HTML. Chromium then fetched them alongside the lobby's own files: lobby LCP went from 1,050–1,201 ms to 1,800–1,830 ms (Lighthouse mobile, three runs each), and the load event came 0.25–0.6 s later. After the load event the lobby LCP is 1,124–1,130 ms and the load event 4.85–4.87 s, against 4.77–5.07 s on production.
+
+Lobby to first result with the deferred prefetch (branch preview against production, alternating, same profile as above; "stay" is the time on the lobby after its load event, not counted in the total):
+
+| Stay on the lobby | Production total (s) | Branch total (s) | Branch `/play/` ready | Branch result |
+| ----------------- | -------------------- | ---------------- | --------------------- | ------------- |
+| 0 s               | 10.95–11.15          | 10.66–11.23      | 3.38–3.88             | 2.40–2.44     |
+| 1 s               | 11.16–11.41          | 10.05–10.77      | 2.57–2.73             | 2.61–2.79     |
+| 3 s               | 11.21–11.30          | 7.57–7.97        | 1.47–1.53             | 1.20–1.44     |
+
+The first result also comes sooner because the worker script is already cached. A visitor who presses the button at once gains nothing, and one who presses it before the lobby has loaded still waits for `/play/` behind the lobby's own requests (10.3–10.9 s on both).
+
+The prefetch module adds 0.26 KB gzip to every content page's startup JavaScript (1,692 → about 1,805 bytes, the budget was 1,692). The 22 content-page budgets in `bench/budgets.json` were raised to the new size + 10% (1,986 bytes); the simulator, result and cup pages are unchanged.
 
 ## Not changed
 
