@@ -218,6 +218,11 @@ export const ko = {
   'run.cancel': '취소',
   'run.cancelled': '취소했습니다.',
   'run.error': '오류: {msg}',
+  'load.chunkFailed':
+    '화면 일부를 불러오지 못했습니다. 새 버전이 막 올라왔을 때 이럴 수 있습니다. 페이지를 새로 고치면 지금 버전을 받습니다.',
+  'load.reload': '새로 고침',
+  'run.workerFailed':
+    '브라우저가 계산 작업자(Web Worker)를 시작하지 못했습니다. 페이지를 새로 고치고, 그래도 안 되면 다른 브라우저로 열어 주세요.',
   'run.aggregating': '집계 중…',
   'run.costCapped': '작업량 한도로 {n}회만 실행합니다.',
   'run.costHeavy': '오래 걸립니다 (약 {eta}).',
@@ -408,7 +413,7 @@ export const ko = {
   'lobby.lead':
     '종과 마릿수를 고르고 실행을 누르면, 브라우저가 전투를 수백 번 계산해 승률과 전투 재생을 보여 줍니다.',
   'lobby.play': '시뮬레이터 시작',
-  'lobby.note': '무료 · 설치 없음 · 모든 계산은 내 브라우저에서',
+  'lobby.note': '무료이고 설치할 것이 없습니다. 모든 계산은 내 브라우저에서 합니다.',
   'play.documentTitle': '시뮬레이터 실행 – 티렉스 대 호랑이',
 
   'intro.title': '티렉스 대 호랑이 시뮬레이터란?',

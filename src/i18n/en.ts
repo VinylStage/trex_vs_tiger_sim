@@ -218,6 +218,11 @@ export const en: Dictionary = {
   'run.cancel': 'Cancel',
   'run.cancelled': 'Cancelled.',
   'run.error': 'Error: {msg}',
+  'run.workerFailed':
+    'The browser could not start the simulation worker (Web Worker). Reload the page, and if that does not help, open it in another browser.',
+  'load.chunkFailed':
+    'Part of the page could not be loaded, which can happen right after a new version goes live. Reload the page to get the current version.',
+  'load.reload': 'Reload',
   'run.aggregating': 'Aggregating…',
   'run.costCapped': 'Only {n} runs fit the work budget.',
   'run.costHeavy': 'Long run: about {eta}.',
@@ -407,7 +412,7 @@ export const en: Dictionary = {
   'lobby.lead':
     'Pick the species and how many of each, press Run, and your browser plays the battle hundreds of times to show win chances and a replay.',
   'lobby.play': 'Start the simulator',
-  'lobby.note': 'Free · nothing to install · everything runs in your browser',
+  'lobby.note': 'Free, with nothing to install. Everything runs in your browser.',
   'play.documentTitle': 'Run the simulator – T-Rex vs Tiger',
 
   'intro.title': 'What is the T-Rex vs Tiger Simulator?',

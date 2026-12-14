@@ -893,6 +893,37 @@ input.param-input {
   font-size: 0.85rem;
 }
 
+/*
+ * play/index.html's static note inside #app (#350, audit F-28). The app clears #app when it
+ * starts; if its script never runs (a page from before the last deploy, a blocked file), the
+ * note appears after a few seconds. Without scripting the noscript text says it instead.
+ */
+.app-load-note {
+  max-width: calc(1360px - 48px);
+  margin: 12px auto;
+  padding: 0 24px;
+  visibility: hidden;
+  animation: app-load-note-show 0s 6s forwards;
+}
+
+@keyframes app-load-note-show {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (scripting: none) {
+  .app-load-note {
+    display: none;
+  }
+}
+
+/* A lazy chunk failed to load (#350): above the layout, inside its side padding. */
+.load-failed {
+  max-width: calc(1360px - 48px);
+  margin: 4px max(24px, calc((100% - 1360px) / 2 + 24px)) 0;
+}
+
 /* A count the form changed from what was typed, and why (#345). */
 .count-note {
   margin: 4px 0 0;
@@ -1576,6 +1607,10 @@ input.param-input {
   .layout {
     padding: 8px 12px 20px;
     gap: 14px;
+  }
+
+  .load-failed {
+    margin-inline: 12px;
   }
 
   .brand h1 {
