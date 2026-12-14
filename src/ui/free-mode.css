@@ -290,3 +290,8 @@
 .compare-noise.is-off {
   visibility: hidden;
 }
+
+/* An open Live battle replaces the empty-results prompt (#346, audit F-21). */
+.results-panel:has(> .live-slot > .live-section:not([hidden])) > .results-empty {
+  display: none;
+}
