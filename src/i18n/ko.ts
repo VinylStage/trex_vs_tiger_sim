@@ -355,8 +355,8 @@ export const ko = {
   'replay.reducedNote':
     '{time} 이후는 기록 한도를 넘어 저장된 표본 사이를 이어 그립니다. 상태 변화가 늦게 보이거나 빠질 수 있습니다.',
   'replay.failed': '재생을 불러오지 못했습니다: {msg}',
-  'replay.prevEvent': '◀ 이전 사건',
-  'replay.nextEvent': '다음 사건 ▶',
+  'replay.prevEvent': '이전 사건',
+  'replay.nextEvent': '다음 사건',
   'replay.skipContact': '첫 접촉으로',
   'replay.valueText': '{cur} / {total}',
   'replay.scene':

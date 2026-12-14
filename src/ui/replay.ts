@@ -1,5 +1,6 @@
 import type { BattleTrace } from '../sim/engine';
 import { h, uniqueId } from './dom';
+import { replayIcon, setPlayLabel } from './replay-icons';
 import { formatDuration, formatFixed, formatInt } from './format';
 import { t, type MsgKey } from './i18n';
 import { replayKeysHelp } from './replay/keys-help';
@@ -234,11 +235,12 @@ export class ReplayView {
       attrs: { type: 'button', 'aria-keyshortcuts': 'Space K' },
     });
     this.playBtn.addEventListener('click', () => this.toggle());
-    this.prevBtn = h('button', {
-      class: 'btn btn-small',
-      i18n: 'replay.prevEvent',
-      attrs: { type: 'button', 'aria-keyshortcuts': ',' },
-    });
+    this.prevBtn = h(
+      'button',
+      { class: 'btn btn-small', attrs: { type: 'button', 'aria-keyshortcuts': ',' } },
+      replayIcon('prev'),
+      h('span', { i18n: 'replay.prevEvent' }),
+    );
     this.prevBtn.addEventListener('click', () => this.jumpEvent(-1, this.isOff(this.prevBtn)));
     this.contactBtn = h('button', {
       class: 'btn btn-small',
@@ -248,11 +250,12 @@ export class ReplayView {
     this.contactBtn.addEventListener('click', () => {
       if (!this.isOff(this.contactBtn)) this.jumpContact(false);
     });
-    this.nextBtn = h('button', {
-      class: 'btn btn-small',
-      i18n: 'replay.nextEvent',
-      attrs: { type: 'button', 'aria-keyshortcuts': '.' },
-    });
+    this.nextBtn = h(
+      'button',
+      { class: 'btn btn-small', attrs: { type: 'button', 'aria-keyshortcuts': '.' } },
+      h('span', { i18n: 'replay.nextEvent' }),
+      replayIcon('next'),
+    );
     this.nextBtn.addEventListener('click', () => this.jumpEvent(1, this.isOff(this.nextBtn)));
 
     const speedId = uniqueId('replay-speed');
@@ -628,8 +631,7 @@ export class ReplayView {
   private updateLabels(): void {
     const prep = this.prep;
     const key: MsgKey = this.playing ? 'replay.pause' : 'replay.play';
-    const text = `${this.playing ? '❚❚' : '▶'} ${t(key)}`;
-    if (this.playBtn.textContent !== text) this.playBtn.textContent = text;
+    setPlayLabel(this.playBtn, this.playing, t(key));
     this.playBtn.disabled = !prep;
     this.slider.disabled = !prep;
     this.speedSel.disabled = !prep;
