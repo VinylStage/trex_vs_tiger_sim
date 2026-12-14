@@ -4,7 +4,7 @@
 >
 > - `/play/`를 설정 없이 열면 간단 모드(종·수·추천 대결·실행 버튼 하나)가 보이고, "고급 설정" 스위치로 기존 자유 대결 전체 양식과 클래식 시뮬레이터로 갈 수 있습니다. 간단 모드에서 만든 링크는 간단 모드로 다시 열리고, 그 밖에 설정이 담긴 링크는 예전과 똑같은 모드로 열립니다([간단 모드](#simple-mode-and-the-advanced-switch)).
 > - 첫 화면 `/`(영어 `/en/`)는 로비입니다. 큰 "시뮬레이터 시작" 버튼과 검색엔진이 읽는 소개 · FAQ가 있습니다. 시뮬레이터 앱은 `/play/`(영어 `/en/play/`)에 있습니다(같은 앱 `src/main.ts`, 페이지마다 그 언어 사전만 포함, 언어는 URL로 결정, 저장하지 않음). `/play/`는 `noindex`이고 사이트맵에 없습니다. 예전 링크(`/#s=…`, `/#s=…&chk=…`, `/?tour=1` 등)는 로비 `<head>`의 인라인 스크립트가 무엇이든 그리기 전에 같은 해시 그대로 `/play/`로 넘깁니다([SHARING.md](SHARING.md#link-routing)). 이 스크립트 하나만 CSP 해시로 허용합니다. 그 밖에 검색엔진이 읽을 수 있는 정적 안내 페이지 9종을 한국어(`/<page>/`)와 영어(`/en/<page>/`)로 제공합니다: 배우기(학습 허브), 사용 방법, 모델 설명, 파라미터 설명, 종 도감, 소개 · 문의, 패치노트, 개인정보처리방침, 라이선스.
-> - 상단 메뉴는 두 묶음입니다: **대결하기**(로비)와 **배우기**(`/learn/` 허브, 그 아래 사용 방법 · 모델 설명 · 파라미터 · 종 도감). 소개와 패치노트는 푸터로 옮겼습니다. 배우기 아래 페이지의 이동 경로는 "홈 › 배우기 › 페이지"입니다([사이트 헤더](#site-header), #162).
+> - 상단 메뉴는 **대결하기**(로비), **동물 최강전**(`/play/#cup=play`, #340), **배우기**(`/learn/` 허브, 그 아래 사용 방법 · 모델 설명 · 파라미터 · 종 도감) 순서입니다. `/play/`와 결과 페이지(`/r/`)에서는 대결하기가, 대회가 열려 있으면 동물 최강전이 현재 위치로 표시됩니다. 소개와 패치노트는 푸터로 옮겼습니다. 배우기 아래 페이지의 이동 경로는 "홈 › 배우기 › 페이지"입니다([사이트 헤더](#site-header), #162).
 > - 종 도감(`/species/`)은 손으로 쓴 숫자가 없습니다. 빌드할 때 `src/pages/species-page.ts`가 종 등록부와 추천 대결 목록에서 시대, 몸무게, 몸 반경, 무리 생활, 매달리기, 클래식 역할, 추천 대결, 간단 모드로 여는 "해 보기" 링크를 만들고, 테스트가 등록부와 대조합니다([종 도감](#species-guide)).
 > - 사용 방법 페이지(`/guide/`)에는 간단 모드 설명과 고급 설정 설명서(`#advanced`와 하위 절)가 있습니다. 앱의 고급 설정 화면과 간단 모드 투어가 이 절로 연결되므로 앵커 id를 바꾸면 안 됩니다(테스트가 확인, #158).
 > - 로비에는 정적 소개 · FAQ가 있고, 모든 페이지에 같은 정적 푸터(면책 문구, 소개 · 개인정보처리방침 · 라이선스 · GitHub · 블로그 · Linktree, 버전)가 있습니다. 문구는 `src/i18n/ko.ts` · `src/i18n/en.ts`와 글자 하나까지 같아야 하며 테스트가 확인합니다.
@@ -59,7 +59,7 @@
 
 The simulator app itself is the **play page**, `/play/` and `/en/play/` (`play/index.html`, `en/play/index.html`). It is not a `PageId`: it is `noindex` and has no nav item, no canonical, hreflang or JSON-LD, like the `/r/` result pages; the build gives it only the Open Graph and Twitter tags, so shared links unfurl ([The play pages](#the-play-pages-play-enplay)). `playPagePath(lang)` and `playPageLang(path)` in `src/pages/routes.ts` name it.
 
-The registry is `CONTENT_PAGES` in `src/pages/routes.ts`. The header navigation is `NAV_GROUPS` (design §3.1): **Play** = the lobby (`simulator`, labelled 대결하기 / Play) and **Learn** = the learn hub (배우기 / Learn) followed by its children guide · model · parameters · species (`LEARN_CHILDREN`); `NAV_PAGES` is the groups flattened. About, patch notes, privacy and license are linked from every footer (`FOOTER_LINKS`).
+The registry is `CONTENT_PAGES` in `src/pages/routes.ts`. The header navigation is `NAV_GROUPS` (design §3.1): **Play** = the lobby (`simulator`, labelled 대결하기 / Play) and **Learn** = the learn hub (배우기 / Learn) followed by its children guide · model · parameters · species (`LEARN_CHILDREN`); `NAV_PAGES` is the groups flattened. After the Play group the nav adds **동물 최강전 / Animal Cup** (`NAV_CUP` in `src/pages/site-shell.ts`, #340, audit F-13): not a page but the play page's `#cup=play` (`cupNavHref`), so it is no `PageId` and stays out of the sitemap and breadcrumbs. A page outside the nav marks its section with `aria-current="true"` (`section`: the play page and result pages mark Play, the play page marks the cup while it is open); the page shown keeps `aria-current="page"`. About, patch notes, privacy and license are linked from every footer (`FOOTER_LINKS`).
 
 ## URL scheme and languages
 
@@ -198,7 +198,7 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 
 ## The play pages (`/play/`, `/en/play/`)
 
-`play/index.html` and `en/play/index.html` hold the app. They carry `<meta name="robots" content="noindex, follow">`, their own title (`play.documentTitle`, which the app also sets as `document.title`) and a description. `parsePagePath` does not know them, so they get no canonical, hreflang or JSON-LD and are not in the sitemap or `llms.txt`. `vite.seo.ts` adds only the social tags (`injectPlayHead`: Open Graph with the language's card and `og:url` = the play page, and the Twitter card), because settings links and **Run it yourself** links point here and should unfurl in chat apps. The app's site nav marks no item as the current page here (`createSiteNav(lang, null)`). The body:
+`play/index.html` and `en/play/index.html` hold the app. They carry `<meta name="robots" content="noindex, follow">`, their own title (`play.documentTitle`, which the app also sets as `document.title`) and a description. `parsePagePath` does not know them, so they get no canonical, hreflang or JSON-LD and are not in the sitemap or `llms.txt`. `vite.seo.ts` adds only the social tags (`injectPlayHead`: Open Graph with the language's card and `og:url` = the play page, and the Twitter card), because settings links and **Run it yourself** links point here and should unfurl in chat apps. The app's site nav marks no item as the current page here; it marks Play as the section, or the Animal Cup while the cup is open (`createSiteNav(lang, null, section)`, #340). The body:
 
 ```html
 <div id="app">
@@ -210,6 +210,7 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 ```
 
 - **Static header and `<h1>`.** `#app` starts with a static header in the app header's classes: the logo (the `<!-- app-logo -->` line, see [Site header](#site-header)), `<h1 data-i18n="app.title">` and `<a data-lang-switch hreflang lang data-i18n="lang.switch">` to the other language's play page. `startApp` moves the `<h1>` into its own header and removes the rest (the language button replaces the link), so the page always has exactly one `<h1>`.
+- **App header (#340, audit F-13).** The first Tab stop is the skip link **본문으로 건너뛰기 / Skip to content** (`#main`). Then the brand (logo, the `<h1>`, the version badge, the tagline) and the language button, then one row with the shared site nav and the app's own actions (`div.app-tools`, a labelled group: **설정 링크 복사 / Copy settings link** and **튜토리얼 / Tutorial**). The Animal Cup is a nav link, not a button.
 - **No layout shift.** `#app` reserves one viewport (`min-height: 100vh` / `100svh` in `src/ui/styles.css`), so the footer starts below the fold before the app mounts and stays there after it. Without JavaScript (`@media (scripting: none)`) `#app` drops the reservation and shows only the static header, followed by the `<noscript>` notice.
 - **Translatable in place.** Every static text element has `data-i18n="<key>"`, so the app's `applyI18n` translates it when the language switches. Links that carry `data-page` (plus `data-href-suffix`) are re-pointed by `relocalizeLinks`.
 
@@ -243,13 +244,13 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 
 #275, design §4.2; owner decisions R7 and R31. Details in [CUP.md §12](CUP.md#12-cup-runner-on-play).
 
-- **Where.** **동물 최강전 / Animal Cup** in the app header (before **설정 링크 복사**) opens the cup over the Simple and Advanced views (`src/ui/cup/`, a lazy chunk warmed on hover); the address is `#cup=play` while it is open, so a reload reopens it. **나가기 / Leave** returns to Simple. The settings-link button and the cup button are hidden while the cup is shown.
+- **Where.** **동물 최강전 / Animal Cup** in the site nav of every page (after **대결하기**, #340) links `/play/#cup=play`, which opens the cup over the Simple and Advanced views (`src/ui/cup/`, a lazy chunk warmed on hover of the link); the address is `#cup=play` while it is open, so a reload reopens it, and the nav marks the link as the current section. **나가기 / Leave** returns to Simple. The settings-link button is hidden while the cup is shown.
 - **Setup.** Length (짧게 · 기본 · 길게 and the Quick 8 best-of-3 variant, each with its estimate, "기본 · 약 44분", #276, [CUP.md §13](CUP.md#13-length-presets)), decider (one live battle, or opinion pick), a fresh seed, and the bracket preview with each entrant's species icon.
 - **Play.** Beats with a running countdown: intro and prediction (30 s, 예상 승률 from the 100-run batch), the battle in Live battle mode (embedded: no Close, New battle, Start, what-if pack, share or banners), the card pause (20 s, then no card), result (15 s, 판정승 only for a drawn battle), recap (10 s, the bracket), then the champion. The next match's batch runs on the workers while a match plays.
 - **Banners, strip, recap.** UPSET, COMEBACK and CARD SWING under the result line and in the recap card, each a rule over reproducible data ([CUP.md §15](CUP.md#15-banners-late-joiner-strip-and-recap-card), #278); a late-joiner strip under the disclaimer says where the cup is; the recap card looks back on the match just played and ahead to the next one.
 - **Resume.** The cup state is checkpointed in `localStorage` (`trexsim.cup`) after every battle; opening the cup again (a reload of `#cup=play`) offers to resume or start over, and a checkpoint that does not validate offers only a restart ([CUP.md §16](CUP.md#16-checkpoint-and-resume), #279). The privacy pages list the key.
 - **Links.** The result and champion beats have **대회 링크 복사** and **결과 카드**; `#cup=<payload>` opens a shared cup, re-simulates it and checks it, and `/r/?c=<payload>` is its result page with the bracket card ([SHARING.md, Cup links](SHARING.md#cup-links), #277).
-- **Text.** The required "가상 시뮬레이션 · 실제 동물 싸움과 무관 / Simulation only, not real animal fighting" line sits under the title (design §3.3). Words: `cup.open` in both dictionaries, the rest in `src/ui/cup/cup-words.ts`, checked against the banned-words list (`tests/cup-runner.test.ts`).
+- **Text.** The required "가상 시뮬레이션 · 실제 동물 싸움과 무관 / Simulation only, not real animal fighting" line sits under the title (design §3.3). Words: `nav.cup` (its site nav link, #340) in both dictionaries, the rest in `src/ui/cup/cup-words.ts`, checked against the banned-words list (`tests/cup-runner.test.ts`).
 
 ### The guide's Advanced settings manual
 

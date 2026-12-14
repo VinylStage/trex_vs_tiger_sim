@@ -649,8 +649,9 @@ describe('result pages', () => {
     const entries = findHtmlEntries(ROOT);
     expect(entries['r']).toBe(join(ROOT, 'r/index.html'));
     expect(entries['en-r']).toBe(join(ROOT, 'en/r/index.html'));
-    expect(headerRouteOf('/r/index.html')).toEqual({ lang: 'ko', page: null });
-    expect(headerRouteOf('/en/r/index.html')).toEqual({ lang: 'en', page: null });
+    // A result page marks the play link as its section (#340, audit F-13).
+    expect(headerRouteOf('/r/index.html')).toEqual({ lang: 'ko', page: null, section: 'play' });
+    expect(headerRouteOf('/en/r/index.html')).toEqual({ lang: 'en', page: null, section: 'play' });
     expect(resultPageLang('/r/')).toBe('ko');
     expect(resultPageLang('/en/r/')).toBe('en');
     expect(resultPageLang('/rx/')).toBeNull();

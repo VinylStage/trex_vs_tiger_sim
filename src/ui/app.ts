@@ -71,7 +71,7 @@ import { freeCheckFromHash } from '../share/free-result-codec';
 import { createConfigTransfer } from './config-transfer';
 import { createReproduceCheck, createResultShare } from './result-share';
 import { hashHasAppState, pageLang, pagePath, playPageLang, switchedAppUrl } from '../pages/routes';
-import { logoAttrs } from '../pages/site-shell';
+import { logoAttrs, NAV_CUP } from '../pages/site-shell';
 import { createSiteNav, relocalizeLinks, renderFooterLinks } from './site-nav';
 import './site-footer.css';
 import type { Tour } from './tour';
@@ -233,8 +233,8 @@ export function startApp(root: HTMLElement): void {
       toast.hidden = true;
     }, 2500);
   };
-  // The Animal Cup (#275): its own lazy chunk, opened over the other views.
-  const cupBtn = h('button', { class: 'btn', i18n: 'cup.open', attrs: { type: 'button' } });
+  // The Animal Cup (#275): its own lazy chunk, opened over the other views from its site nav
+  // link (`/play/#cup=play`, #340), which the hashchange handler below turns into `openCup`.
   let cupMode: Promise<CupMode> | null = null;
   let cupOpen = false;
   shareBtn.addEventListener('click', () => {
@@ -269,11 +269,36 @@ export function startApp(root: HTMLElement): void {
         h('p', { class: 'tagline', i18n: 'app.tagline' }),
       ),
     ),
-    h('div', { class: 'header-actions' }, cupBtn, shareBtn, tourBtn, langBtn),
+    h('div', { class: 'header-actions' }, langBtn),
   );
-  // The play page is not a nav item: no link is the current page (not even the lobby's).
-  let siteNav = createSiteNav(getLang(), null);
-  header.append(siteNav);
+  // The play page is not a nav item: no link is the current page (not even the lobby's). Its
+  // section is marked instead (#340, audit F-13): Play, or the Animal Cup while the cup is open.
+  // App-only actions sit in their own group next to the site nav.
+  const buildNav = (lang: Lang): HTMLElement => {
+    const nav = createSiteNav(lang, null, cupOpen ? NAV_CUP : 'play');
+    nav
+      .querySelector(`a[data-page="${NAV_CUP}"]`)
+      ?.addEventListener('pointerenter', () => void loadCup().catch(() => undefined));
+    return nav;
+  };
+  /** Move the section mark between Play and the Animal Cup without rebuilding the nav. */
+  const markNavSection = (): void => {
+    for (const a of siteNav.querySelectorAll<HTMLAnchorElement>('a[data-page]')) {
+      const page = a.dataset['page'];
+      if (page === (cupOpen ? NAV_CUP : 'simulator')) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  let siteNav = buildNav(getLang());
+  const appTools = h(
+    'div',
+    { class: 'app-tools', i18nAria: 'app.tools', attrs: { role: 'group' } },
+    shareBtn,
+    tourBtn,
+  );
+  header.append(h('div', { class: 'app-header-row' }, siteNav, appTools));
+  // Skip link (WCAG 2.4.1, #340): the first Tab stop, past the header to the play area.
+  const skipLink = h('a', { class: 'skip-link', i18n: 'skip.main', attrs: { href: '#main' } });
 
   // ---------- view (Simple / Advanced, #146) and match-up mode (classic / free, #50) ----------
   let switchSeq = 0;
@@ -644,6 +669,7 @@ export function startApp(root: HTMLElement): void {
 
   clear(root);
   root.append(
+    skipLink,
     header,
     h(
       'main',
@@ -665,7 +691,7 @@ export function startApp(root: HTMLElement): void {
     free.configPanel.hidden = !isFree || cupOpen;
     free.resultsPanel.hidden = !isFree || cupOpen;
     shareBtn.hidden = cupOpen;
-    cupBtn.hidden = cupOpen;
+    markNavSection();
     classicSwitchSlot.replaceChildren(modeSwitch());
     if (isFree) free.setView(view === 'simple' ? 'simple' : 'full');
   }
@@ -760,8 +786,6 @@ export function startApp(root: HTMLElement): void {
     history.replaceState(history.state, '', `${location.pathname}${location.search}`);
     writeUrl();
   }
-  cupBtn.addEventListener('click', () => void openCup());
-  cupBtn.addEventListener('pointerenter', () => void loadCup().catch(() => undefined));
   if (startCup) void openCup();
 
   // ---------- behaviour ----------
@@ -1209,7 +1233,7 @@ export function startApp(root: HTMLElement): void {
   // In-place language switch: results, replay and form state stay; the URL moves to the other
   // language's play page (`/play/` ↔ `/en/play/`) with the query and `#s=` fragment kept.
   onLangChange((lang) => {
-    const nextNav = createSiteNav(lang, null);
+    const nextNav = buildNav(lang);
     siteNav.replaceWith(nextNav);
     siteNav = nextNav;
     document.title = t('play.documentTitle');

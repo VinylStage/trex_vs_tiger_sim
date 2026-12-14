@@ -17,6 +17,8 @@ export const ko = {
   'share.copied': '링크를 복사했습니다.',
   'share.failed': '복사하지 못했습니다. 주소창의 URL을 직접 복사하세요.',
 
+  'skip.main': '본문으로 건너뛰기',
+  'app.tools': '시뮬레이터 도구',
   'nav.label': '사이트 메뉴',
   'breadcrumb.label': '이동 경로',
   'nav.simulator': '대결하기',
@@ -29,6 +31,7 @@ export const ko = {
   'nav.privacy': '개인정보처리방침',
   'nav.license': '라이선스',
   'nav.species': '종 도감',
+  'nav.cup': '동물 최강전',
   'version.badgeTitle': '버전 정보와 업데이트 확인',
   'version.status.checking': '확인 중',
   'version.status.latest': '최신',
@@ -762,7 +765,6 @@ export const ko = {
   'whatIf.swing': '판도 변화',
   // Live battle mode (#183, #222; src/ui/live.ts, chance-bar.ts, cards-ui.ts)
   'live.open': '실시간 대결',
-  'cup.open': '동물 최강전',
   'live.title': '실시간 대결',
   'live.intro':
     '지금 설정으로 대결 한 판을 처음부터 끝까지 보여 줍니다. 승부가 팽팽한 순간에 멈추면 변수 카드 한 장을 고를 수 있습니다. 카드는 게임 변수(가정)입니다.',

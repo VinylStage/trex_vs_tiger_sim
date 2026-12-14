@@ -45,6 +45,7 @@ import {
 import { LANGS, interpolate, speciesVars, type Lang, type MsgKey } from '../src/ui/i18n';
 import { PRESETS } from '../src/ui/form';
 import { footerItems, siteNavItems } from '../src/ui/site-nav';
+import { cupNavHref } from '../src/pages/site-shell';
 import {
   APP_LOGO_PLACEHOLDER,
   BRAND_TEXT_KEY,
@@ -462,8 +463,13 @@ function checkLinks(html: string, lang: Lang): void {
       if (play) {
         expect(play, `${href}: link language`).toBe(a.attrs['hreflang'] ?? lang);
         expect(path, `${href}: canonical form`).toBe(playPagePath(play));
-        // The only fragment a page may hand the play page is a Simple link (the species guide's
-        // "Try it"): a free payload with the Simple-mode marker that Simple can show whole.
+        // The Animal Cup's nav link opens the cup on the play page (#340).
+        if (frag === 'cup=play') {
+          expect(href, `${href}: the cup nav link`).toBe(cupNavHref(play));
+          continue;
+        }
+        // The only other fragment a page may hand the play page is a Simple link (the species
+        // guide's "Try it"): a free payload with the Simple-mode marker that Simple can show whole.
         if (frag !== undefined) {
           const payload = freePayloadFromHash(`#${frag}`);
           const config = freeConfigFromHash(`#${frag}`);
