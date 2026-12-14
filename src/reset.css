@@ -38,6 +38,7 @@ body {
   min-height: 100dvh;
   padding: 24px 16px;
   text-align: center;
+  word-break: keep-all;
 }
 
 .reset p {
@@ -102,4 +103,57 @@ body {
   .reset-spinner {
     animation: none;
   }
+}
+
+.reset-body {
+  max-width: 36rem;
+}
+
+.reset-body[lang='en'] {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.reset-warn {
+  display: grid;
+  max-width: 36rem;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-weight: 650;
+}
+
+.reset-warn[hidden] {
+  display: none;
+}
+
+.reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* 44 px tall targets; --link and --fg on --bg pass 4.5:1 (see the fallback link note above). */
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.reset-btn-primary {
+  border-color: var(--link);
+  color: var(--link);
+  font-weight: 650;
+}
+
+.reset-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }

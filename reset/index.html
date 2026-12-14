@@ -5,24 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <title>업데이트 중… · Updating… — 티렉스 대 호랑이 · T-Rex vs Tiger</title>
+    <title>
+      캐시와 저장소 초기화 · Clear cache and storage — 티렉스 대 호랑이 · T-Rex vs Tiger
+    </title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <main class="reset" aria-busy="true">
-      <div class="reset-spinner" aria-hidden="true"></div>
-      <p class="reset-title" role="status">
-        <span>업데이트 중…</span>
-        <span lang="en">Updating…</span>
+    <main class="reset reset-ask">
+      <h1 class="reset-title">
+        <span>캐시와 저장소를 초기화할까요?</span>
+        <span lang="en">Clear cache and storage?</span>
+      </h1>
+      <p class="reset-body">
+        이 사이트가 브라우저에 저장한 캐시와 데이터를 지운 뒤 최신 버전을 불러옵니다. 진행 중인 동물
+        최강전과 튜토리얼을 닫았거나 마친 기록이 지워집니다. 시나리오 설정은 주소에 담겨 있어
+        유지됩니다.
       </p>
-      <p class="reset-note">
-        캐시와 저장소를 비우고 최신 버전을 불러오고 있습니다.<br />
-        <span lang="en">Clearing the cache and storage, then loading the latest version.</span>
+      <p class="reset-body" lang="en">
+        This clears the cache and data this site keeps in your browser, then loads the latest
+        version. A saved Animal Cup in progress and the tutorial record are deleted. The scenario
+        lives in the address, so it is kept.
       </p>
-      <p class="reset-fallback">
-        <a href="/">자동으로 넘어가지 않으면 여기를 누르세요 · <span lang="en">Continue</span></a>
+      <p class="reset-warn" hidden>
+        <span>이 브라우저에 진행 중인 동물 최강전이 저장되어 있습니다.</span>
+        <span lang="en">An Animal Cup in progress is saved in this browser.</span>
+      </p>
+      <p class="reset-actions">
+        <a class="reset-btn reset-btn-primary" href="/reset/run/"
+          >초기화하고 불러오기 · <span lang="en">Clear and reload</span></a
+        >
+        <a class="reset-btn" href="/">돌아가기 · <span lang="en">Go back</span></a>
       </p>
     </main>
-    <script type="module" src="/src/reset.ts"></script>
+    <script type="module" src="/src/reset-ask.ts"></script>
   </body>
 </html>
