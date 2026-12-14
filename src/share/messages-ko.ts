@@ -1,17 +1,17 @@
 /* Korean words of the sharing features (src/share/messages.ts, #79). */
 
 export const shareKo = {
-  'xfer.title': '설정 내보내기 · 가져오기',
+  'xfer.title': '설정 내보내기 · 불러오기',
   'xfer.codeLabel': '설정 코드',
   'xfer.codeHelp':
     '코드, 공유 링크(#s=…) 또는 .json 파일로 설정을 옮길 수 있습니다. 시드가 포함되어 같은 결과가 재현됩니다.',
   'xfer.copyCode': '코드 복사',
   'xfer.saveFile': '.json 저장',
   'xfer.pasteLabel': '코드 또는 링크 붙여넣기',
-  'xfer.pastePlaceholder': 'TVT2-… 또는 https://…#s=…',
-  'xfer.check': '확인',
+  'xfer.pastePlaceholder': 'TVT3-…, TVT2-… 또는 https://…#s=…',
+  'xfer.check': '불러오기',
   'xfer.loadFile': '.json 불러오기',
-  'xfer.previewTitle': '가져올 설정',
+  'xfer.previewTitle': '불러올 설정',
   'xfer.apply': '이 설정 적용',
   'xfer.cancel': '취소',
   'xfer.applied': '설정을 적용했습니다. 실행 버튼을 눌러 시작하세요.',
@@ -30,6 +30,8 @@ export const shareKo = {
   'xfer.err.newerModel':
     '이 코드는 더 새로운 모델 버전으로 만들어져 이 페이지에서 열 수 없습니다. 페이지를 새로 고쳐 최신 버전을 받은 뒤 다시 붙여 넣으세요.',
   'xfer.err.file': '파일을 읽지 못했습니다.',
+  'xfer.importTitle': '설정 불러오기',
+  'xfer.err.format': '설정 코드(TVT3-… 또는 TVT2-…) 전체나 #s=가 들어 있는 링크를 붙여 넣으세요.',
 
   'copy.fallbackTitle': '아래 텍스트를 직접 복사하세요',
   'copy.close': '닫기',

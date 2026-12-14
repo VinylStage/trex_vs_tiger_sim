@@ -161,7 +161,16 @@
 }
 
 .free-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
+}
+
+/* "설정 불러오기" (#348) takes its own row under the tool buttons. */
+.free-import {
+  flex-basis: 100%;
+  margin-top: 6px;
 }
 
 /* Pack-buff result card marker (abstract, accent colour). */
