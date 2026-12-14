@@ -1,0 +1,328 @@
+import { isBattleInput, parseCupState, type BattleInput, type CupState } from '../sim/cup/cup.ts';
+import {
+  isBatchCounts,
+  isBattleResult,
+  type BatchCounts,
+  type CupBattleResult,
+} from '../sim/cup/decide.ts';
+
+/*
+ * The streamer-mode channel between /studio/ and /overlay/ (#312, RENEWAL-1.0 §3.3 and §10.7).
+ *
+ * The studio holds the authoritative cup state and runs no simulation; the overlay is the only
+ * document that computes. The studio sends the state and the streamer's inputs, the overlay sends
+ * back battle results and live status. Traces never cross the channel.
+ *
+ * Every message carries the protocol version, the sender's role, the sender's session id (new on
+ * every page load) and a sequence number. Messages arrive from any same-origin page, so each one
+ * is validated as untrusted input; a gap in the sequence or a reloaded peer leads to a full resync
+ * (the overlay says `hello`, the studio answers with a `session` snapshot).
+ */
+
+/** Name of the BroadcastChannel both surfaces open. */
+export const STREAM_CHANNEL = 'tvt-stream';
+
+/** Version of the message format; a peer on another version is ignored. */
+export const PROTOCOL_VERSION = 1;
+
+export type Role = 'studio' | 'overlay';
+
+/** The overlay's beats of one battle (docs/CUP.md §12), plus `idle` between cups. */
+export const BEATS = ['idle', 'intro', 'live', 'pause', 'result', 'recap'] as const;
+export type Beat = (typeof BEATS)[number];
+
+/** Studio commands for the overlay's beat timer. */
+export const COMMANDS = ['advance', 'hold', 'release'] as const;
+/** `advance` ends the current beat now; `hold` freezes its countdown; `release` resumes it. */
+export type Command = (typeof COMMANDS)[number];
+
+// ---------------------------------------------------------------- bodies
+
+/** Studio → overlay: everything the overlay needs to (re)build the session. */
+export interface SessionBody {
+  readonly state: CupState;
+  /** Inputs given so far for the battle at `state.log.length`. */
+  readonly current: BattleInput;
+}
+
+/** Studio → overlay: new inputs for the current battle (a card, a reroll, a pick). */
+export interface InputBody {
+  readonly battleIndex: number;
+  readonly input: BattleInput;
+}
+
+/** Studio → overlay: a beat command for the current battle. */
+export interface CommandBody {
+  readonly battleIndex: number;
+  readonly cmd: Command;
+}
+
+/** Overlay → studio: the overlay (re)loaded or missed messages, and asks for a snapshot. */
+export type HelloBody = Record<string, never>;
+
+/** Overlay → studio: a finished battle, for the studio to record and checkpoint. */
+export interface ResultBody {
+  readonly battleIndex: number;
+  readonly input: BattleInput;
+  readonly result: CupBattleResult;
+  /** The pre-match batch, when the tiebreak needed it. */
+  readonly batch?: BatchCounts;
+}
+
+/** Overlay → studio: what the broadcast shows now. */
+export interface StatusBody {
+  readonly battleIndex: number;
+  readonly beat: Beat;
+  readonly held: boolean;
+  /** Time left in the beat, when it counts down. */
+  readonly endsInMs?: number;
+  /** Live chance of side A, side B and a draw, each in [0, 1]. */
+  readonly chance?: readonly [number, number, number];
+}
+
+export type StudioMessage =
+  | { readonly type: 'session'; readonly body: SessionBody }
+  | { readonly type: 'input'; readonly body: InputBody }
+  | { readonly type: 'command'; readonly body: CommandBody };
+
+export type OverlayMessage =
+  | { readonly type: 'hello'; readonly body: HelloBody }
+  | { readonly type: 'result'; readonly body: ResultBody }
+  | { readonly type: 'status'; readonly body: StatusBody };
+
+export type MessageOf<R extends Role> = R extends 'studio' ? StudioMessage : OverlayMessage;
+
+export type Envelope<R extends Role = Role> = {
+  readonly v: typeof PROTOCOL_VERSION;
+  readonly from: R;
+  readonly sid: string;
+  readonly seq: number;
+} & MessageOf<R>;
+
+// ---------------------------------------------------------------- validation
+
+const SID = /^[0-9a-z]{8,32}$/;
+/** Highest battle index any bracket reaches, with room to spare. */
+const MAX_BATTLE_INDEX = 1024;
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isIndex = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_BATTLE_INDEX;
+const isShare = (v: unknown): boolean =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T =>
+  typeof v === 'string' && (list as readonly string[]).includes(v);
+
+function parseSession(b: Record<string, unknown>): SessionBody | null {
+  let json: string;
+  try {
+    json = JSON.stringify(b['state']);
+  } catch {
+    return null;
+  }
+  if (typeof json !== 'string') return null;
+  const state = parseCupState(json);
+  if (!state || !isBattleInput(b['current'], state.spec.decider)) return null;
+  return { state, current: b['current'] };
+}
+
+// The decider is not known here, so a pick is accepted either way; the overlay checks the input
+// against its own state before it uses it.
+const isAnyInput = (v: unknown): v is BattleInput =>
+  isBattleInput(v, 'live') || isBattleInput(v, 'pick');
+
+function parseStudio(type: unknown, b: Record<string, unknown>): StudioMessage | null {
+  switch (type) {
+    case 'session': {
+      const body = parseSession(b);
+      return body ? { type, body } : null;
+    }
+    case 'input':
+      return isIndex(b['battleIndex']) && isAnyInput(b['input'])
+        ? { type, body: { battleIndex: b['battleIndex'], input: b['input'] } }
+        : null;
+    case 'command':
+      return isIndex(b['battleIndex']) && oneOf(COMMANDS, b['cmd'])
+        ? { type, body: { battleIndex: b['battleIndex'], cmd: b['cmd'] } }
+        : null;
+    default:
+      return null;
+  }
+}
+
+function parseOverlay(type: unknown, b: Record<string, unknown>): OverlayMessage | null {
+  switch (type) {
+    case 'hello':
+      return Object.keys(b).length === 0 ? { type, body: {} } : null;
+    case 'result': {
+      const batch = b['batch'];
+      if (!isIndex(b['battleIndex']) || !isAnyInput(b['input']) || !isBattleResult(b['result'])) {
+        return null;
+      }
+      if (batch !== undefined && !isBatchCounts(batch)) return null;
+      const body: ResultBody = {
+        battleIndex: b['battleIndex'],
+        input: b['input'],
+        result: b['result'],
+        ...(batch !== undefined ? { batch } : {}),
+      };
+      return { type, body };
+    }
+    case 'status': {
+      const ends = b['endsInMs'];
+      const chance = b['chance'];
+      if (
+        !isIndex(b['battleIndex']) ||
+        !oneOf(BEATS, b['beat']) ||
+        typeof b['held'] !== 'boolean'
+      ) {
+        return null;
+      }
+      if (ends !== undefined && !(typeof ends === 'number' && Number.isFinite(ends) && ends >= 0)) {
+        return null;
+      }
+      if (chance !== undefined && !(Array.isArray(chance) && chance.length === 3)) return null;
+      if (chance !== undefined && !(chance as unknown[]).every(isShare)) return null;
+      const body: StatusBody = {
+        battleIndex: b['battleIndex'],
+        beat: b['beat'],
+        held: b['held'],
+        ...(ends !== undefined ? { endsInMs: ends } : {}),
+        ...(chance !== undefined
+          ? { chance: [chance[0], chance[1], chance[2]] as [number, number, number] }
+          : {}),
+      };
+      return { type, body };
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * A message from `from`, or `null` if `raw` is not one: wrong version, role, session id or
+ * sequence number, an unknown type, or a body that does not validate. The result holds only the
+ * validated fields, never `raw` itself.
+ */
+export function parseEnvelope<R extends Role>(raw: unknown, from: R): Envelope<R> | null {
+  if (!isObject(raw) || raw['v'] !== PROTOCOL_VERSION || raw['from'] !== from) return null;
+  const sid = raw['sid'];
+  const seq = raw['seq'];
+  if (typeof sid !== 'string' || !SID.test(sid)) return null;
+  if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 1) return null;
+  const body = raw['body'];
+  if (!isObject(body)) return null;
+  const msg = from === 'studio' ? parseStudio(raw['type'], body) : parseOverlay(raw['type'], body);
+  if (!msg) return null;
+  // the branch above matches `msg` to `from`, which TypeScript cannot follow through `R`
+  return { v: PROTOCOL_VERSION, from, sid, seq, ...msg } as unknown as Envelope<R>;
+}
+
+// ---------------------------------------------------------------- sequencing
+
+/** A new session id: 16 lowercase base-36 characters from `crypto.getRandomValues`. */
+export function newSessionId(
+  random: (a: Uint8Array<ArrayBuffer>) => Uint8Array = (a) => crypto.getRandomValues(a),
+): string {
+  const bytes = random(new Uint8Array(16));
+  return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
+}
+
+/** Numbers outgoing messages for one sender. */
+export class Outbox<R extends Role> {
+  private seq = 0;
+
+  constructor(
+    readonly from: R,
+    readonly sid: string,
+    private readonly post: (e: Envelope<R>) => void,
+  ) {
+    if (!SID.test(sid)) throw new Error(`invalid session id: ${sid}`);
+  }
+
+  send(msg: MessageOf<R>): Envelope<R> {
+    this.seq += 1;
+    const e = { v: PROTOCOL_VERSION, from: this.from, sid: this.sid, seq: this.seq, ...msg };
+    this.post(e as Envelope<R>);
+    return e as Envelope<R>;
+  }
+}
+
+/**
+ * What to do with an incoming message: `apply` it, `drop` it (a duplicate or an old message), or
+ * `resync` (messages were missed, so ask for or send a full snapshot and ignore this one).
+ */
+export type Verdict = 'apply' | 'drop' | 'resync';
+
+/**
+ * Tracks the sequence of the one peer this page talks to. A new session id means the peer
+ * reloaded: its first message is applied if it starts the sequence or is a snapshot.
+ * `isSnapshot` names the message types that carry the full state (`session`, `hello`).
+ */
+export class Inbox {
+  private sid: string | null = null;
+  private last = 0;
+
+  constructor(private readonly isSnapshot: (type: string) => boolean) {}
+
+  accept(e: { readonly sid: string; readonly seq: number; readonly type: string }): Verdict {
+    if (e.sid !== this.sid) {
+      this.sid = e.sid;
+      this.last = e.seq;
+      return e.seq === 1 || this.isSnapshot(e.type) ? 'apply' : 'resync';
+    }
+    if (e.seq <= this.last) return 'drop';
+    const gap = e.seq > this.last + 1;
+    this.last = e.seq;
+    return gap && !this.isSnapshot(e.type) ? 'resync' : 'apply';
+  }
+
+  /** The peer's session id, once a message has arrived. */
+  get peer(): string | null {
+    return this.sid;
+  }
+}
+
+/** Message types that carry or request a full state. */
+export const SNAPSHOT_TYPES: Readonly<Record<Role, readonly string[]>> = {
+  studio: ['session'],
+  overlay: ['hello'],
+};
+
+// ---------------------------------------------------------------- channel
+
+export interface StreamLink<R extends Role> {
+  send(msg: MessageOf<R>): void;
+  close(): void;
+}
+
+/**
+ * Opens the channel as `role`. `onMessage` gets each validated message from the other role with
+ * the inbox's verdict; anything else on the channel is ignored. `channel` is injectable for tests.
+ */
+export function openStreamLink<R extends Role>(
+  role: R,
+  onMessage: (e: Envelope<Exclude<Role, R>>, verdict: Verdict) => void,
+  opts: { channel?: BroadcastChannel; sid?: string } = {},
+): StreamLink<R> {
+  const peer = (role === 'studio' ? 'overlay' : 'studio') as Exclude<Role, R>;
+  const channel = opts.channel ?? new BroadcastChannel(STREAM_CHANNEL);
+  const inbox = new Inbox((t) => SNAPSHOT_TYPES[peer].includes(t));
+  const outbox = new Outbox(role, opts.sid ?? newSessionId(), (e) => channel.postMessage(e));
+  channel.onmessage = (ev: MessageEvent) => {
+    const e = parseEnvelope(ev.data, peer);
+    if (!e) return;
+    const verdict = inbox.accept(e);
+    if (verdict !== 'drop') onMessage(e, verdict);
+  };
+  return {
+    send: (msg) => {
+      outbox.send(msg);
+    },
+    close: () => {
+      channel.onmessage = null;
+      channel.close();
+    },
+  };
+}

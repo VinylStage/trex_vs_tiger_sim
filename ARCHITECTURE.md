@@ -87,6 +87,9 @@ flowchart LR
         site@{ shape: rect, label: "site.ts · site.css<br/>progressive enhancement" }
         routes@{ shape: doc, label: "routes.ts<br/>page registry" }
     end
+    subgraph STREAM["src/stream (streamer mode)"]
+        sproto@{ shape: doc, label: "protocol.ts<br/>studio ↔ overlay channel" }
+    end
     subgraph W["src/workers"]
         worker@{ shape: hex, label: "sim.worker.ts" }
         protocol@{ shape: doc, label: "protocol.ts<br/>message types" }
@@ -133,12 +136,15 @@ flowchart LR
     i18n & rtext --> reg
     seo & site --> words
     rfn --> rtext
+    sproto --> cup
     e1@{ animate: true }
 ```
 
 Language layer (#67, #79): the words live in `src/i18n/ko.ts`, `src/i18n/en.ts` and `src/share/messages-<lang>.ts`; `src/i18n/lang.ts` (`Lang`, `interpolate`, `otherLang`) and `src/i18n/registry.ts` (the loaded words) import nothing from `src/ui`, so `src/seo`, `src/pages` and `src/share` depend on `src/i18n` instead of the app's runtime `src/ui/i18n.ts`. Browser code reads words only through the registry; a page entry registers its own language before it starts (`src/main-ko.ts`, `src/main-en.ts`, `src/share/result-page-ko.ts`, `-en.ts`), and the language switch loads the other one with `import()`. Build-time code (`src/seo`, `src/pages/site-header.ts`, `site-footer.ts`) and the tests use `src/i18n/dictionaries.ts` with both languages; the app's logo and nav items come from `src/pages/site-shell.ts`, which holds no words. Remaining cross-directory edges: `src/share` uses the config URL codec `src/ui/share.ts` and the canvas card `src/ui/result-card.ts`, and `src/ui` uses the sharing core; no module import cycle runs between `src/share` and `src/ui`.
 
 Rule: `src/sim` has no DOM access, so it can be unit-tested in Node and run inside workers. The same holds for the sharing core (`src/share/config-code.ts`, `result-codec.ts`, `result-text.ts`), which the app, the `/r/` page and the Pages Function all import, so they accept exactly the same links ([SHARING.md](docs/SHARING.md)).
+
+Streamer mode channel (#312): `src/stream/protocol.ts` defines the messages between `/studio/` (owns the session state, runs no simulation) and `/overlay/` (the only page that computes) on `BroadcastChannel('tvt-stream')`. Every message carries a protocol version, the sender role, a session id and a sequence number; `parseEnvelope` checks all of them and validates the cup state and battle input with the `src/sim/cup` validators, so a malformed or foreign message is dropped. `Inbox` drops stale or duplicate messages and asks for a resync when the peer restarts; `openStreamLink` is the only part that touches a browser API. Design: [RENEWAL-1.0.md §3.3, §10.7](docs/design/RENEWAL-1.0.md).
 
 Testing rule (#61): every module with branching logic has a test that imports it. These modules are intentional **DOM shells**: they wire the DOM, events and timers around logic that lives in a tested module (in brackets), and are checked with Playwright instead of unit tests:
 
