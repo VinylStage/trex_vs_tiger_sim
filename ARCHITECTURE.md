@@ -58,7 +58,7 @@ flowchart LR
         charts@{ shape: rect, label: "charts.ts<br/>canvas charts" }
         replay@{ shape: rect, label: "replay.ts + replay/* (lazy)<br/>v2 renderer (prepare, world,<br/>draw, camera, timeline)" }
         pool@{ shape: rect, label: "pool.ts · scheduler.ts<br/>warm workers, priority queue" }
-        helpers@{ shape: rect, label: "chunks.ts · cost.ts<br/>dom.ts · format.ts" }
+        helpers@{ shape: rect, label: "chunks.ts · cost.ts<br/>dom.ts · format.ts<br/>run-bar-focus.ts" }
         nav@{ shape: rect, label: "site-nav.ts<br/>header nav" }
         tour@{ shape: rect, label: "tour.ts (lazy) · tour-offer.ts · tour-model.ts<br/>guided tour" }
         version@{ shape: rect, label: "version.ts · version-model.ts<br/>badge, update check" }
