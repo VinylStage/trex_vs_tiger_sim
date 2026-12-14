@@ -59,6 +59,35 @@ export interface PatchNote {
 /** Every release, newest first. */
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.2.33',
+    date: '2026-12-14',
+    title: {
+      ko: '사이트가 어두운 경기장으로 바뀌었어요, 티라노와 호랑이 그림도 생겼어요 🦖',
+      en: 'The site moves into a dark arena, with a T. rex and a tiger on the front page 🦖',
+    },
+    prs: [302, 304],
+    items: [
+      {
+        cat: 'improved',
+        refs: [301, 302],
+        ko: '모든 페이지가 어두운 경기장 색 하나로 바뀌었어요. 글자와 버튼의 대비는 그대로 기준을 지켜요.',
+        en: 'Every page now uses one dark arena palette. Text and buttons still meet the contrast targets.',
+      },
+      {
+        cat: 'new',
+        refs: [301, 302],
+        ko: '첫 화면에 입을 다문 티라노사우루스와 서 있는 호랑이 그림이 "대"를 사이에 두고 마주 봐요.',
+        en: 'The front page shows a T. rex with its mouth closed and a standing tiger, facing each other across a "vs".',
+      },
+      {
+        cat: 'improved',
+        refs: [301, 304],
+        ko: '파비콘, 헤더 로고, 앱 아이콘, 링크 미리보기 카드도 같은 그림으로 새로 만들었어요.',
+        en: 'The favicon, header logo, app icons and link preview cards are redrawn from the same art.',
+      },
+    ],
+  },
+  {
     version: '0.2.32',
     date: '2026-12-11',
     title: {
