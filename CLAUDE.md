@@ -15,6 +15,15 @@ Decided by the repository owner on 2026-12-07. This rule overrides any session, 
 - If an attribution line gets pushed anyway, log it in [studio-devops `WATERMARK_LOG.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/WATERMARK_LOG.md) (date, repo, commit/PR, thread, task type, likely cause).
 - `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings and `includeCoAuthoredBy` to `false` (older Claude Code versions), so Claude Code adds no attribution by default.
 
+## Keep stray files out (public repository)
+
+Owner rule, 2026-12-14, after twelve review screenshots were committed to the repository root in #356 and removed in #357. This repository is public: whatever is pushed stays in its history, and deleting it later does not take it back.
+
+- Write screenshots, recordings, traces, logs, scratch scripts and every other temporary file outside the repository (the agent scratchpad or the system temp folder). Never write them into the working tree, not even for a moment; run scripts that save captures from outside it.
+- Stage files by path. Never run `git add -A`, `git add .` or `git commit -a` from the repository root.
+- Before every commit run `git status --short` and `git diff --cached --stat`. Every staged path must be one you meant to change; unstage and delete anything else.
+- Images belong only in `public/` (served assets) and `docs/audit/evidence/<date>/` (audit evidence). `tests/repo-hygiene.test.ts` fails on any other tracked image, video or archive and on such a file in the repository root; `.gitignore` ignores them at the root.
+
 ## Output quality (AI slop)
 
 - Every human-facing output (docs, issues, PRs, commit messages, UI text, game text, store page, trailer captions, blog posts, code comments) follows the studio [AI slop prevention guide](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/guides/AI_SLOP_PREVENTION.md). Read it before writing UI, copy or docs.
