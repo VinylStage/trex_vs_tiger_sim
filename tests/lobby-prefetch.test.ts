@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entryUrls, injectPrefetch, lobbyPrefetchUrls, type BundleItem } from '../vite.prefetch.ts';
+import { prefetchPaths, prefetchPlay } from '../src/pages/play-prefetch';
 
 const ROOT = '/repo';
 
@@ -68,9 +69,37 @@ describe('lobby prefetch (#332)', () => {
     expect(injectPrefetch(html, [])).toBe(html);
   });
 
-  it('writes one link per URL before </head>', () => {
+  it('writes the URLs into one meta before </head>', () => {
     const out = injectPrefetch('<head>\n  </head>', ['/play/', '/assets/a.js']);
-    expect(out).toContain('<link rel="prefetch" href="/play/" />');
+    expect(out).toContain('<meta name="play-prefetch" content="/play/ /assets/a.js" />');
     expect(out.indexOf('/assets/a.js')).toBeLessThan(out.indexOf('</head>'));
+  });
+
+  it('keeps only root-absolute same-origin paths from the meta', () => {
+    expect(
+      prefetchPaths('/play/ /assets/a-B_1.js  https://x.test/a.js //x.test/b.js /a"b'),
+    ).toEqual(['/play/', '/assets/a-B_1.js']);
+  });
+
+  it('appends one prefetch link per path, and none with Save-Data or without the meta', () => {
+    const fakeDoc = (content: string | null) => {
+      const added: { rel: string; href: string }[] = [];
+      const doc = {
+        querySelector: () => (content === null ? null : { content }),
+        createElement: () => ({ rel: '', href: '' }),
+        head: { append: (l: { rel: string; href: string }) => added.push(l) },
+      } as unknown as Document;
+      return { doc, added };
+    };
+    const a = fakeDoc('/play/ /assets/a.js');
+    expect(prefetchPlay(a.doc, false)).toBe(2);
+    expect(a.added).toEqual([
+      { rel: 'prefetch', href: '/play/' },
+      { rel: 'prefetch', href: '/assets/a.js' },
+    ]);
+    const b = fakeDoc('/play/');
+    expect(prefetchPlay(b.doc, true)).toBe(0);
+    expect(b.added).toEqual([]);
+    expect(prefetchPlay(fakeDoc(null).doc, false)).toBe(0);
   });
 });

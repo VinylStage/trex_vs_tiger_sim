@@ -1,9 +1,10 @@
 import type { Plugin } from 'vite';
 
 /*
- * Lobby prefetch (#332, docs/PERFORMANCE.md#lobby-prefetch-332): the lobby pages get
- * `<link rel="prefetch">` for the simulator page of their language, its modules and stylesheets,
- * and the simulation worker, so "시뮬레이터 시작" / "Start the simulator" opens from the cache.
+ * Lobby prefetch (#332, docs/PERFORMANCE.md#lobby-prefetch-332): the lobby pages list the
+ * simulator page of their language, its modules and stylesheets, and the simulation worker in
+ * `<meta name="play-prefetch">`; src/pages/play-prefetch.ts prefetches them after the lobby's
+ * load event, so "시뮬레이터 시작" / "Start the simulator" opens from the cache.
  */
 
 /** Lobby page (output path) → the simulator page it links to and that page's HTML entry. */
@@ -64,10 +65,14 @@ export function entryUrls(
   return files.map((f) => `/${f}`);
 }
 
-/** `html` with a prefetch link for each of `urls` before `</head>`. */
+/**
+ * `html` with `<meta name="play-prefetch">` listing `urls` before `</head>`; src/pages/site.ts
+ * turns it into prefetch links after the load event.
+ */
 export function injectPrefetch(html: string, urls: readonly string[]): string {
-  const links = urls.map((u) => `    <link rel="prefetch" href="${u}" />\n`).join('');
-  return links ? html.replace('</head>', `${links}  </head>`) : html;
+  if (urls.length === 0) return html;
+  const meta = `    <meta name="play-prefetch" content="${urls.join(' ')}" />\n`;
+  return html.replace('</head>', `${meta}  </head>`);
 }
 
 /**
