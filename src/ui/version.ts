@@ -2,7 +2,7 @@ import { h, uniqueId } from './dom';
 import { versionAnchor } from '../content/patch-notes';
 import { pagePath, playPagePath } from '../pages/routes';
 import { getLang, locale, onLangChange, t, type MsgKey } from './i18n';
-import { clearSiteData } from './site-data';
+import { clearSiteData, hasSavedCup } from './site-data';
 import {
   POLL_INTERVAL_MS,
   RELEASES_URL,
@@ -200,11 +200,14 @@ export function createVersionBadge(): HTMLButtonElement {
       class: 'btn btn-small btn-primary',
       attrs: { type: 'button' },
     });
+    // Shown only when a cup is saved: losing it is the one thing a reset costs (#333).
+    const cupWarn = h('p', { class: 'version-warn', i18n: 'version.confirmCup' });
     const confirmBox = h(
       'div',
       { class: 'version-confirm', attrs: { role: 'group', 'aria-labelledby': confirmTitleId } },
       confirmTitle,
       h('p', { i18n: 'version.confirmBody' }),
+      cupWarn,
       h('div', { class: 'version-actions' }, cancelBtn, confirmBtn),
     );
     confirmBox.hidden = true;
@@ -245,6 +248,7 @@ export function createVersionBadge(): HTMLButtonElement {
     );
 
     const showConfirm = (show: boolean): void => {
+      if (show) cupWarn.hidden = !hasSavedCup();
       confirmBox.hidden = !show;
       actions.hidden = show;
       (show ? confirmTitle : reloadBtn).focus();

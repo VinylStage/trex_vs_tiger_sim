@@ -382,6 +382,9 @@
     "reset/index.html": {
       "gzipBytes": 3423
     },
+    "reset/run/index.html": {
+      "gzipBytes": 3423
+    },
     "species/index.html": {
       "gzipBytes": 1692
     }

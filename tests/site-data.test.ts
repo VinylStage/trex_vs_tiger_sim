@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearSiteData } from '../src/ui/site-data';
+import { CUP_STORE_KEY } from '../src/ui/cup/cup-store';
+import { clearSiteData, hasSavedCup } from '../src/ui/site-data';
 
 /** Fake browser surface for clearSiteData: storage, Cache Storage, service workers, cookies. */
 function fakeBrowser(opts: { cookie?: string; hangCaches?: boolean; throwingStorage?: boolean }) {
@@ -79,5 +80,26 @@ describe('clearSiteData', () => {
     await expect(clearSiteData()).resolves.toBeUndefined();
     expect(b.cleared).toEqual([]);
     expect(b.cookiesSet).toEqual([]);
+  });
+});
+
+describe('hasSavedCup (#333)', () => {
+  const store = (map: Record<string, string>) => ({ getItem: (k: string) => map[k] ?? null });
+
+  it('is true only when the cup checkpoint key is present', () => {
+    expect(hasSavedCup(store({ [CUP_STORE_KEY]: '{"v":1}' }))).toBe(true);
+    expect(hasSavedCup(store({ 'trexsim.tour': 'done' }))).toBe(false);
+    expect(hasSavedCup(store({}))).toBe(false);
+  });
+
+  it('is false without storage or when reading throws', () => {
+    expect(hasSavedCup(null)).toBe(false);
+    expect(
+      hasSavedCup({
+        getItem: () => {
+          throw new Error('SecurityError');
+        },
+      }),
+    ).toBe(false);
   });
 });

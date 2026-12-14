@@ -1,4 +1,7 @@
 import { parseCupState, serializeCup, type CupState } from '../../sim/cup/cup';
+import { CUP_STORE_KEY } from './cup-key';
+
+export { CUP_STORE_KEY };
 
 /*
  * The cup checkpoint (#279; RENEWAL-1.0 §11 M5: "localStorage with try/catch"). After every
@@ -9,8 +12,6 @@ import { parseCupState, serializeCup, type CupState } from '../../sim/cup/cup';
  * validate is reported as unreadable, for the page to offer a restart.
  */
 
-/** The localStorage key (listed on the privacy pages, tests/pages.test.ts). */
-export const CUP_STORE_KEY = 'trexsim.cup';
 /** Version of the stored envelope; a different one is unreadable, never migrated in place. */
 export const CUP_STORE_VERSION = 1;
 

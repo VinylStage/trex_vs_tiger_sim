@@ -15,6 +15,11 @@ export interface BuildInfo {
 export const UNKNOWN_SHA = 'dev';
 export const VERSION_JSON_PATH = '/version.json';
 export const RESET_PATH = '/reset/';
+/**
+ * The page that actually clears (#333). `/reset/` only asks; its confirm button and the version
+ * dialog, which has asked already, lead here, and only this path carries `Clear-Site-Data`.
+ */
+export const RESET_RUN_PATH = '/reset/run/';
 export const RELOAD_PARAM = '_r';
 export { RELEASES_URL } from '../pages/routes';
 /** Background re-checks (tab shown again, timer) are at least this far apart. */
@@ -278,10 +283,25 @@ export function appReturnPath(path: string | null): string {
   return (path !== null && Object.hasOwn(RETURN_PATHS, path) && RETURN_PATHS[path]) || '/play/';
 }
 
+/** The clearing page for a reset the version dialog has confirmed, scenario fragment kept. */
 export function resetUrl(fromVersion: string, hash: string, appPath = '/play/'): string {
   const back = appReturnPath(appPath);
   const to = back === '/play/' ? '' : `&${RETURN_PARAM}=${encodeURIComponent(back)}`;
-  return `${RESET_PATH}?from=${encodeURIComponent(fromVersion)}${to}${fragment(hash)}`;
+  return `${RESET_RUN_PATH}?from=${encodeURIComponent(fromVersion)}${to}${fragment(hash)}`;
+}
+
+/**
+ * Where the confirm button of `/reset/` leads: the clearing page with the same query string and
+ * fragment, so the return language and the scenario survive the extra step (#333).
+ */
+export function resetRunUrl(search: string, hash: string): string {
+  const query = search.startsWith('?') && search.length > 1 ? search : '';
+  return `${RESET_RUN_PATH}${query}${fragment(hash)}`;
+}
+
+/** Where the cancel link of `/reset/` leads: the app it came from, nothing cleared. */
+export function resetCancelUrl(search: string, hash: string): string {
+  return `${returnPathFromSearch(search)}${fragment(hash)}`;
 }
 
 /**

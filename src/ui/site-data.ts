@@ -1,3 +1,4 @@
+import { CUP_STORE_KEY } from './cup/cup-key';
 import { expiringCookies, parseCookieNames } from './version-model';
 
 /** Upper bound on the asynchronous clean-up, so a stuck browser API never blocks the reload. */
@@ -40,5 +41,27 @@ export async function clearSiteData(): Promise<void> {
     for (const c of expiringCookies(names, location.hostname, secure)) document.cookie = c;
   } catch {
     // Cookie access can throw in sandboxed documents.
+  }
+}
+
+/**
+ * True when this browser holds a cup checkpoint, which a reset deletes with the rest of
+ * localStorage: the reset confirmations then say so on their own line (#333).
+ */
+export function hasSavedCup(
+  storage: Pick<Storage, 'getItem'> | null = safeLocalStorage(),
+): boolean {
+  try {
+    return storage?.getItem(CUP_STORE_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
+function safeLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
   }
 }

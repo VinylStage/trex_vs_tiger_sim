@@ -13,6 +13,8 @@ import {
   parseSemver,
   reduceStatus,
   reloadUrl,
+  resetCancelUrl,
+  resetRunUrl,
   resetUrl,
   returnPathFromSearch,
   sameCommit,
@@ -319,17 +321,17 @@ describe('cookies', () => {
 
 describe('reset URLs', () => {
   it('builds the reset URL and keeps only a fragment', () => {
-    expect(resetUrl('0.1.0', '')).toBe('/reset/?from=0.1.0');
-    expect(resetUrl('0.1.0-rc.1+x', '#s=abc')).toBe('/reset/?from=0.1.0-rc.1%2Bx#s=abc');
-    expect(resetUrl('0.1.0', 'not-a-hash')).toBe('/reset/?from=0.1.0');
+    expect(resetUrl('0.1.0', '')).toBe('/reset/run/?from=0.1.0');
+    expect(resetUrl('0.1.0-rc.1+x', '#s=abc')).toBe('/reset/run/?from=0.1.0-rc.1%2Bx#s=abc');
+    expect(resetUrl('0.1.0', 'not-a-hash')).toBe('/reset/run/?from=0.1.0');
   });
 
   it('names the play page of the app’s language as the place to return to', () => {
-    expect(resetUrl('0.1.0', '#s=abc', '/play/')).toBe('/reset/?from=0.1.0#s=abc');
+    expect(resetUrl('0.1.0', '#s=abc', '/play/')).toBe('/reset/run/?from=0.1.0#s=abc');
     expect(resetUrl('0.1.0', '#s=abc', '/en/play/')).toBe(
-      '/reset/?from=0.1.0&to=%2Fen%2Fplay%2F#s=abc',
+      '/reset/run/?from=0.1.0&to=%2Fen%2Fplay%2F#s=abc',
     );
-    expect(resetUrl('0.1.0', '', '/guide/')).toBe('/reset/?from=0.1.0');
+    expect(resetUrl('0.1.0', '', '/guide/')).toBe('/reset/run/?from=0.1.0');
   });
 
   it('builds the cache-busting reload URL', () => {
@@ -358,6 +360,18 @@ describe('reset URLs', () => {
     expect(
       reloadUrl(1, '#s=x', returnPathFromSearch(back.slice(back.indexOf('?'), back.indexOf('#')))),
     ).toBe('/en/play/?_r=1#s=x');
+  });
+
+  it('lets /reset/ ask first: confirm leads to /reset/run/, cancel back to the app (#333)', () => {
+    expect(resetRunUrl('', '')).toBe('/reset/run/');
+    expect(resetRunUrl('?', '')).toBe('/reset/run/');
+    expect(resetRunUrl('?from=0.1.0&to=%2Fen%2Fplay%2F', '#s=x')).toBe(
+      '/reset/run/?from=0.1.0&to=%2Fen%2Fplay%2F#s=x',
+    );
+    expect(resetRunUrl('', 'not-a-hash')).toBe('/reset/run/');
+    expect(resetCancelUrl('', '')).toBe('/play/');
+    expect(resetCancelUrl('?to=%2Fen%2Fplay%2F', '#s=x')).toBe('/en/play/#s=x');
+    expect(resetCancelUrl(`?to=${encodeURIComponent('//evil.example/')}`, '')).toBe('/play/');
   });
 
   it('strips only the reload marker from the query string', () => {
