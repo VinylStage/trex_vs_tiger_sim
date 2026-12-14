@@ -477,12 +477,19 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
           h('span', { class: 'simple-part-label', text: t(key) }),
           h('span', {
             class: 'simple-part-value simple-value',
-            text: t('simple.part', {
-              mean: formatNum(mean ?? n, 1),
-              n: formatInt(n),
-              counter: speciesCounter(c.sides[i].species),
-              pct: mean === null ? blank : formatPct(n > 0 ? mean / n : 0, 0),
-            }),
+            // One animal: only the share of runs, never "0.5 (53% of 1)" (#338, audit F-11).
+            text:
+              n === 1
+                ? t('simple.partOne', {
+                    pct:
+                      mean === null || !agg ? blank : formatShare(Math.round(mean * agg.n), agg.n),
+                  })
+                : t('simple.part', {
+                    mean: formatNum(mean ?? n, 1),
+                    n: formatInt(n),
+                    counter: speciesCounter(c.sides[i].species),
+                    pct: mean === null ? blank : formatPct(n > 0 ? mean / n : 0, 0),
+                  }),
           }),
         );
       return h(

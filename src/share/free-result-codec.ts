@@ -99,9 +99,12 @@ export function summarizeFree(config: FreeConfig, agg: FreeAggregate): FreeResul
   put('t', agg.duration.mean, 1);
   for (const i of [0, 1] as const) {
     const side = i === 0 ? agg.a : agg.b;
-    put(sideField(i, 's'), side.survivors, 2);
-    put(sideField(i, 'k'), side.killed, 1);
-    put(sideField(i, 'r'), side.routed, 1);
+    // A one-animal side's means are shares of runs, shown as a percentage (#338): 3 decimals
+    // keep them within half a run of the app's count up to 1,000 runs.
+    const one = config.sides[i].count === 1;
+    put(sideField(i, 's'), side.survivors, one ? 3 : 2);
+    put(sideField(i, 'k'), side.killed, one ? 3 : 1);
+    put(sideField(i, 'r'), side.routed, one ? 3 : 1);
     if (buffApplies(config, i)) {
       const buff = i === 0 ? agg.buffA : agg.buffB;
       put(sideField(i, 'b'), Math.min(1, Math.max(0, buff.mean.activeFrac)), 3);

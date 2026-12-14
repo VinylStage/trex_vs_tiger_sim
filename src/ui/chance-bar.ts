@@ -1,6 +1,7 @@
 import { h } from './dom';
-import { formatFixed, formatPct } from './format';
-import { t } from './i18n';
+import { pairText } from '../share/share-format';
+import { formatFixed } from './format';
+import { locale, t } from './i18n';
 import type { LiveBar } from './live-chance';
 
 /**
@@ -52,8 +53,8 @@ const clamp01 = (x: number): number => Math.min(1, Math.max(0, Number.isFinite(x
 export function barText(r: BarReading, names: readonly [string, string]): BarText {
   const a = clamp01(r.a);
   if (r.kind === 'chance') {
-    const pa = formatPct(a, 0);
-    const pb = formatPct(1 - a, 0);
+    // The two sides add up to 100% (#338): rounding each alone gave "88% : 13%".
+    const [pa, pb] = pairText(a, locale());
     const label = t('live.bar.chance');
     return {
       label,

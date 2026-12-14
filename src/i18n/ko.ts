@@ -631,6 +631,7 @@ export const ko = {
   'free.stat.killed': '{side} 전투 불능 (평균)',
   'free.stat.routed': '{side} 이탈 (평균)',
   'free.stat.part': '{n}{counter} 중 {pct}',
+  'free.stat.partOne': '1{counter}, 판의 비율',
   'free.rout.notice':
     '무리의 사기가 한꺼번에 무너졌어요. {side} {team} 쪽이 진 판에서는 {pct}가 전투 불능이 아니라 이탈로 끝났습니다.',
   'free.rout.why': '왜?',
@@ -739,6 +740,7 @@ export const ko = {
   'simple.fled': '이탈',
   'simple.out': '전투 불능',
   'simple.part': '{mean} ({n}{counter} 중 {pct})',
+  'simple.partOne': '판의 {pct}',
   'simple.again': '다시 (새 판)',
   'simple.next': '다음 대결',
   'simple.next.swap': '진영 바꾸기',

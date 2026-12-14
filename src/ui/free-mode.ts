@@ -23,6 +23,7 @@ import { pagePath } from '../pages/routes';
 import { pushRunRecord, RUN_HISTORY_MAX, runRecord, type RunRecord } from './compare-model';
 import { compareElement } from './compare-view';
 import { h } from './dom';
+import { tierChip } from './tier-chip';
 import { formatDuration, formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
 import { CancelledError, type PoolProgress, type SimPool } from './pool';
@@ -1083,9 +1084,15 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     );
     const shown = skeleton ?? result?.config;
     if (shown) {
-      verdictHeadEl.replaceChildren(
-        matchupIconsEl(shown.sides[0].species, shown.sides[1].species, 40),
-      );
+      const icons = matchupIconsEl(shown.sides[0].species, shown.sides[1].species, 40);
+      const agg = skeleton ? null : (result?.agg ?? null);
+      const shares = agg && {
+        heavy: agg.aWins / agg.n,
+        pack: agg.bWins / agg.n,
+        draw: agg.draws / agg.n,
+      };
+      // Free matchups have no baseline: compared with itself, as on /r/ (freeResultView).
+      verdictHeadEl.replaceChildren(icons, ...(shares ? [tierChip(shares, shares)] : []));
     }
     renderCompare(skeleton ? 'none' : null);
     if (skeleton) {
@@ -1145,10 +1152,18 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     const sideCards = (i: SideIndex): HTMLElement[] => {
       const s = i === 0 ? agg.a : agg.b;
       const side = t(sideKey(i));
+      // One animal: the share of runs as the value, never a fractional animal (#338).
+      const one = c.sides[i].count === 1;
+      const value = (mean: number): string =>
+        one ? formatShare(Math.round(mean * agg.n), agg.n) : formatNum(mean, 1);
+      const sub = (mean: number): string =>
+        one
+          ? t('free.stat.partOne', { counter: speciesCounter(c.sides[i].species) })
+          : part(i, mean);
       const out = [
-        card(t('free.stat.standing', { side }), formatNum(s.active, 1), part(i, s.active)),
-        card(t('free.stat.routed', { side }), formatNum(s.routed, 1), part(i, s.routed)),
-        card(t('free.stat.killed', { side }), formatNum(s.killed, 1), part(i, s.killed)),
+        card(t('free.stat.standing', { side }), value(s.active), sub(s.active)),
+        card(t('free.stat.routed', { side }), value(s.routed), sub(s.routed)),
+        card(t('free.stat.killed', { side }), value(s.killed), sub(s.killed)),
       ];
       // Pack buff (design §6): only where it could apply, a social side of two or more. Herd
       // defence (model 5) fills the same fields for a herd side of two or more.

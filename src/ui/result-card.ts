@@ -2,7 +2,6 @@ import { sm } from '../share/messages.ts';
 import {
   formatCount,
   formatSeconds,
-  pct,
   type Glyph,
   type ResultView,
   type Side,
@@ -61,12 +60,12 @@ export function cardTexts(input: CardInput): string[] {
     matchupLine(input),
     runsLine(input),
     v.winLabel,
-    pct(v.shares[v.winner]),
+    v.shareTexts[v.winner],
     v.tierLabel,
     v.context,
-    `${v.heavyName} ${pct(v.shares.heavy)}`,
-    `${v.packName} ${pct(v.shares.pack)}`,
-    `${sm(lang, 'result.draw')} ${pct(v.shares.draw)}`,
+    `${v.heavyName} ${v.shareTexts.heavy}`,
+    `${v.packName} ${v.shareTexts.pack}`,
+    `${sm(lang, 'result.draw')} ${v.shareTexts.draw}`,
     input.domain,
     sm(lang, 'card.watermark'),
     String(s.n),
@@ -356,9 +355,9 @@ function legend(
   maxWidth: number,
 ): void {
   const items: { side: Side; label: string }[] = [
-    { side: 'heavy', label: `${view.heavyName} ${pct(view.shares.heavy)}` },
-    { side: 'pack', label: `${view.packName} ${pct(view.shares.pack)}` },
-    { side: 'draw', label: `${sm(view.lang, 'result.draw')} ${pct(view.shares.draw)}` },
+    { side: 'heavy', label: `${view.heavyName} ${view.shareTexts.heavy}` },
+    { side: 'pack', label: `${view.packName} ${view.shareTexts.pack}` },
+    { side: 'draw', label: `${sm(view.lang, 'result.draw')} ${view.shareTexts.draw}` },
   ];
   const gap = size * 1.1;
   const glyph = size * 0.9;
@@ -509,7 +508,7 @@ export function drawResultCard(
     color: CARD_PALETTE.fg,
     maxWidth: inner,
   });
-  text(ctx, pct(v.shares[v.winner]), L.margin - 8, L.pctY, {
+  text(ctx, v.shareTexts[v.winner], L.margin - 8, L.pctY, {
     weight: 900,
     size: L.pctSize,
     color: winColor,
