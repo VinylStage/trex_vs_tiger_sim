@@ -1,6 +1,12 @@
 // Fonts, site navigation and the footer version (shared with the content pages).
 import '../pages/site.ts';
-import { playPagePath, resultPageLang, resultPagePath, SITE_ORIGIN } from '../pages/routes.ts';
+import {
+  pagePath,
+  playPagePath,
+  resultPageLang,
+  resultPagePath,
+  SITE_ORIGIN,
+} from '../pages/routes.ts';
 import type { ScenarioConfig } from '../sim/config.ts';
 import type { FreeConfig } from '../sim/free/config.ts';
 import type { Lang } from '../i18n/lang.ts';
@@ -314,8 +320,16 @@ function renderResult({
   const tryOwn = link(t('result.tryOwn'), playPagePath(lang));
 
   const statsEl = stats(statItems);
+  // The app's caveat, right under the win share (#343, audit F-16), not below the card.
+  const disclaimer = el(
+    'p',
+    'rp-caveat',
+    `${t('result.disclaimer')} `,
+    link(t('result.disclaimerLink'), pagePath('model', lang), ''),
+  );
   root.replaceChildren(
     tags,
+    disclaimer,
     matchup,
     runs,
     winBar(v),
@@ -331,7 +345,6 @@ function renderResult({
       el('div', 'rp-actions', saveBtn, shareBtn, copyBtn, textBtn),
       status,
     ),
-    el('p', 'rp-disclaimer', t('result.disclaimer')),
   );
   void prepare();
 }

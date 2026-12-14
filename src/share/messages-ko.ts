@@ -62,8 +62,8 @@ export const shareKo = {
   'result.draw': '무승부',
   'result.snapshot':
     '스냅샷: 링크를 만든 시점에 공유자의 브라우저에서 계산한 숫자입니다. 브라우저 엔진에 따라 개별 실행은 달라도 통계적으로는 일치합니다. ‘직접 실행’은 같은 설정과 시드 {seed}(같은 결과를 다시 만드는 번호)로 다시 계산합니다.',
-  'result.disclaimer':
-    '교육용 몬테카를로 모델입니다. 결과는 가정에 따라 달라지며 실제 싸움의 예측이 아닙니다.',
+  'result.disclaimer': '교육용 장난감 모델입니다. 실제 싸움의 예측이 아닙니다.',
+  'result.disclaimerLink': '모델의 가정 보기',
   'result.format': '이미지 형식',
   'result.formatStory': '스토리 (9:16)',
   'result.formatSquare': '정사각형 (1:1)',

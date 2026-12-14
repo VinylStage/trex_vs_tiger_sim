@@ -64,8 +64,8 @@ export const shareEn: ShareDictionary = {
   'result.draw': 'Draw',
   'result.snapshot':
     'Snapshot: these numbers were computed in the sharer’s browser when the link was made. Individual runs can differ between browser engines, but the statistics agree. “Run it yourself” recomputes them with the same settings and seed {seed} (the number that reproduces a result).',
-  'result.disclaimer':
-    'An educational Monte Carlo model. Results depend on assumptions and do not predict a real fight.',
+  'result.disclaimer': 'Educational toy model. Not a prediction of a real fight.',
+  'result.disclaimerLink': 'See the model’s assumptions',
   'result.format': 'Image format',
   'result.formatStory': 'Story (9:16)',
   'result.formatSquare': 'Square (1:1)',
