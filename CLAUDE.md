@@ -43,3 +43,7 @@ Owner rule, 2026-12-07: work records must survive session compaction with zero l
 - Do not write to `worklog/WORKLOG.md`. Only the coordinator writes it, consolidating thread logs at `작업끝!`. The coordinator also syncs the lines into per-category files on the user's PC (`laundromat-manage\worklog\`) whenever the PC is connected. GitHub issues stay the primary record; the logs index them.
 - Keep state and next step in the thread status file `worklog/threads/<thread-slug>.md` (same slug). A Remote Control (PC) session cannot reach the shared folder: the cloud thread that started it writes its lines.
 - Studio-wide rules: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) §1-1.
+
+## Work scope
+
+- This repository's scope is `trex`: work on it stays in `trex` threads and their outputs, and work of another scope goes back to the coordinator. Studio-wide rule: [studio-devops `RULES.md`](https://github.com/Studio-Sacrum-Impietatis/studio-devops/blob/main/RULES.md) section 18.
