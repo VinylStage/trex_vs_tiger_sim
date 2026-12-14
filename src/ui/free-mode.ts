@@ -1132,7 +1132,8 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       lo: formatBound(iv.lo, agg.n),
       hi: formatBound(iv.hi, agg.n),
     });
-    basisEl.textContent = t('free.basis', {
+    // Simple explains the seed instead of listing it bare (#341, audit F-14).
+    basisEl.textContent = t(view === 'simple' ? 'simple.basis' : 'free.basis', {
       a: team(c, 0),
       b: team(c, 1),
       n: formatInt(agg.n),

@@ -748,6 +748,8 @@ export const en: Dictionary = {
   'simple.part': '{mean} ({pct} of {n}{counter})',
   'simple.partOne': '{pct} of runs',
   'simple.again': 'Run again (new seed)',
+  'simple.basis':
+    '{a} vs {b} · {n} runs · {elapsed}. Seed {seed} is the number that reproduces this result; share links carry it.',
   'simple.next': 'Next match',
   'simple.next.swap': 'Swap sides',
   'simple.next.double': 'Double {side}',

@@ -348,8 +348,11 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     newBtn.disabled =
       phase === 'loading' || phase === 'resim' || (match !== null && match.fixed !== null);
     packBox.disabled = phase !== 'ready' && phase !== 'ended' && phase !== 'idle';
+    // A cup battle shows no run number or seed: "49번째 판" of a batch means nothing there (#341).
     if (match) {
-      info.textContent = t('live.runInfo', { n: match.run + 1, seed: match.config.seed });
+      info.textContent = match.hooks
+        ? ''
+        : t('live.runInfo', { n: match.run + 1, seed: match.config.seed });
     }
   }
 

@@ -53,7 +53,7 @@ export const shareKo = {
   'result.headline': '{name} {pct}',
   'result.vsDefault': '기본 대결(티렉스 10 vs 호랑이 100) 대비 {diff}',
   'result.matchup': '{heavy} {heavyCount} vs {pack} {packCount}',
-  'result.runs': '{n}회 시뮬레이션 · 시드 {seed}',
+  'result.runs': '{n}회 시뮬레이션',
   'result.runsShort': '{n}회',
   'result.ci': '95% 신뢰구간 {lo}–{hi}',
   'result.duration': '평균 교전 시간',
@@ -61,7 +61,7 @@ export const shareKo = {
   'result.incapacitated': '{pack} 평균 전투 불능',
   'result.draw': '무승부',
   'result.snapshot':
-    '스냅샷: 링크를 만든 시점에 공유자의 브라우저에서 계산한 숫자입니다. 브라우저 엔진에 따라 개별 실행은 달라도 통계적으로는 일치합니다. ‘직접 실행’으로 확인해 보세요.',
+    '스냅샷: 링크를 만든 시점에 공유자의 브라우저에서 계산한 숫자입니다. 브라우저 엔진에 따라 개별 실행은 달라도 통계적으로는 일치합니다. ‘직접 실행’은 같은 설정과 시드 {seed}(같은 결과를 다시 만드는 번호)로 다시 계산합니다.',
   'result.disclaimer':
     '교육용 몬테카를로 모델입니다. 결과는 가정에 따라 달라지며 실제 싸움의 예측이 아닙니다.',
   'result.format': '이미지 형식',
