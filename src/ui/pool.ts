@@ -17,6 +17,7 @@ import {
   type PoolProgress,
   type TaskRequest,
 } from './scheduler';
+import { workerError } from './worker-error';
 
 export { CancelledError, Priority, type PoolProgress } from './scheduler';
 
@@ -291,7 +292,7 @@ export class SimPool {
       this.replayJob = null;
       this.replayWorker?.terminate();
       this.replayWorker = null;
-      job?.reject(new Error(e.message || 'worker failed to start'));
+      job?.reject(workerError(e));
     };
     return w;
   }

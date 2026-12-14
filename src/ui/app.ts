@@ -178,6 +178,28 @@ export function startApp(root: HTMLElement): void {
   newerLinkNote.hidden = !keepNewerLink;
   // A link whose settings cannot be read opens the Simple defaults and says so (#345, audit
   // F-20) until the next edit or link.
+  // A lazy chunk that fails to load, usually a page from before the last deploy asking for files
+  // that are gone (#350, audit F-28): Vite's import helper fires `vite:preloadError`, and the page
+  // says so with a reload button instead of failing silently.
+  const reloadBtn = h('button', {
+    class: 'btn btn-small',
+    i18n: 'load.reload',
+    attrs: { type: 'button' },
+  });
+  reloadBtn.addEventListener('click', () => location.reload());
+  const chunkNote = h(
+    'p',
+    { class: 'stale-banner load-failed' },
+    h('span', { i18n: 'load.chunkFailed' }),
+    ' ',
+    reloadBtn,
+  );
+  chunkNote.hidden = true;
+  window.addEventListener('vite:preloadError', () => {
+    if (!chunkNote.hidden) return;
+    chunkNote.hidden = false;
+    announce(t('load.chunkFailed'));
+  });
   const unreadableNote = h('p', { class: 'stale-banner link-unreadable', i18n: 'link.unreadable' });
   unreadableNote.hidden = !(startRoute.mode === 'simple' && startRoute.unreadable);
   if (!unreadableNote.hidden) announce(t('link.unreadable'));
@@ -704,6 +726,7 @@ export function startApp(root: HTMLElement): void {
   root.append(
     skipLink,
     header,
+    chunkNote,
     h(
       'main',
       { class: 'layout', id: 'main' },

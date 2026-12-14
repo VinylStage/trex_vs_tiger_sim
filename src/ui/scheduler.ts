@@ -4,6 +4,7 @@ import type { FreeConfig } from '../sim/free/config';
 import type { FreeRunSummary } from '../sim/free/engine';
 import type { WorkerRequest, WorkerResponse } from '../workers/protocol';
 import { estimateRemainingMs, splitRuns } from './chunks';
+import { workerError } from './worker-error';
 
 /**
  * Job priorities, lowest number first (docs/design/RENEWAL-1.0.md §10.7). P0 is the live
@@ -280,7 +281,7 @@ export class Scheduler {
     slot.worker.onmessage = (e: MessageEvent<WorkerResponse>) => this.onMessage(slot, e.data);
     slot.worker.onerror = (e: ErrorEvent) => {
       e.preventDefault();
-      this.onCrash(slot, new Error(e.message || 'worker failed to start'));
+      this.onCrash(slot, workerError(e));
     };
     this.slots.push(slot);
     return slot;

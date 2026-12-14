@@ -218,6 +218,11 @@ export const en: Dictionary = {
   'run.cancel': 'Cancel',
   'run.cancelled': 'Cancelled.',
   'run.error': 'Error: {msg}',
+  'run.workerFailed':
+    'The browser could not start the simulation worker (Web Worker). Reload the page, and if that does not help, open it in another browser.',
+  'load.chunkFailed':
+    'Part of the page could not be loaded, which can happen right after a new version goes live. Reload the page to get the current version.',
+  'load.reload': 'Reload',
   'run.aggregating': 'Aggregating…',
   'run.costCapped': 'Only {n} runs fit the work budget.',
   'run.costHeavy': 'Long run: about {eta}.',
