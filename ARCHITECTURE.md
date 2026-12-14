@@ -160,6 +160,7 @@ Testing rule (#61): every module with branching logic has a test that imports it
 | `src/ui/version.ts`                                           | `version-model.ts`                                                                                                                    |
 | `src/ui/config-transfer.ts`                                   | `src/share/config-code.ts`                                                                                                            |
 | `src/ui/tier-chip.ts`                                         | `src/share/result-text.ts` (`outcomeTier`)                                                                                            |
+| `src/ui/focus-results.ts`                                     | `resultsNeedScroll` in the same file; `focusResults` serves `app.ts` and `free-mode.ts` (#344)                                        |
 | `src/share/result-page.ts`                                    | `result-codec.ts`, `result-text.ts`                                                                                                   |
 | `src/stream/overlay.ts`                                       | `overlay-model.ts`, `protocol.ts`                                                                                                     |
 | `src/ui/dom.ts`, `src/ui/announce.ts`                         | (element factory and live region; no decisions)                                                                                       |

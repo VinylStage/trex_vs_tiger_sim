@@ -23,6 +23,7 @@ import { pagePath } from '../pages/routes';
 import { pushRunRecord, RUN_HISTORY_MAX, runRecord, type RunRecord } from './compare-model';
 import { compareElement } from './compare-view';
 import { h } from './dom';
+import { focusResults } from './focus-results';
 import { tierChip } from './tier-chip';
 import { formatDuration, formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
@@ -858,10 +859,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
       setStatus(null);
       renderResults();
       void loadReplay(agg.representativeRun, 'representative');
-      resultsTitle.focus({ preventScroll: true });
-      if (matchMedia('(max-width: 999px)').matches) {
-        resultsPanel.scrollIntoView({ block: 'start' });
-      }
+      focusResults(resultsTitle, resultsPanel);
     } catch (err) {
       if (err instanceof CancelledError) setStatus({ key: 'run.cancelled' });
       else {
