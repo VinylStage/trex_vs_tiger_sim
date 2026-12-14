@@ -7,21 +7,34 @@ import { endReasonBreakdown, endsMostlyInRout } from './end-reason';
 import { formatInt, formatNum, formatPct } from './format';
 import { getLang, speciesCounter, speciesName, t, teamLabel, type MsgKey } from './i18n';
 import { withSideCount, withSideSpecies, type FreeSideIndex } from './free-form-model';
-import { countChips, hasHiddenEdits, matchingPreset } from './simple-model';
-import { matchupIconsEl, speciesIconEl } from './species-icons';
+import {
+  countChips,
+  hasHiddenEdits,
+  matchingPreset,
+  presetShown,
+  SIMPLE_PRESETS_SHOWN,
+  simpleRunConfig,
+} from './simple-model';
+import { speciesIconEl } from './species-icons';
 import { formatShare } from './verdict';
 import './simple-mode.css';
 
 /*
  * Simple mode (docs/design/RENEWAL-1.0.md §3.2, #146): the default view of a cold play page. A
  * thin view over the free mode's config (src/ui/free-mode.ts owns the config, the Run button, the
- * run itself and the results panel): preset chips from the preset registry, a species picker and
- * a count per side, and in the results a win share bar and the per-side still-standing / fled /
+ * run itself and the results panel): the match-up as one sentence with a species picker and a
+ * count per side, then (after the run bar, #335) preset cards from the preset registry and quick
+ * count buttons, and in the results a win share bar and the per-side still-standing / fled /
  * incapacitated breakdown. The pure part is src/ui/simple-model.ts.
  */
 
 export interface SimpleView {
-  /** Presets, the two sides and the notes; shown in place of the full free form. */
+  /**
+   * The match-up as one sentence (#335, audit F-08): both species pickers and counts. The free
+   * mode puts the run bar right after it, so the match-up and Run come first.
+   */
+  head: HTMLElement;
+  /** Preset cards, the quick counts and the notes; shown after the run bar. */
   form: HTMLElement;
   /** Win share bar, shown above the verdict sentence. */
   bar: HTMLElement;
@@ -29,6 +42,8 @@ export interface SimpleView {
   breakdown: HTMLElement;
   /** Rebuild the form from the config, keeping focus on the control named `focusKey`. */
   render(c: FreeConfig, focusKey?: string): void;
+  /** Show or hide the head and the form together. */
+  setHidden(hidden: boolean): void;
   /** Fill the bar and the breakdown from a finished run (empty them for null). */
   renderResult(res: { config: FreeConfig; agg: FreeAggregate } | null): void;
   /**
@@ -55,7 +70,9 @@ let uid = 0;
 const nextId = (base: string): string => `${base}-${++uid}`;
 
 export function createSimpleView(opts: SimpleViewOptions): SimpleView {
+  const head = h('section', { class: 'simple-sentence', attrs: { 'data-tour': 'simple-pick' } });
   const form = h('div', { class: 'simple-form' });
+  let showAllPresets = false;
   const bar = h('div', { class: 'simple-bar' });
   bar.hidden = true;
   const breakdown = h('div', {
@@ -74,13 +91,22 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     const current = matchingPreset(c);
     const lang = getLang();
     const titleId = nextId('simple-presets-title');
-    const list = h('div', { class: 'preset-buttons simple-presets' });
-    for (const p of readyPresets()) {
-      const btn = h('button', {
-        class: 'btn btn-small btn-chip',
-        text: p.name[lang],
-        attrs: { type: 'button', 'aria-pressed': String(p === current) },
-      });
+    const all = readyPresets();
+    const list = h('div', { class: 'simple-presets' });
+    all.forEach((p, k) => {
+      const btn = h(
+        'button',
+        {
+          class: 'simple-preset',
+          attrs: { type: 'button', 'aria-pressed': String(p === current) },
+        },
+        h('span', { class: 'simple-preset-name', text: p.name[lang] }),
+        h('span', {
+          class: 'simple-preset-teams',
+          text: `${teamLabel(p.a.sp, p.a.n)} ${t('simple.vs')} ${teamLabel(p.b.sp, p.b.n)}`,
+        }),
+      );
+      btn.hidden = !presetShown(k, p === current, showAllPresets);
       btn.addEventListener('click', () => {
         if (!cfg) return;
         // Species and counts from the preset; the seed and everything else stay as they are, and
@@ -90,7 +116,21 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
         opts.update(next, `preset-${p.id}`);
       });
       list.append(focusable(btn, `preset-${p.id}`));
-    }
+    });
+    const more =
+      all.length > SIMPLE_PRESETS_SHOWN
+        ? h('button', {
+            class: 'btn btn-small simple-presets-more',
+            text: showAllPresets
+              ? t('simple.presetsFewer')
+              : t('simple.presetsAll', { n: formatInt(all.length) }),
+            attrs: { type: 'button', 'aria-expanded': String(showAllPresets) },
+          })
+        : null;
+    more?.addEventListener('click', () => {
+      showAllPresets = !showAllPresets;
+      if (cfg) render(cfg, 'presets-more');
+    });
     return h(
       'section',
       {
@@ -99,6 +139,7 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       },
       h('h3', { id: titleId, class: 'simple-heading', text: t('simple.presets') }),
       list,
+      more ? focusable(more, 'presets-more') : null,
       current
         ? h(
             'p',
@@ -111,7 +152,8 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     );
   }
 
-  function side(c: FreeConfig, i: FreeSideIndex): HTMLElement {
+  /** One side of the sentence: its icon, species picker and count (#335). */
+  function pick(c: FreeConfig, i: FreeSideIndex, hintId: string): HTMLElement {
     const s = c.sides[i];
     const sid = nextId(`simple-${i}-species`);
     const select = h('select', { id: sid, class: 'species-select' });
@@ -129,9 +171,9 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     });
 
     const cid = nextId(`simple-${i}-count`);
-    const hintId = `${cid}-hint`;
     const count = h('input', {
       id: cid,
+      class: 'simple-count',
       attrs: {
         type: 'number',
         inputmode: 'numeric',
@@ -152,10 +194,77 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       opts.update(withSideCount(cfg, i, n), `count-${i}`);
     });
 
-    const chipsLabel = nextId(`simple-${i}-chips`);
+    const side = t(sideKey(i));
+    const speciesPart = h(
+      'span',
+      { class: 'simple-pick-species' },
+      h('label', {
+        class: 'visually-hidden',
+        attrs: { for: sid },
+        text: t('simple.speciesOf', { side }),
+      }),
+      speciesIconEl(s.species, 32, 'simple-species-icon'),
+      focusable(select, `species-${i}`),
+    );
+    const counter = speciesCounter(s.species);
+    const countPart = h(
+      'span',
+      { class: 'simple-pick-count' },
+      h('label', {
+        class: 'visually-hidden',
+        attrs: { for: cid },
+        text: t('simple.countOf', { side }),
+      }),
+      focusable(count, `count-${i}`),
+      counter ? h('span', { class: 'simple-counter', text: counter }) : null,
+    );
+    // Korean reads "사자 1 마리", English "1 lion".
+    return h(
+      'span',
+      {
+        class: `simple-pick simple-pick-${i === 0 ? 'a' : 'b'}`,
+        attrs: { role: 'group', 'aria-label': side },
+      },
+      ...(getLang() === 'ko' ? [speciesPart, countPart] : [countPart, speciesPart]),
+    );
+  }
+
+  /** The sentence (#335): "Which match-up should we run 500 times? Lion 1 vs Tiger 1". */
+  function sentence(c: FreeConfig): HTMLElement[] {
+    const titleId = nextId('simple-sentence-title');
+    const hintId = nextId('simple-count-hint');
+    head.setAttribute('aria-labelledby', titleId);
+    return [
+      h('h3', {
+        id: titleId,
+        class: 'simple-heading simple-ask',
+        text: t('simple.ask', { runs: formatInt(simpleRunConfig(c, c.seed).runs) }),
+      }),
+      h(
+        'p',
+        { class: 'simple-sentence-row' },
+        pick(c, 0, hintId),
+        h('span', { class: 'simple-vs', text: t('simple.vs') }),
+        pick(c, 1, hintId),
+      ),
+      h('small', {
+        class: 'hint',
+        id: hintId,
+        text: t('free.countHelp', {
+          max: formatInt(FREE_LIMITS.sideCount[1]),
+          total: formatInt(FREE_LIMITS.totalCount),
+        }),
+      }),
+    ];
+  }
+
+  /** Quick count buttons of one side, under the presets. */
+  function quick(c: FreeConfig, i: FreeSideIndex): HTMLElement {
+    const s = c.sides[i];
+    const labelId = nextId(`simple-${i}-chips`);
     const chips = h('div', {
       class: 'simple-chips',
-      attrs: { role: 'group', 'aria-labelledby': `${chipsLabel} ${cid}-label` },
+      attrs: { role: 'group', 'aria-labelledby': labelId },
     });
     for (const n of countChips(s.species)) {
       const chip = h('button', {
@@ -170,53 +279,25 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     }
     const social = FREE_SPECIES[s.species].social;
     return h(
-      'fieldset',
-      { class: `free-side free-side-${i === 0 ? 'a' : 'b'} simple-side` },
+      'div',
+      { class: `simple-quick simple-quick-${i === 0 ? 'a' : 'b'}` },
       h(
-        'legend',
-        {},
+        'p',
+        { id: labelId, class: 'simple-quick-label' },
         h('span', {
           class: `marker ${i === 0 ? 'mk-heavy' : 'mk-pack'}`,
           attrs: { 'aria-hidden': 'true' },
         }),
         ' ',
-        t(sideKey(i)),
+        t('simple.quickFor', { side: t(sideKey(i)), name: speciesName(s.species) }),
       ),
-      h(
-        'div',
-        { class: 'field' },
-        h('label', { attrs: { for: sid }, text: t('free.species') }),
-        // The picked species' character icon next to the picker (#172); the select is the label.
-        h(
-          'div',
-          { class: 'simple-species-pick' },
-          speciesIconEl(s.species, 32, 'simple-species-icon'),
-          focusable(select, `species-${i}`),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'field' },
-        h('label', { id: `${cid}-label`, attrs: { for: cid }, text: t('free.count') }),
-        focusable(count, `count-${i}`),
-        h('span', { id: chipsLabel, class: 'visually-hidden', text: t('simple.quickCounts') }),
-        chips,
-        h('small', {
-          class: 'hint',
-          id: hintId,
-          text: [
-            t('free.countHelp', {
-              max: formatInt(FREE_LIMITS.sideCount[1]),
-              total: formatInt(FREE_LIMITS.totalCount),
-            }),
-            social
-              ? t('simple.socialChips', { n: formatInt(Math.max(...countChips(s.species))) })
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' '),
-        }),
-      ),
+      chips,
+      social
+        ? h('small', {
+            class: 'hint',
+            text: t('simple.socialChips', { n: formatInt(Math.max(...countChips(s.species))) }),
+          })
+        : null,
     );
   }
 
@@ -247,34 +328,23 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     return out;
   }
 
-  /** The matchup header (#172): both character icons and the two teams, as text. */
-  function matchupHead(c: FreeConfig): HTMLElement {
-    const [a, b] = c.sides;
-    return h(
-      'p',
-      { class: 'simple-matchup' },
-      matchupIconsEl(a.species, b.species, 40),
-      h('span', {
-        class: 'simple-matchup-text',
-        text: `${teamLabel(a.species, a.count)} vs ${teamLabel(b.species, b.count)}`,
-      }),
-    );
-  }
-
   function render(c: FreeConfig, focusKey?: string): void {
     cfg = c;
+    head.replaceChildren(...sentence(c));
     form.replaceChildren(
       presets(c),
-      matchupHead(c),
       h(
-        'div',
-        { class: 'free-sides simple-sides', attrs: { 'data-tour': 'simple-pick' } },
-        side(c, 0),
-        side(c, 1),
+        'section',
+        { class: 'simple-section simple-quicks', attrs: { 'aria-label': t('simple.quickCounts') } },
+        quick(c, 0),
+        quick(c, 1),
       ),
       ...notes(c),
     );
-    if (focusKey) form.querySelector<HTMLElement>(`[${FOCUS_ATTR}="${focusKey}"]`)?.focus();
+    if (focusKey) {
+      const sel = `[${FOCUS_ATTR}="${focusKey}"]`;
+      (head.querySelector<HTMLElement>(sel) ?? form.querySelector<HTMLElement>(sel))?.focus();
+    }
   }
 
   const againBtn = h('button', { class: 'btn btn-small', attrs: { type: 'button' } });
@@ -416,10 +486,15 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
   }
 
   return {
+    head,
     form,
     bar,
     breakdown,
     render,
+    setHidden: (hidden) => {
+      head.hidden = hidden;
+      form.hidden = hidden;
+    },
     renderResult,
     renderPending: (c) => draw(c, null),
   };
