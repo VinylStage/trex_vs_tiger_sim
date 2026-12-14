@@ -376,6 +376,9 @@ export const ko = {
   'footer.local': '시뮬레이션은 모두 브라우저에서 실행됩니다.',
   'footer.copyright': '© 2026 VinylStage · MIT 라이선스 오픈 소스',
 
+  'lobby.sideA': '티라노사우루스',
+  'lobby.versus': '대',
+  'lobby.sideB': '호랑이',
   'lobby.lead':
     '종과 마릿수를 고르고 실행을 누르면, 브라우저가 전투를 수백 번 계산해 승률과 전투 재생을 보여 줍니다.',
   'lobby.play': '시뮬레이터 시작',
