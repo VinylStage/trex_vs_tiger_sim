@@ -219,11 +219,7 @@ function renderResult({
     'rp-matchup',
     `${v.heavyEmoji} ${v.heavyName} ${formatCount(v.heavyCount, lang)} vs ${v.packEmoji} ${v.packName} ${formatCount(v.packCount, lang)}`,
   );
-  const runs = el(
-    'p',
-    'rp-runs',
-    t('result.runs', { n: formatCount(s.n, lang), seed: String(seed) }),
-  );
+  const runs = el('p', 'rp-runs', t('result.runs', { n: formatCount(s.n, lang) }));
 
   // ---- card ----
   const cardInput: CardInput = { view: v, summary: s, domain: DOMAIN };
@@ -325,7 +321,7 @@ function renderResult({
     winBar(v),
     legend(v, s),
     ...(statsEl ? [statsEl] : []),
-    el('p', 'rp-note', t('result.snapshot')),
+    el('p', 'rp-note', t('result.snapshot', { seed: String(seed) })),
     el('div', 'rp-actions', runIt, tryOwn),
     el(
       'section',

@@ -55,7 +55,7 @@ export const shareEn: ShareDictionary = {
   'result.headline': '{name} {pct}',
   'result.vsDefault': '{diff} vs the default matchup (10 T-Rex vs 100 tigers)',
   'result.matchup': '{heavy} {heavyCount} vs {pack} {packCount}',
-  'result.runs': '{n} simulated runs · seed {seed}',
+  'result.runs': '{n} simulated runs',
   'result.runsShort': '{n} runs',
   'result.ci': '95% CI {lo}–{hi}',
   'result.duration': 'Mean engagement time',
@@ -63,7 +63,7 @@ export const shareEn: ShareDictionary = {
   'result.incapacitated': 'Mean {pack} incapacitated',
   'result.draw': 'Draw',
   'result.snapshot':
-    'Snapshot: these numbers were computed in the sharer’s browser when the link was made. Individual runs can differ between browser engines, but the statistics agree. Use “Run it yourself” to check.',
+    'Snapshot: these numbers were computed in the sharer’s browser when the link was made. Individual runs can differ between browser engines, but the statistics agree. “Run it yourself” recomputes them with the same settings and seed {seed} (the number that reproduces a result).',
   'result.disclaimer':
     'An educational Monte Carlo model. Results depend on assumptions and do not predict a real fight.',
   'result.format': 'Image format',

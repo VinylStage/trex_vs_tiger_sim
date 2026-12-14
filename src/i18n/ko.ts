@@ -742,6 +742,8 @@ export const ko = {
   'simple.part': '{mean} ({n}{counter} 중 {pct})',
   'simple.partOne': '판의 {pct}',
   'simple.again': '다시 실행',
+  'simple.basis':
+    '{a} vs {b} · {n}회 시뮬레이션 · 계산 {elapsed} · 시드 {seed}(같은 결과를 다시 만드는 번호로, 공유 링크에 함께 담깁니다)',
   'simple.next': '다음 대결',
   'simple.next.swap': '진영 바꾸기',
   'simple.next.double': '{side} 두 배로',
