@@ -59,6 +59,56 @@ export interface PatchNote {
 /** Every release, newest first. */
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.2.34',
+    date: '2026-12-14',
+    title: {
+      ko: '리플레이를 사건마다 넘겨 보고, 지난 결과와 나란히 비교해요',
+      en: 'Step through the replay event by event and set a re-run beside the last one',
+    },
+    prs: [
+      325, 352, 353, 354, 355, 356, 358, 359, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371,
+      372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383,
+    ],
+    items: [
+      {
+        cat: 'new',
+        refs: [355, 382],
+        ko: '리플레이에서 첫 만남으로 바로 건너뛰고, 사건 하나씩 앞뒤로 넘기고, 키보드 단축키로 다룰 수 있어요. 재생 버튼은 글자 기호 대신 아이콘으로 바뀌었어요.',
+        en: 'The replay can jump straight to first contact, step one event back or forward, and take keyboard shortcuts. Its buttons now carry icons instead of text symbols.',
+      },
+      {
+        cat: 'new',
+        refs: [361, 362],
+        ko: '결과 아래에 다시 돌리기와 공유가 한 줄로 모이고, 다음에 해 볼 대결을 골라 줘요. 다시 돌리면 바로 앞 결과와 나란히 비교할 수 있어요.',
+        en: 'Under a result, re-run and share sit in one row with a few match-ups to try next, and a re-run shows the previous result beside the new one.',
+      },
+      {
+        cat: 'improved',
+        refs: [325, 356, 369],
+        ko: '리플레이의 동물은 종 아이콘과 체력 네 단계 테두리로 보이고, 두 진영은 색뿐 아니라 모양으로도 구분돼요. 서로 다가가는 동안은 빨리 감아 줘요.',
+        en: 'Replay animals show their species icon and a four-step health ring, the two sides differ in shape as well as colour, and the approach plays fast-forward.',
+      },
+      {
+        cat: 'improved',
+        refs: [358, 371, 354, 379],
+        ko: '간단 모드는 대결 고르기와 실행 버튼부터 보여 줘요. 휴대폰에서는 버튼과 글자가 커지고 입력 칸이 실행 바에 가려지지 않아요. 아주 큰 대결은 실행 전에 몇 분 걸릴 수 있다고 알려 줘요.',
+        en: 'Simple mode opens with the match-up and the Run button. On phones, buttons and text are larger and fields stay clear of the run bar. Very large match-ups say before the run that they may take minutes.',
+      },
+      {
+        cat: 'improved',
+        refs: [376, 377],
+        ko: '배우기 페이지와 모델 설명에서 시뮬레이터로 바로 넘어갈 수 있고, 설정 코드를 불러올 때 형식이 맞지 않으면 무엇이 틀렸는지 알려 줘요.',
+        en: 'The Learn pages and the model page link straight into the simulator, and loading a settings code says what is wrong when the format does not match.',
+      },
+      {
+        cat: 'fixed',
+        refs: [374, 380, 352],
+        ko: '마릿수를 범위에 맞게 고쳤거나 링크를 읽지 못했을 때 그렇다고 알려 주고, 화면 일부를 불러오지 못하면 새로 고침 버튼을 보여 줘요. 초기화는 지우기 전에 한 번 더 물어봐요.',
+        en: 'The simulator now says when it adjusted a count or could not read a link, offers a reload button when part of the page fails to load, and the reset page asks before it clears anything.',
+      },
+    ],
+  },
+  {
     version: '0.2.33',
     date: '2026-12-14',
     title: {
