@@ -1429,6 +1429,30 @@ input.param-input {
   display: none;
 }
 
+/* Approach fast-forward (#334): over the arena while playback runs boosted to first contact. */
+.replay-approach {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 12px);
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.replay-approach.is-empty {
+  display: none;
+}
+
 /* Only rendered with ?debug=fps. */
 .replay-debug {
   position: absolute;

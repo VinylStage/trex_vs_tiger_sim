@@ -645,6 +645,7 @@ export const ko = {
   'free.replay.evDown': '{time} {side}: 전투 불능 {n}',
   'free.replay.evFled': '{time} {side}: 도주 {n}',
   'free.replay.ring': '고리 = 무리 버프 적용',
+  'free.replay.approach': '첫 접촉까지 {n}배속으로 빨리 감는 중',
   'free.replay.lodNote':
     '멀리서는 작은 동물을 단순한 점(A 진영 원, B 진영 네모)으로 그리고 고리를 생략합니다. 확대하면 상태와 고리가 보입니다.',
   'free.replay.reducedNote':

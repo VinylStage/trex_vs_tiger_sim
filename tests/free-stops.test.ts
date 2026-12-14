@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { FreeEvents } from '../src/ui/replay/free-events';
-import { freeStopsFromEvents, tickAtStop } from '../src/ui/replay/free-stops';
+import {
+  APPROACH_BOOST,
+  advancePlayhead,
+  freeStopsFromEvents,
+  inApproach,
+  tickAtStop,
+} from '../src/ui/replay/free-stops';
 import { CONTACT_LEAD_S, EVENT_LEAD_S } from '../src/ui/replay/timeline';
 
 /* Event stepping of the free replay (#330, audit F-03): the classic stops from derived events. */
@@ -74,5 +80,36 @@ describe('free replay stops (#330)', () => {
     expect(tickAtStop(s, 20 - EVENT_LEAD_S)).toEqual({ t: 20, kind: 'fled', side: 1, count: 3 });
     expect(tickAtStop(s, 10 - EVENT_LEAD_S)?.kind).toBe('contact');
     expect(tickAtStop(s, 15)).toBeNull();
+  });
+});
+
+describe('approach fast-forward (#334, audit F-07)', () => {
+  it('runs APPROACH_BOOST times the speed before first contact', () => {
+    expect(advancePlayhead(0, 0.5, 2, 10)).toBeCloseTo(0.5 * 2 * APPROACH_BOOST);
+    expect(inApproach(0, 10)).toBe(true);
+    expect(inApproach(10, 10)).toBe(false);
+  });
+
+  it('switches to the chosen speed inside the step that reaches contact', () => {
+    // 9 → 10 takes 1 / (2 × boost) s; the rest of the 0.5 s step runs at 2×.
+    const reach = 1 / (2 * APPROACH_BOOST);
+    expect(advancePlayhead(9, 0.5, 2, 10)).toBeCloseTo(10 + (0.5 - reach) * 2);
+  });
+
+  it('plays at the chosen speed after contact, without contact or with events off', () => {
+    expect(advancePlayhead(12, 0.5, 2, 10)).toBeCloseTo(13);
+    expect(advancePlayhead(0, 0.5, 2, null)).toBeCloseTo(1);
+    expect(inApproach(0, null)).toBe(false);
+  });
+
+  it('turns a long approach into a short one at the default speed', () => {
+    // A 14 s approach at 2× took 7 s of real time; with the boost it takes under 3 s (GX-08).
+    let t = 0;
+    let real = 0;
+    while (t < 14) {
+      t = advancePlayhead(t, 1 / 60, 2, 14);
+      real += 1 / 60;
+    }
+    expect(real).toBeLessThan(3);
   });
 });

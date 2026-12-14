@@ -650,6 +650,7 @@ export const en: Dictionary = {
   'free.replay.evDown': '{time} {side}: {n} incapacitated',
   'free.replay.evFled': '{time} {side}: {n} fled',
   'free.replay.ring': 'Ring = pack buff active',
+  'free.replay.approach': 'Fast-forwarding at {n}× to first contact',
   'free.replay.lodNote':
     'Zoomed out, small animals are plain marks (side A round, side B square) and rings are hidden. Zoom in to see states and rings.',
   'free.replay.reducedNote':
