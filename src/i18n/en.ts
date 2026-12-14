@@ -445,7 +445,8 @@ export const en: Dictionary = {
     'Yes. Copy link creates an address that holds the species, head counts, parameter ranges and seed. Opening that link and running it gives the same result.',
   'faq.q5': 'Which animals can I choose?',
   'faq.a5':
-    'The large animals are Tyrannosaurus rex, the African bush elephant, the African buffalo, the brown bear, the woolly mammoth and Homo erectus; the pack animals are the tiger, the lion, the gray wolf, the spotted hyena and Homo erectus. Match-ups observed in the wild, such as elephants and lions, buffalo and lions or brown bears and wolves, are marked, and every preset value shows its evidence level (literature, derived, speculative or unverified). Homo erectus, an extinct human species, is a thought experiment on physical capability alone, without clothing, tools or weapons; modern humans and domestic animals are not included.',
+    'The living animals are the African bush elephant, the African buffalo, the brown bear, the polar bear, the hippopotamus, the white rhinoceros, the tiger, the lion, the gray wolf and the spotted hyena; the extinct ones are Tyrannosaurus rex, Utahraptor, Spinosaurus, Triceratops, the woolly mammoth and Homo erectus. Any species can go on either side; the classic simulator under Advanced uses only some of them. Match-ups observed in the wild, such as elephants and lions, buffalo and lions or brown bears and wolves, are marked, and every preset value shows its evidence level (literature, derived, speculative or unverified). Homo erectus, an extinct human species, is a thought experiment on physical capability alone, without clothing, tools or weapons; modern humans and domestic animals are not included.',
+  'faq.a5Link': 'See every species in the species guide',
 
   'tour.start': 'Tutorial',
   'tour.counter': '{n} / {total}',
