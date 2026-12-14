@@ -40,6 +40,15 @@ export type Beat = (typeof BEATS)[number];
 export const COMMANDS = ['advance', 'hold', 'release', 'card', 'reroll', 'skip', 'pick'] as const;
 export type Command = (typeof COMMANDS)[number];
 
+/**
+ * The overlay sends its last status again this often, so the studio can tell that it is still
+ * there while nothing on screen changes (#314).
+ */
+export const HEARTBEAT_MS = 2000;
+
+/** The studio reports the overlay as not answering after this long without a message (#314). */
+export const LINK_TIMEOUT_MS = 5000;
+
 /** Highest card code a command or an offer may carry, with room to spare. */
 const MAX_CARD = 255;
 /** Most cards in one offer. */

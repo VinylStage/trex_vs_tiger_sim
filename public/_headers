@@ -42,3 +42,9 @@
 
 /en/overlay/*
   X-Robots-Tag: noindex
+
+/studio/*
+  X-Robots-Tag: noindex
+
+/en/studio/*
+  X-Robots-Tag: noindex

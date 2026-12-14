@@ -85,6 +85,18 @@ Design for owner review: [docs/design/RENEWAL-1.0.md](docs/design/RENEWAL-1.0.md
 | What-if shift display                                   | #182  | Done in review                                                                                         |
 | Live battle mode                                        | #183  | Done in review (with the live win-chance bar, #222)                                                    |
 
+### M4 core — streamer mode (epic #127)
+
+| Item                                         | Issue | Status                                                                                                                     |
+| -------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| Capture routes B, C and A spike              | #311  | Open: headless part done in [docs/research/STREAM_SPIKE.md](docs/research/STREAM_SPIKE.md); OBS checks need the owner's PC |
+| Typed, versioned channel protocol            | #312  | Done: `src/stream/protocol.ts`                                                                                             |
+| `/overlay/` broadcast view                   | #313  | Done: [docs/CUP.md §17](docs/CUP.md#17-streamer-mode)                                                                      |
+| `/studio/` control page                      | #314  | Done in review: cup setup and resume, overlay popup, commands, session log in `trexsim.stream`                             |
+| Session-start check                          | #315  | Not started                                                                                                                |
+| Hotkeys with an on-screen legend             | #316  | Not started                                                                                                                |
+| STREAMING.md rewrite and `/stream/` kit page | #317  | Not started                                                                                                                |
+
 ### M5 — Animal Cup (epic #128)
 
 | Item                                                                 | Issue | Status                                                                                                                                                              |

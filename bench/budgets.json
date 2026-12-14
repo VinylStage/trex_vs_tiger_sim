@@ -352,6 +352,9 @@
     "en/species/index.html": {
       "gzipBytes": 1986
     },
+    "en/studio/index.html": {
+      "gzipBytes": 66284
+    },
     "guide/index.html": {
       "gzipBytes": 1986
     },
@@ -393,6 +396,9 @@
     },
     "species/index.html": {
       "gzipBytes": 1986
+    },
+    "studio/index.html": {
+      "gzipBytes": 68666
     }
   },
   "addedAfterBaseline": {

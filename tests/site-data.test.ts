@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CUP_STORE_KEY } from '../src/ui/cup/cup-store';
+import { STREAM_STORE_KEY } from '../src/ui/cup/cup-key';
 import { clearSiteData, hasSavedCup } from '../src/ui/site-data';
 
 /** Fake browser surface for clearSiteData: storage, Cache Storage, service workers, cookies. */
@@ -86,8 +87,9 @@ describe('clearSiteData', () => {
 describe('hasSavedCup (#333)', () => {
   const store = (map: Record<string, string>) => ({ getItem: (k: string) => map[k] ?? null });
 
-  it('is true only when the cup checkpoint key is present', () => {
+  it('is true only when a cup checkpoint or a streamer session key is present', () => {
     expect(hasSavedCup(store({ [CUP_STORE_KEY]: '{"v":1}' }))).toBe(true);
+    expect(hasSavedCup(store({ [STREAM_STORE_KEY]: '{"v":1}' }))).toBe(true);
     expect(hasSavedCup(store({ 'trexsim.tour': 'done' }))).toBe(false);
     expect(hasSavedCup(store({}))).toBe(false);
   });

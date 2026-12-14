@@ -505,10 +505,10 @@ describe('shared site header (src/pages/site-header.ts)', () => {
 
 describe('site footer sources (#64)', () => {
   const root = fileURLToPath(new URL('..', import.meta.url));
-  // The utility pages /reset/, /reset/run/ (#333) and /bench/ (#191) and the broadcast view
-  // /overlay/ (#313) have no footer.
+  // The utility pages /reset/, /reset/run/ (#333) and /bench/ (#191) and the streamer mode pages
+  // /overlay/ (#313) and /studio/ (#314) have no footer.
   const sources = Object.values(findHtmlEntries(root)).filter(
-    (f) => !/[/\\](?:reset|reset[/\\]run|bench|overlay)[/\\]index\.html$/.test(f),
+    (f) => !/[/\\](?:reset|reset[/\\]run|bench|overlay|studio)[/\\]index\.html$/.test(f),
   );
 
   it.each(sources.map((f) => [f.slice(root.length)] as const))(
