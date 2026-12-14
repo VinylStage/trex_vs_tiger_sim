@@ -48,7 +48,13 @@ import {
 } from './i18n';
 import { CancelledError, SimPool, type PoolProgress } from './pool';
 import type { ReplayView } from './replay';
-import { cupFragment, liveLinkHash, routeHashChange, routeLink } from './link-route';
+import {
+  cupExitHistory,
+  cupFragment,
+  liveLinkHash,
+  routeHashChange,
+  routeLink,
+} from './link-route';
 import type { CupMode } from './cup/cup-mode';
 import {
   armLinkSeed,
@@ -239,6 +245,8 @@ export function startApp(root: HTMLElement): void {
   // link (`/play/#cup=play`, #340), which the hashchange handler below turns into `openCup`.
   let cupMode: Promise<CupMode> | null = null;
   let cupOpen = false;
+  /** The open cup has the simulator's history entry right before its own (#342). */
+  let cupInPage = false;
   shareBtn.addEventListener('click', () => {
     simpleLinked = true;
     writeUrl();
@@ -751,11 +759,13 @@ export function startApp(root: HTMLElement): void {
     });
     return cupMode;
   }
-  async function openCup(): Promise<void> {
+  async function openCup(inPage = false): Promise<void> {
     // Read the fragment and mark the cup open before loading its chunk: the start of the page
     // writes its address meanwhile (`writeUrl`), which must leave a cup address alone.
     const fragment = cupFragment(location.hash);
     if (running || free.isRunning()) pool.cancel();
+    // A cup opened over another cup entry steps back to that cup, not the simulator: replace.
+    cupInPage = inPage && !cupOpen;
     cupOpen = true;
     liveLink = null;
     holdNewerLink(false);
@@ -781,6 +791,13 @@ export function startApp(root: HTMLElement): void {
   }
   function closeCup(): void {
     if (!cupOpen) return;
+    if (cupExitHistory(cupInPage) === 'back') {
+      // Back to the simulator's entry: the hashchange handler hides the cup and reopens that
+      // entry's settings, as the browser's own Back does (#342, audit F-15).
+      cupInPage = false;
+      history.back();
+      return;
+    }
     cupOpen = false;
     void cupMode?.then((c) => {
       c.el.hidden = true;
@@ -1260,12 +1277,13 @@ export function startApp(root: HTMLElement): void {
 
   window.addEventListener('hashchange', () => {
     if (cupFragment(location.hash) !== null) {
-      void openCup();
+      void openCup(true);
       return;
     }
     if (cupOpen) {
-      // Another link pasted over the cup: leave the cup, then open the link as usual.
+      // Back from the cup, or another link pasted over it: leave the cup, then open the link as usual.
       cupOpen = false;
+      cupInPage = false;
       void cupMode?.then((c) => {
         c.el.hidden = true;
       });
