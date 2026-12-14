@@ -1,0 +1,55 @@
+import '../assets/fonts/pretendard/pretendard-variable-dynamic-subset.css';
+import '../assets/fonts/pretendard-fallback.css';
+import '../ui/styles.css';
+import './overlay.css';
+import { createCupMode } from '../ui/cup/cup-mode';
+import { SimPool } from '../ui/pool';
+import { fitScale, overlaySettings, streamPoolSize } from './overlay-model';
+import { openStreamLink, type StreamLink } from './protocol';
+
+/*
+ * The broadcast view /overlay/ (#313, RENEWAL-1.0 §3.3): the Animal Cup runner on a 1920×1080
+ * canvas, scaled to the window, driven by /studio/ over the stream channel. It is the only page
+ * that computes: it plays the battle the studio's state is at, reports its status and each result,
+ * and takes the studio's commands. It shows no setup, buttons or toasts.
+ */
+
+export function startOverlay(): void {
+  const root = document.getElementById('overlay');
+  if (!root) return;
+  const obs = (window as { obsstudio?: unknown }).obsstudio !== undefined;
+  const settings = overlaySettings(location.search, obs);
+  document.documentElement.dataset['bg'] = settings.background;
+  if (obs) document.documentElement.dataset['obs'] = '';
+
+  const fit = (): void => {
+    root.style.setProperty('--overlay-scale', String(fitScale(innerWidth, innerHeight)));
+  };
+  fit();
+  addEventListener('resize', fit);
+
+  const pool = new SimPool(streamPoolSize(navigator.hardwareConcurrency));
+  let link: StreamLink<'overlay'> | null = null;
+  const cup = createCupMode({
+    pool,
+    showToast: () => undefined,
+    onExit: () => undefined,
+    setAddress: () => undefined,
+    remote: {
+      onStatus: (body) => link?.send({ type: 'status', body }),
+      onResult: (body) => link?.send({ type: 'result', body }),
+    },
+  });
+  root.append(cup.el);
+  cup.open();
+
+  link = openStreamLink('overlay', (e, verdict) => {
+    if (verdict === 'resync') {
+      link?.send({ type: 'hello', body: {} });
+      return;
+    }
+    if (e.type === 'session') cup.session(e.body.state);
+    else cup.command(e.body);
+  });
+  link.send({ type: 'hello', body: {} });
+}

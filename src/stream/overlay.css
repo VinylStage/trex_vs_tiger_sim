@@ -1,0 +1,293 @@
+/*
+ * The broadcast view /overlay/ (#313, RENEWAL-1.0 §3.3): a 1920×1080 logical canvas scaled to the
+ * window (`--overlay-scale`, set by overlay.ts), 5 % safe margins, body text 32 px and headline
+ * numbers 64 px on the canvas, the disclaimer always on in the bottom margin. The cup runner's own
+ * buttons are hidden: the studio drives it.
+ */
+
+html[data-bg='transparent'],
+html[data-bg='transparent'] body {
+  background: transparent;
+}
+
+html[data-bg='chroma'],
+html[data-bg='chroma'] body {
+  background: #00b140;
+}
+
+body.overlay-page {
+  overflow: hidden;
+  margin: 0;
+  min-height: 100vh;
+}
+
+.overlay-canvas {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: 1920px;
+  height: 1080px;
+  padding: 54px 96px;
+  transform: translate(-50%, -50%) scale(var(--overlay-scale, 1));
+  transform-origin: center;
+  font-size: 32px;
+  line-height: 1.3;
+}
+
+.overlay-canvas .cup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 32px 40px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-radius: 24px;
+}
+
+html[data-bg='transparent'] .overlay-canvas .cup-section,
+html[data-bg='chroma'] .overlay-canvas .cup-section {
+  background: var(--surface);
+}
+
+.overlay-canvas .cup-head h2 {
+  font-size: 40px;
+}
+
+.overlay-canvas .cup-strip {
+  font-size: 28px;
+}
+
+.overlay-canvas .cup-stage {
+  min-height: 0;
+  gap: 12px;
+}
+
+.overlay-canvas .cup-round-label {
+  font-size: 32px;
+}
+
+.overlay-canvas .cup-matchup,
+.overlay-canvas .cup-winner,
+.overlay-canvas .cup-champion,
+.overlay-canvas .cup-chance {
+  font-size: 64px;
+  line-height: 1.15;
+}
+
+.overlay-canvas .cup-matchup-small {
+  font-size: 36px;
+}
+
+.overlay-canvas .cup-countdown {
+  font-size: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay-canvas .cup-status,
+.overlay-canvas .cup-basis,
+.overlay-canvas .live-status,
+.overlay-canvas .live-info,
+.overlay-canvas .live-caption {
+  font-size: 32px;
+}
+
+.overlay-canvas .cup-head {
+  display: none;
+}
+
+.overlay-canvas .cup-live {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The battle: the arena on the left, the chance bar, captions and card offer on the right. */
+.overlay-canvas .live-section {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'arena status'
+    'arena bar'
+    'arena caption'
+    'arena offer'
+    'arena end';
+  gap: 12px 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.overlay-canvas .live-head,
+.overlay-canvas .live-intro,
+.overlay-canvas .live-controls,
+.overlay-canvas .live-info,
+.overlay-canvas .replay-controls,
+.overlay-canvas .replay-note {
+  display: none;
+}
+
+.overlay-canvas .live-status {
+  grid-area: status;
+}
+
+.overlay-canvas .chance-bar {
+  grid-area: bar;
+  margin: 0;
+  font-size: 32px;
+}
+
+.overlay-canvas .chance-track {
+  height: 20px;
+}
+
+.overlay-canvas .live-caption {
+  grid-area: caption;
+  font-size: 40px;
+}
+
+.overlay-canvas .live-offer {
+  grid-area: offer;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.overlay-canvas .live-end {
+  grid-area: end;
+}
+
+.overlay-canvas .live-replay {
+  grid-area: arena;
+  min-height: 0;
+  height: 100%;
+}
+
+/* The arena takes the height left under the stage, square. */
+.overlay-canvas .free-replay {
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.overlay-canvas .replay-stage {
+  width: auto;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+}
+
+.overlay-canvas .replay-canvas {
+  height: 100%;
+  width: auto;
+}
+
+/* The bracket and the recap replace the battle. */
+.overlay-canvas .cup-section[data-beat='recap'] .cup-live,
+.overlay-canvas .cup-section[data-beat='champion'] .cup-live,
+.overlay-canvas .cup-section[data-beat='prep'] .cup-live {
+  display: none;
+}
+
+.overlay-canvas .cup-progress {
+  width: 50%;
+  height: 16px;
+}
+
+.overlay-canvas .cup-round-name {
+  font-size: 24px;
+}
+
+.overlay-canvas .free-replay-legend {
+  font-size: 22px;
+}
+
+.overlay-canvas .chance-row {
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'a b'
+    'track track';
+  justify-content: space-between;
+  row-gap: 6px;
+}
+
+.overlay-canvas .chance-a {
+  grid-area: a;
+}
+
+.overlay-canvas .chance-b {
+  grid-area: b;
+  text-align: right;
+}
+
+.overlay-canvas .chance-track {
+  grid-area: track;
+}
+
+/* The card offer: three cards side by side, the effect in small print; the studio picks. */
+.overlay-canvas .live-cards {
+  font-size: 26px;
+}
+
+.overlay-canvas .live-cards h4,
+.overlay-canvas .live-cards h3 {
+  font-size: 36px;
+  margin: 0 0 4px;
+}
+
+.overlay-canvas .live-card-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.overlay-canvas .live-card-name {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.overlay-canvas .live-card-note,
+.overlay-canvas .live-cards-note,
+.overlay-canvas .live-cards-tools {
+  display: none;
+}
+
+/* Each side's button stays as a label over its what-if shift; only the studio picks. */
+.overlay-canvas .live-card-actions {
+  display: grid;
+}
+
+.overlay-canvas .live-card-actions .btn {
+  font-size: 22px;
+  white-space: normal;
+  text-align: left;
+  pointer-events: none;
+}
+
+/* The studio drives the cup: no buttons on stream except the card offer's own labels. */
+.overlay-canvas .cup-head .btn,
+.overlay-canvas .cup-actions .btn,
+.overlay-canvas .cup-share,
+.overlay-canvas .cup-bracket-box,
+.overlay-canvas .cup-pick .btn:not([aria-pressed='true']) {
+  display: none;
+}
+
+/* Required small print (§3.3): always on, at least 24 px, in the bottom safe margin. */
+.overlay-canvas .cup-disclaimer {
+  position: absolute;
+  left: 96px;
+  bottom: 12px;
+  margin: 0;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-canvas * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

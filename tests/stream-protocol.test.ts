@@ -33,11 +33,10 @@ const env = (from: string, type: string, body: unknown, extra: Record<string, un
 describe('parseEnvelope: studio messages', () => {
   it('accepts a session snapshot and returns the replayed state', () => {
     const state = recordBattle(cup(), NO_INPUT, WIN_A);
-    const e = parseEnvelope(env('studio', 'session', { state, current: NO_INPUT }), 'studio');
+    const e = parseEnvelope(env('studio', 'session', { state }), 'studio');
     expect(e?.type).toBe('session');
     if (e?.type !== 'session') return;
-    expect(e.body.state).toEqual(state);
-    expect(e.body.current).toEqual(NO_INPUT);
+    expect(e.body).toEqual({ state });
   });
 
   it('rejects a session whose state does not replay', () => {
@@ -45,24 +44,18 @@ describe('parseEnvelope: studio messages', () => {
     const badSpec = { ...state, spec: { ...state.spec, seed: -1 } };
     const badLog = { ...state, log: [{ input: NO_INPUT, result: { outcome: 9 } }] };
     for (const s of [badSpec, badLog, null, 'x', { ...state, v: 2 }]) {
-      expect(
-        parseEnvelope(env('studio', 'session', { state: s, current: NO_INPUT }), 'studio'),
-      ).toBeNull();
+      expect(parseEnvelope(env('studio', 'session', { state: s }), 'studio')).toBeNull();
     }
   });
 
-  it('rejects a session input the cup decider does not allow', () => {
-    const state = cup();
-    const withPick = { iv: [], rr: [], pick: 0 };
-    expect(
-      parseEnvelope(env('studio', 'session', { state, current: withPick }), 'studio'),
-    ).toBeNull();
-  });
-
-  it('accepts inputs and commands, and keeps only the known fields', () => {
-    const input = { iv: [[120, 3, 0]], rr: [1] };
+  it('accepts commands, and keeps only the known fields', () => {
     const e = parseEnvelope(
-      env('studio', 'input', { battleIndex: 2, input, junk: 1 }, { extra: 'x' }),
+      env(
+        'studio',
+        'command',
+        { battleIndex: 2, cmd: 'card', card: 3, side: 2, junk: 1 },
+        { extra: 'x' },
+      ),
       'studio',
     );
     expect(e).toEqual({
@@ -70,23 +63,34 @@ describe('parseEnvelope: studio messages', () => {
       from: 'studio',
       sid: SID,
       seq: 1,
-      type: 'input',
-      body: { battleIndex: 2, input },
+      type: 'command',
+      body: { battleIndex: 2, cmd: 'card', card: 3, side: 2 },
     });
-    for (const cmd of ['advance', 'hold', 'release']) {
-      expect(parseEnvelope(env('studio', 'command', { battleIndex: 0, cmd }), 'studio')?.type).toBe(
-        'command',
-      );
+    for (const cmd of ['advance', 'hold', 'release', 'reroll', 'skip']) {
+      expect(
+        parseEnvelope(env('studio', 'command', { battleIndex: 0, cmd }), 'studio')?.body,
+      ).toEqual({ battleIndex: 0, cmd });
     }
+    expect(
+      parseEnvelope(env('studio', 'command', { battleIndex: 0, cmd: 'pick', side: 1 }), 'studio')
+        ?.body,
+    ).toEqual({ battleIndex: 0, cmd: 'pick', side: 1 });
   });
 
   it('rejects malformed studio bodies', () => {
     const bad: [string, unknown][] = [
-      ['input', { battleIndex: -1, input: NO_INPUT }],
-      ['input', { battleIndex: 1.5, input: NO_INPUT }],
-      ['input', { battleIndex: 1, input: { iv: [[1, 2]], rr: [] } }],
-      ['input', { battleIndex: 1, input: { iv: [], rr: [-1] } }],
-      ['command', { battleIndex: 0, cmd: 'skip' }],
+      ['command', { battleIndex: -1, cmd: 'hold' }],
+      ['command', { battleIndex: 1.5, cmd: 'hold' }],
+      ['command', { battleIndex: 0, cmd: 'jump' }],
+      ['command', { battleIndex: 0, cmd: 'card', card: 3 }],
+      ['command', { battleIndex: 0, cmd: 'card', card: -1, side: 0 }],
+      ['command', { battleIndex: 0, cmd: 'card', card: 1.5, side: 0 }],
+      ['command', { battleIndex: 0, cmd: 'card', card: 3, side: 3 }],
+      ['command', { battleIndex: 0, cmd: 'pick', side: 2 }],
+      ['command', { battleIndex: 0, cmd: 'pick' }],
+      ['command', { battleIndex: 0, cmd: 'hold', side: 0 }],
+      ['command', { battleIndex: 0, cmd: 'skip', card: 1 }],
+      ['input', { battleIndex: 0, input: NO_INPUT }],
       ['hello', {}],
       ['unknown', {}],
     ];
@@ -119,6 +123,14 @@ describe('parseEnvelope: overlay messages', () => {
       chance: [0.5, 0.4, 0.1],
     };
     expect(parseEnvelope(env('overlay', 'status', status), 'overlay')?.body).toEqual(status);
+    const pause = {
+      battleIndex: 1,
+      beat: 'pause',
+      held: true,
+      offer: { cards: [1, 4, 7], canReroll: true },
+      pick: 0,
+    };
+    expect(parseEnvelope(env('overlay', 'status', pause), 'overlay')?.body).toEqual(pause);
     expect(
       parseEnvelope(
         env('overlay', 'status', { battleIndex: 1, beat: 'idle', held: true }),
@@ -141,7 +153,25 @@ describe('parseEnvelope: overlay messages', () => {
       ['status', { battleIndex: 0, beat: 'live', held: false, chance: [0.5, 0.5] }],
       ['status', { battleIndex: 0, beat: 'live', held: false, chance: [2, 0, 0] }],
       ['status', { battleIndex: 0, beat: 'live', held: false, chance: [NaN, 0, 0] }],
-      ['session', { state: cup(), current: NO_INPUT }],
+      [
+        'status',
+        {
+          battleIndex: 0,
+          beat: 'pause',
+          held: false,
+          offer: { cards: [1, 2, 3, 4], canReroll: true },
+        },
+      ],
+      [
+        'status',
+        { battleIndex: 0, beat: 'pause', held: false, offer: { cards: [1], canReroll: 1 } },
+      ],
+      [
+        'status',
+        { battleIndex: 0, beat: 'pause', held: false, offer: { cards: [-1], canReroll: true } },
+      ],
+      ['status', { battleIndex: 0, beat: 'live', held: false, pick: 2 }],
+      ['session', { state: cup() }],
     ];
     for (const [type, body] of bad) {
       expect(parseEnvelope(env('overlay', type, body), 'overlay'), type).toBeNull();
@@ -175,7 +205,7 @@ describe('parseEnvelope: envelope', () => {
 
 describe('Inbox', () => {
   const studioInbox = (): Inbox => new Inbox((t) => SNAPSHOT_TYPES.studio.includes(t));
-  const m = (sid: string, seq: number, type = 'input') => ({ sid, seq, type }) as const;
+  const m = (sid: string, seq: number, type = 'command') => ({ sid, seq, type }) as const;
 
   it('applies an in-order sequence and drops duplicates and old messages', () => {
     const inbox = studioInbox();
@@ -252,8 +282,7 @@ describe('openStreamLink', () => {
       'studio',
       (e, verdict) => {
         atStudio.push([e.type, verdict]);
-        if (e.type === 'hello')
-          studio.send({ type: 'session', body: { state, current: NO_INPUT } });
+        if (e.type === 'hello') studio.send({ type: 'session', body: { state } });
       },
       { channel: new BroadcastChannel(STREAM_CHANNEL) },
     );

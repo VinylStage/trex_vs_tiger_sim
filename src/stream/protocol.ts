@@ -28,33 +28,42 @@ export const PROTOCOL_VERSION = 1;
 export type Role = 'studio' | 'overlay';
 
 /** The overlay's beats of one battle (docs/CUP.md §12), plus `idle` between cups. */
-export const BEATS = ['idle', 'intro', 'live', 'pause', 'result', 'recap'] as const;
+export const BEATS = ['idle', 'intro', 'live', 'pause', 'result', 'recap', 'champion'] as const;
 export type Beat = (typeof BEATS)[number];
 
-/** Studio commands for the overlay's beat timer. */
-export const COMMANDS = ['advance', 'hold', 'release'] as const;
-/** `advance` ends the current beat now; `hold` freezes its countdown; `release` resumes it. */
+/**
+ * Studio commands for the battle on the overlay. `advance` ends the current beat now; `hold`
+ * freezes its countdown and `release` resumes it; `card` plays an offered card on a side, `reroll`
+ * draws the offer again (once per battle), `skip` goes on without a card; `pick` is the opinion
+ * pick of a side (decider `pick`).
+ */
+export const COMMANDS = ['advance', 'hold', 'release', 'card', 'reroll', 'skip', 'pick'] as const;
 export type Command = (typeof COMMANDS)[number];
+
+/** Highest card code a command or an offer may carry, with room to spare. */
+const MAX_CARD = 255;
+/** Most cards in one offer. */
+const MAX_OFFER = 3;
 
 // ---------------------------------------------------------------- bodies
 
-/** Studio → overlay: everything the overlay needs to (re)build the session. */
+/**
+ * Studio → overlay: the cup as recorded so far. The overlay plays the battle at
+ * `state.log.length`; a battle it was playing under another state starts again from its intro.
+ */
 export interface SessionBody {
   readonly state: CupState;
-  /** Inputs given so far for the battle at `state.log.length`. */
-  readonly current: BattleInput;
 }
 
-/** Studio → overlay: new inputs for the current battle (a card, a reroll, a pick). */
-export interface InputBody {
-  readonly battleIndex: number;
-  readonly input: BattleInput;
-}
-
-/** Studio → overlay: a beat command for the current battle. */
+/**
+ * Studio → overlay: a command for the battle at `battleIndex` (ignored for any other battle).
+ * `card` carries `card` and `side` (0, 1, or 2 for both); `pick` carries `side` (0 or 1).
+ */
 export interface CommandBody {
   readonly battleIndex: number;
   readonly cmd: Command;
+  readonly card?: number;
+  readonly side?: 0 | 1 | 2;
 }
 
 /** Overlay → studio: the overlay (re)loaded or missed messages, and asks for a snapshot. */
@@ -78,11 +87,14 @@ export interface StatusBody {
   readonly endsInMs?: number;
   /** Live chance of side A, side B and a draw, each in [0, 1]. */
   readonly chance?: readonly [number, number, number];
+  /** The cards on offer during a card pause, and whether a reroll is left. */
+  readonly offer?: { readonly cards: readonly number[]; readonly canReroll: boolean };
+  /** The opinion pick made for this battle, if any. */
+  readonly pick?: 0 | 1;
 }
 
 export type StudioMessage =
   | { readonly type: 'session'; readonly body: SessionBody }
-  | { readonly type: 'input'; readonly body: InputBody }
   | { readonly type: 'command'; readonly body: CommandBody };
 
 export type OverlayMessage =
@@ -123,8 +135,33 @@ function parseSession(b: Record<string, unknown>): SessionBody | null {
   }
   if (typeof json !== 'string') return null;
   const state = parseCupState(json);
-  if (!state || !isBattleInput(b['current'], state.spec.decider)) return null;
-  return { state, current: b['current'] };
+  return state ? { state } : null;
+}
+
+const isCard = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_CARD;
+
+function parseCommand(b: Record<string, unknown>): CommandBody | null {
+  const cmd = b['cmd'];
+  const battleIndex = b['battleIndex'];
+  const card = b['card'];
+  const side = b['side'];
+  if (!isIndex(battleIndex) || !oneOf(COMMANDS, cmd)) return null;
+  if (cmd === 'card') {
+    return isCard(card) && (side === 0 || side === 1 || side === 2)
+      ? { battleIndex, cmd, card, side }
+      : null;
+  }
+  if (card !== undefined) return null;
+  if (cmd === 'pick') return side === 0 || side === 1 ? { battleIndex, cmd, side } : null;
+  return side === undefined ? { battleIndex, cmd } : null;
+}
+
+function parseOffer(v: unknown): StatusBody['offer'] | null {
+  if (!isObject(v) || typeof v['canReroll'] !== 'boolean') return null;
+  const cards = v['cards'];
+  if (!Array.isArray(cards) || cards.length > MAX_OFFER || !cards.every(isCard)) return null;
+  return { cards: [...cards], canReroll: v['canReroll'] };
 }
 
 // The decider is not known here, so a pick is accepted either way; the overlay checks the input
@@ -138,14 +175,10 @@ function parseStudio(type: unknown, b: Record<string, unknown>): StudioMessage |
       const body = parseSession(b);
       return body ? { type, body } : null;
     }
-    case 'input':
-      return isIndex(b['battleIndex']) && isAnyInput(b['input'])
-        ? { type, body: { battleIndex: b['battleIndex'], input: b['input'] } }
-        : null;
-    case 'command':
-      return isIndex(b['battleIndex']) && oneOf(COMMANDS, b['cmd'])
-        ? { type, body: { battleIndex: b['battleIndex'], cmd: b['cmd'] } }
-        : null;
+    case 'command': {
+      const body = parseCommand(b);
+      return body ? { type, body } : null;
+    }
     default:
       return null;
   }
@@ -184,6 +217,10 @@ function parseOverlay(type: unknown, b: Record<string, unknown>): OverlayMessage
       }
       if (chance !== undefined && !(Array.isArray(chance) && chance.length === 3)) return null;
       if (chance !== undefined && !(chance as unknown[]).every(isShare)) return null;
+      const offer = b['offer'] === undefined ? undefined : parseOffer(b['offer']);
+      const pick = b['pick'];
+      if (offer === null) return null;
+      if (pick !== undefined && pick !== 0 && pick !== 1) return null;
       const body: StatusBody = {
         battleIndex: b['battleIndex'],
         beat: b['beat'],
@@ -192,6 +229,8 @@ function parseOverlay(type: unknown, b: Record<string, unknown>): OverlayMessage
         ...(chance !== undefined
           ? { chance: [chance[0], chance[1], chance[2]] as [number, number, number] }
           : {}),
+        ...(offer !== undefined ? { offer } : {}),
+        ...(pick !== undefined ? { pick } : {}),
       };
       return { type, body };
     }

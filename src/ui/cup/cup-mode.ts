@@ -58,6 +58,12 @@ import {
   upcomingPairs,
 } from './cup-model';
 import { ct, type CupKey } from './cup-words';
+import type {
+  Beat as StreamBeat,
+  CommandBody,
+  ResultBody,
+  StatusBody,
+} from '../../stream/protocol';
 import './cup.css';
 
 /*
@@ -77,6 +83,18 @@ export interface CupModeOptions {
   onExit: () => void;
   /** Sets the page fragment: `#cup=play`, or a cup link while it is shown. */
   setAddress: (hash: string) => void;
+  /**
+   * Streamer mode (#313): the cup runs on /overlay/ for a studio, which holds the state. The cup
+   * then shows no setup and writes no checkpoint; it reports its status and every result here and
+   * takes the studio's commands (`session`, `command`).
+   */
+  remote?: CupRemote;
+}
+
+/** Where a remote-run cup reports (#313, src/stream/protocol.ts). */
+export interface CupRemote {
+  onStatus(status: StatusBody): void;
+  onResult(result: ResultBody): void;
 }
 
 export interface CupMode {
@@ -85,6 +103,13 @@ export interface CupMode {
   open(): void;
   /** Open a cup link (#277): replay every battle, check the winners, show the bracket. */
   openLink(text: string): void;
+  /**
+   * Streamer mode: play `s` from the battle at `s.log.length`. The same cup at the same battle
+   * goes on undisturbed; anything else starts that battle again from its intro.
+   */
+  session(s: CupState): void;
+  /** Streamer mode: a studio command for the battle on screen. */
+  command(c: CommandBody): void;
 }
 
 /**
@@ -139,9 +164,27 @@ function battlesText(format: CupFormat, decider: CupDecider): string {
   return r.min === r.max ? String(r.min) : `${r.min}–${r.max}`;
 }
 
+/** The stream protocol's beat of a cup beat. */
+const STREAM_BEAT: Readonly<Record<Beat, StreamBeat>> = {
+  setup: 'idle',
+  prep: 'intro',
+  intro: 'intro',
+  wait: 'intro',
+  battle: 'live',
+  pause: 'pause',
+  resim: 'live',
+  result: 'result',
+  recap: 'recap',
+  champion: 'champion',
+  replaying: 'idle',
+  link: 'idle',
+  error: 'idle',
+};
+
 export function createCupMode(opts: CupModeOptions): CupMode {
-  const { pool } = opts;
-  const storage = localStorageOrNull();
+  const { pool, remote } = opts;
+  // A remote cup's state lives in the studio, which checkpoints it.
+  const storage = remote ? null : localStorageOrNull();
   let format: CupFormat = LENGTH_PRESETS.find((p) => p.id === DEFAULT_LENGTH)?.format ?? 'std16';
   let decider: CupDecider = 'live';
   let seed = newSeed();
@@ -210,6 +253,144 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     beat = next;
     el.setAttribute('data-beat', next);
     renderStrip();
+    emitStatus();
+  }
+
+  // ------------------------------------------------------------------ streamer mode (#313)
+
+  /**
+   * A studio froze the beat timers: the running countdown stops, and every countdown or card pause
+   * that starts while held waits at its full length, until the studio releases.
+   */
+  let held = false;
+  /** The countdown's ms left while held. */
+  let heldLeft = 0;
+  /** End of the running countdown (performance.now), and what it does at zero. */
+  let countUntil = 0;
+  let countTick: ((s: number) => void) | null = null;
+  let countDone: (() => void) | null = null;
+  /** The card offer on screen, for the studio. */
+  let offerNow: { cards: number[]; canReroll: boolean } | null = null;
+  let lastStatus = '';
+
+  /** The battle on screen, or the next one. */
+  const battleIndex = (): number => slot?.battleIndex ?? state?.log.length ?? 0;
+
+  function emitStatus(): void {
+    if (!remote) return;
+    const ends =
+      beat === 'pause' || countDone === null
+        ? undefined
+        : held
+          ? heldLeft
+          : Math.max(0, countUntil - performance.now());
+    const status: StatusBody = {
+      battleIndex: battleIndex(),
+      beat: STREAM_BEAT[beat],
+      held,
+      ...(ends !== undefined ? { endsInMs: Math.round(ends) } : {}),
+      ...(offerNow && (beat === 'pause' || beat === 'intro' || beat === 'wait')
+        ? { offer: offerNow }
+        : {}),
+      ...(pick !== null ? { pick } : {}),
+    };
+    // Countdowns tick four times a second; the studio needs whole seconds.
+    const key = JSON.stringify({
+      ...status,
+      endsInMs: ends === undefined ? -1 : Math.ceil(ends / 1000),
+    });
+    if (key === lastStatus) return;
+    lastStatus = key;
+    remote.onStatus(status);
+  }
+
+  function hold(on: boolean): void {
+    if (on === held) return;
+    held = on;
+    if (beat === 'pause') {
+      live?.holdPause(on);
+    } else if (countDone !== null) {
+      if (on) {
+        heldLeft = Math.max(0, countUntil - performance.now());
+        clearInterval(timer);
+        timer = 0;
+      } else {
+        runCountdown(heldLeft);
+      }
+    }
+    emitStatus();
+  }
+
+  /** End the beat now: what its countdown does at zero, or no card in a card pause. */
+  function advance(): void {
+    if (beat === 'pause') {
+      live?.skipCard();
+      return;
+    }
+    const done = countDone;
+    if (!done || (beat !== 'intro' && beat !== 'result' && beat !== 'recap')) return;
+    stopTimer();
+    done();
+  }
+
+  function setPick(side: 0 | 1): void {
+    pick = side;
+    if (startWanted) requestStart();
+    else rerenderIntro();
+    emitStatus();
+  }
+
+  function command(c: CommandBody): void {
+    if (c.battleIndex !== battleIndex() || !state) return;
+    switch (c.cmd) {
+      case 'advance':
+        return advance();
+      case 'hold':
+        return hold(true);
+      case 'release':
+        return hold(false);
+      case 'card':
+        if (c.card !== undefined && c.side !== undefined) live?.choose(c.card, c.side);
+        return;
+      case 'reroll':
+        live?.reroll();
+        return;
+      case 'skip':
+        live?.skipCard();
+        return;
+      case 'pick':
+        if (
+          state.spec.decider === 'pick' &&
+          (c.side === 0 || c.side === 1) &&
+          (beat === 'intro' || beat === 'wait')
+        ) {
+          setPick(c.side);
+        }
+        return;
+    }
+  }
+
+  /** Streamer mode, before the studio sends a cup. */
+  function renderWaiting(): void {
+    setBeat('setup');
+    bracketBox.hidden = true;
+    show(h('p', { class: 'cup-status', text: ct('cup.remote.waiting') }));
+    redraw = renderWaiting;
+  }
+
+  function session(s: CupState): void {
+    const cur = state;
+    if (
+      cur &&
+      beat !== 'setup' &&
+      beat !== 'error' &&
+      s.log.length === cur.log.length &&
+      JSON.stringify(s) === JSON.stringify(cur)
+    ) {
+      return;
+    }
+    live?.close();
+    resumeCup(s);
   }
 
   /**
@@ -246,6 +427,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   function stopTimer(): void {
     clearInterval(timer);
     timer = 0;
+    countTick = null;
+    countDone = null;
   }
 
   /**
@@ -254,15 +437,27 @@ export function createCupMode(opts: CupModeOptions): CupMode {
    */
   function countdown(ms: number, onTick: (s: number) => void, onDone: () => void): void {
     stopTimer();
-    const until = performance.now() + ms;
+    countTick = onTick;
+    countDone = onDone;
+    if (!held) return runCountdown(ms);
+    heldLeft = ms;
+    onTick(Math.ceil(ms / 1000));
+    emitStatus();
+  }
+
+  function runCountdown(ms: number): void {
+    clearInterval(timer);
+    countUntil = performance.now() + ms;
     const my = token;
     const tick = (): void => {
       if (my !== token) return stopTimer();
-      const left = Math.max(0, Math.ceil((until - performance.now()) / 1000));
-      onTick(left);
+      const left = Math.max(0, Math.ceil((countUntil - performance.now()) / 1000));
+      countTick?.(left);
+      emitStatus();
       if (left <= 0) {
+        const done = countDone;
         stopTimer();
-        onDone();
+        done?.();
       }
     };
     tick();
@@ -487,7 +682,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   }
 
   function resumeCup(s: CupState): void {
-    opts.setAddress('#cup=play');
+    if (!remote) opts.setAddress('#cup=play');
+    held = false;
     banners.clear();
     durations.clear();
     recapSlot = null;
@@ -543,6 +739,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     slot = next;
     batch = null;
     pick = null;
+    offerNow = null;
     liveReady = false;
     startWanted = false;
     prepProgress = null;
@@ -612,6 +809,11 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       pauseMs: BEAT_MS.pause,
       pauseText: (sec) => ct('cup.pauseLeft', { s: sec }),
       ...(event ? { drawOffer: eventCards } : {}),
+      onOffer: (o) => {
+        if (my !== token) return;
+        offerNow = o;
+        emitStatus();
+      },
       onReady: () => {
         if (my !== token) return;
         liveReady = true;
@@ -619,6 +821,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       },
       onPhase: (phase) => {
         if (my !== token) return;
+        if (phase === 'pause' && held) lv.holdPause(true);
         setBeat(phase === 'playing' ? 'battle' : phase);
       },
       onEnd: (end) => {
@@ -716,10 +919,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
         attrs: { type: 'button', 'aria-pressed': String(pick === side) },
       });
       b.addEventListener('click', () => {
-        pick = side;
         b.setAttribute('aria-pressed', 'true');
-        if (startWanted) requestStart();
-        else rerenderIntro();
+        setPick(side);
       });
       box.append(b);
     });
@@ -802,6 +1003,12 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     }
     state = next;
     writeCheckpoint(storage, next);
+    remote?.onResult({
+      battleIndex: sl.battleIndex,
+      input,
+      result,
+      ...(needsBatch(result) ? { batch: b } : {}),
+    });
     const my = token;
     void bannersOf(next, sl, b, end.trace, end.log).then(
       (list) => {
@@ -1060,7 +1267,7 @@ export function createCupMode(opts: CupModeOptions): CupMode {
       state = null;
       seed = newSeed();
       live?.close();
-      renderSetup();
+      (remote ? renderWaiting : renderSetup)();
     });
     const e = champ === null ? undefined : s.spec.entries[champ];
     show(
@@ -1264,7 +1471,8 @@ export function createCupMode(opts: CupModeOptions): CupMode {
     titleEl.textContent = ct('cup.title');
     exitBtn.textContent = ct('cup.exit');
     disclaimer.textContent = ct('cup.disclaimer');
-    if (beat === 'setup') (redraw === renderEntry ? renderEntry : renderSetup)();
+    if (beat === 'setup' && remote) renderWaiting();
+    else if (beat === 'setup') (redraw === renderEntry ? renderEntry : renderSetup)();
     else if (beat === 'prep') renderPrep();
     else if (beat === 'error') renderError();
     else if (beat === 'intro' || beat === 'wait') rerenderIntro();
@@ -1291,9 +1499,11 @@ export function createCupMode(opts: CupModeOptions): CupMode {
   return {
     el,
     open() {
-      if (beat === 'setup') renderEntry();
+      if (beat === 'setup') (remote ? renderWaiting : renderEntry)();
       el.scrollIntoView({ block: 'start' });
     },
+    session,
+    command,
     openLink(text) {
       void openLink(text);
       el.scrollIntoView({ block: 'start' });

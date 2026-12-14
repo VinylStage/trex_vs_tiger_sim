@@ -13,7 +13,7 @@ import {
   type FreeResultSummary,
 } from '../share/free-result-codec';
 import { resultPath } from '../share/result-codec';
-import { cardKeys, createCardOffer, type CardChoice, type CardOffer } from './cards-ui';
+import { cardKeys, choicesOf, createCardOffer, type CardChoice, type CardOffer } from './cards-ui';
 import { createChanceBar } from './chance-bar';
 import { clear, h, uniqueId } from './dom';
 import { formatDuration } from './format';
@@ -105,6 +105,11 @@ export interface LiveCupHooks {
   pauseText?: (seconds: number) => string;
   /** The battle is simulated and can start (`play()`). */
   onReady?: () => void;
+  /**
+   * The card offer on screen (a pause, or before the battle when live cards are gated off), with
+   * whether a reroll is left; `null` once it is gone. For the streamer's studio (#313).
+   */
+  onOffer?: (offer: { cards: number[]; canReroll: boolean } | null) => void;
   /** Phase changes while the battle is on: playing, the card pause, the re-simulation. */
   onPhase?: (phase: 'playing' | 'pause' | 'resim') => void;
   /** The battle reached its end. */
@@ -138,6 +143,15 @@ export interface LiveMode {
   cup(config: FreeConfig, run: number, hooks: LiveCupHooks, fixed?: Intervention[] | null): void;
   /** Start the prepared battle (the Start button does the same). False if it is not ready. */
   play(): boolean;
+  /**
+   * The card offer's buttons, for a remote control (#313): play `card` on `side`, draw again, or go
+   * on without a card. Each returns false when there is no such choice on screen.
+   */
+  choose(card: number, side: 0 | 1 | 2): boolean;
+  reroll(): boolean;
+  skipCard(): boolean;
+  /** Freeze or resume the card pause countdown (a cup battle's `pauseMs`). */
+  holdPause(held: boolean): void;
   close(): void;
   relocalize(): void;
 }
@@ -219,6 +233,18 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   shareBtn.hidden = true;
   const embedded = opts.embedded === true;
   let pauseTimer = 0;
+  /** The countdown left when the card pause was held, else null. */
+  let pauseHeld: number | null = null;
+  let pauseUntil = 0;
+  /** The offer on screen and where it was made, for `choose` and `reroll`. */
+  let offerAt: {
+    m: Match;
+    cards: number[];
+    time: number;
+    tick: number;
+    pauseIndex: number;
+    reroll: () => void;
+  } | null = null;
   const el = h(
     'section',
     {
@@ -288,12 +314,21 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   function stopPauseTimer(): void {
     clearInterval(pauseTimer);
     pauseTimer = 0;
+    pauseHeld = null;
+  }
+
+  /** The offer left the screen: a pick, a skip, or a reset. */
+  function dropOffer(m: Match | null): void {
+    if (!offerAt) return;
+    offerAt = null;
+    m?.hooks?.onOffer?.(null);
   }
 
   function reset(): void {
     token++;
     stopPauseTimer();
     cancelJobs();
+    dropOffer(match);
     match = null;
     offer = null;
     shownCaption = null;
@@ -529,6 +564,13 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     if (plan.mode === 'live') m.plan = plan;
     const gate = gateMessageKey(plan.note);
     const sideNames = names(m.config);
+    const onReroll = (): void => {
+      if (m.rerolls > 0) return;
+      m.rerolls++;
+      whatIfJob?.cancel();
+      showOffer(m, pauseIndex);
+    };
+    offerAt = { m, cards: [...cards], time, tick, pauseIndex, reroll: onReroll };
     offer = createCardOffer({
       mv: m.config.mv,
       cards,
@@ -537,15 +579,11 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       note: gate ? t(gate) : null,
       canReroll: m.rerolls === 0,
       onPick: (c) => void pick(m, c, time, tick),
-      onReroll: () => {
-        if (m.rerolls > 0) return;
-        m.rerolls++;
-        whatIfJob?.cancel();
-        showOffer(m, pauseIndex);
-      },
+      onReroll,
       onSkip: () => skip(m),
     });
     offerSlot.replaceChildren(offer.el);
+    m.hooks?.onOffer?.({ cards: [...cards], canReroll: m.rerolls === 0 });
     const n = plan.whatIfRuns;
     const baseline = m.baseline;
     if (!pre && n !== null && baseline) {
@@ -574,13 +612,12 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   }
 
   /** The cup's card-pause countdown: no pick before it runs out means no card (#275). */
-  function armPauseTimer(m: Match): void {
+  function armPauseTimer(m: Match, ms = m.hooks?.pauseMs): void {
     stopPauseTimer();
-    const ms = m.hooks?.pauseMs;
     if (ms === undefined || m.plan.mode === 'preBattle') return;
-    const until = performance.now() + ms;
+    pauseUntil = performance.now() + ms;
     const tick = (): void => {
-      const left = Math.max(0, Math.ceil((until - performance.now()) / 1000));
+      const left = Math.max(0, Math.ceil((pauseUntil - performance.now()) / 1000));
       if (m !== match || phase !== 'pause') {
         stopPauseTimer();
         return;
@@ -599,6 +636,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
   function skip(m: Match): void {
     if (m !== match) return;
     stopPauseTimer();
+    dropOffer(m);
     whatIfJob?.cancel();
     offer?.lock();
     clear(offerSlot);
@@ -622,6 +660,7 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
     const pre = phase === 'ready';
     const my = token;
     stopPauseTimer();
+    dropOffer(m);
     whatIfJob?.cancel();
     offer?.lock();
     m.swing = lastShifts.some((s) => s.card === c.card && s.side === c.side && s.swing);
@@ -833,6 +872,37 @@ export function createLiveMode(opts: LiveModeOptions): LiveMode {
       void prepare(config, run, fixed, null, hooks);
     },
     play: begin,
+    choose(card, side) {
+      const at = offerAt;
+      if (!at || at.m !== match || (phase !== 'pause' && phase !== 'ready')) return false;
+      if (!at.cards.includes(card)) return false;
+      if (!choicesOf(at.m.config.mv, card).some((c) => c.side === side)) return false;
+      void pick(at.m, { card, side }, at.time, at.tick);
+      return true;
+    },
+    reroll() {
+      const at = offerAt;
+      if (!at || at.m !== match || at.m.rerolls > 0) return false;
+      at.reroll();
+      return true;
+    },
+    skipCard() {
+      const at = offerAt;
+      if (!at || at.m !== match) return false;
+      skip(at.m);
+      return true;
+    },
+    holdPause(held) {
+      const m = match;
+      if (!m || phase !== 'pause') return;
+      if (held && pauseTimer !== 0) {
+        const left = Math.max(0, pauseUntil - performance.now());
+        stopPauseTimer();
+        pauseHeld = left;
+      } else if (!held && pauseHeld !== null) {
+        armPauseTimer(m, pauseHeld);
+      }
+    },
     close() {
       reset();
       phase = 'idle';
