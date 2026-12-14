@@ -101,7 +101,10 @@ const longTasks = (entries) => ({
 /** Opens /play/ (Simple mode), picks a preset, runs it and waits for the verdict. */
 async function runPreset(page, preset) {
   await page.goto(`${URL_BASE}/play/`, { waitUntil: 'load' });
-  await page.click(`[data-simple="preset-${preset}"]`);
+  // Simple mode lists only the first presets until "show all" is pressed (#362).
+  const button = page.locator(`[data-simple="preset-${preset}"]`);
+  if (await button.isHidden()) await page.click('.simple-presets-more');
+  await button.click();
   await page.waitForFunction(
     (id) => document.querySelector(`[data-simple="preset-${id}"]`)?.ariaPressed === 'true',
     preset,
