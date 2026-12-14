@@ -208,7 +208,7 @@ describe.each(ROUTES)('$file generated head', ({ page, lang, html, input, built 
       '/site.webmanifest',
     ]);
     expect(links.filter((l) => l['rel'] === 'apple-touch-icon')).toHaveLength(1);
-    expect(metas(built, 'name', 'theme-color')).toHaveLength(2);
+    expect(metas(built, 'name', 'theme-color')).toHaveLength(1);
     expect(built.match(/<title>/g)).toHaveLength(1);
     expect(built.indexOf('<link rel="canonical"')).toBeLessThan(built.indexOf('</head>'));
   });

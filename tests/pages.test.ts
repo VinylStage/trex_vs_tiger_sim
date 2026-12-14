@@ -572,12 +572,19 @@ describe.each(LOBBY_PAGES)('$file (lobby)', ({ lang, html }) => {
     expect(html.indexOf('class="lobby-hero"')).toBeLessThan(html.indexOf('id="intro"'));
   });
 
-  it('draws only abstract glyphs (triangles, dots, lines), hidden from assistive tech', () => {
-    const svg = one(elements(html, 'svg'), '<svg>');
-    expect(svg.attrs['aria-hidden']).toBe('true');
-    const shapes = tags(svg.inner).map((t) => t.name);
-    expect(new Set(shapes)).toEqual(new Set(['path', 'circle']));
-    expect(tags(html, 'img').filter((i) => !/header-logo/.test(i.attrs['src'] ?? ''))).toEqual([]);
+  it('shows only the two approved side illustrations, hidden from assistive tech', () => {
+    const arena = outerElement(html, (t) => t.attrs['class'] === 'lobby-arena');
+    expect(arena.attrs['aria-hidden']).toBe('true');
+    const art = tags(html, 'img').filter((i) => !/header-logo/.test(i.attrs['src'] ?? ''));
+    expect(art.map((i) => i.attrs['src'])).toEqual([
+      '/src/assets/art/trex.svg',
+      '/src/assets/art/tiger.svg',
+    ]);
+    for (const img of art) {
+      expect(img.attrs['alt']).toBe('');
+      expect(arena.inner).toContain(`src="${img.attrs['src']}"`);
+    }
+    expect(elements(html, 'svg')).toEqual([]);
   });
 
   it('binds every piece of static text in the hero, intro, FAQ and footer to a message key', () => {
@@ -830,7 +837,7 @@ describe.each(SHELL_PAGES)('$file shell', ({ page, lang, file, html }) => {
 
   it('has the static head every page shares; the generated SEO tags are not hand-written', () => {
     expect(meta(html, 'name', 'viewport')).toHaveLength(1);
-    expect(meta(html, 'name', 'theme-color')).toHaveLength(2);
+    expect(meta(html, 'name', 'theme-color')).toHaveLength(1);
     const links = tags(html, 'link');
     const rels = (rel: string): Tag[] => links.filter((l) => l.attrs['rel'] === rel);
     expect(one(rels('icon'), 'icon').attrs['href']).toBe('/favicon.svg');
@@ -1412,9 +1419,9 @@ describe('src/pages/site.css', () => {
   const site = read('src/pages/site.css');
   const app = read('src/ui/styles.css');
 
-  it.each([false, true])('mirrors the app colour tokens (dark: %s)', (dark) => {
-    const mine = tokens(site, dark);
-    const theirs = tokens(app, dark);
+  it('mirrors the app colour tokens', () => {
+    const mine = tokens(site, false);
+    const theirs = tokens(app, false);
     expect(mine.size).toBeGreaterThan(10);
     for (const [name, value] of mine)
       expect(`${name}: ${value}`).toBe(`${name}: ${theirs.get(name)}`);

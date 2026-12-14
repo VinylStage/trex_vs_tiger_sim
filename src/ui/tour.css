@@ -28,7 +28,7 @@
 }
 
 .tour-dim {
-  fill: rgb(18 18 16 / 0.58);
+  fill: rgb(0 0 0 / 0.66);
 }
 
 .tour-rings {
@@ -42,7 +42,7 @@
   border-radius: 10px;
   box-shadow:
     0 0 0 2px var(--accent),
-    0 0 0 6px rgb(42 120 214 / 0.28);
+    0 0 0 6px rgb(91 139 255 / 0.32);
 }
 
 /* A flex column, not a grid: a sticky grid item cannot leave its own grid row, a flex item can. */
@@ -186,18 +186,6 @@
     --tour-pad-x: 14px;
     --tour-pad-bottom: 12px;
     padding-top: 14px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .tour-dim {
-    fill: rgb(0 0 0 / 0.66);
-  }
-
-  .tour-ring {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 0 0 6px rgb(57 135 229 / 0.32);
   }
 }
 

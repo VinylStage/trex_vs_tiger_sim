@@ -26,16 +26,16 @@ export function readTheme(): Theme {
   const v = (name: string, fallback: string): string =>
     cs.getPropertyValue(name).trim() || fallback;
   return {
-    fg: v('--fg', '#1b1b1a'),
-    muted: v('--muted', '#5f5e5a'),
-    grid: v('--grid', '#e3e2de'),
-    surface: v('--surface', '#ffffff'),
-    heavy: v('--c-heavy', '#2a78d6'),
-    pack: v('--c-pack', '#eb6834'),
-    draw: v('--c-draw', '#8d8c87'),
-    neutral: v('--c-neutral', '#6250d6'),
-    latched: v('--c-latched', '#1baf7a'),
-    hpLow: v('--c-hp-low', '#e34948'),
+    fg: v('--fg', '#f2f3f7'),
+    muted: v('--muted', '#b7bccb'),
+    grid: v('--grid', '#262c40'),
+    surface: v('--surface', '#171b28'),
+    heavy: v('--c-heavy', '#2f6bff'),
+    pack: v('--c-pack', '#ff6a1a'),
+    draw: v('--c-draw', '#8c92a6'),
+    neutral: v('--c-neutral', '#9085e9'),
+    latched: v('--c-latched', '#199e70'),
+    hpLow: v('--c-hp-low', '#e66767'),
     font: v('--font-sans', 'system-ui, sans-serif'),
   };
 }

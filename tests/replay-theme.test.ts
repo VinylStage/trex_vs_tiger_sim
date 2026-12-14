@@ -64,7 +64,7 @@ describe('replay colour tokens (V2)', () => {
     expect(contrast(pal.heavy, pal.pack)).toBeGreaterThanOrEqual(1.3);
   });
 
-  it('uses the light tokens as the built-in fallback', () => {
+  it('uses the arena tokens as the built-in fallback', () => {
     const pal = palette(false);
     for (const key of Object.keys(REPLAY_TOKENS) as BaseColor[])
       expect(FALLBACK_COLORS[key].toLowerCase(), key).toBe(pal[key].toLowerCase());

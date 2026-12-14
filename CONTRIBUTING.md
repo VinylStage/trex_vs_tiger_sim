@@ -60,10 +60,11 @@ Do:
 - Use neutral, technical words: 전투 불능 / incapacitated, 이탈 / fled, 교전 / engagement, 물기 판정 / bite check.
 - Draw agents as abstract glyphs only (dots, triangles, diamonds, rings, arrows, lines, squares). Mark incapacitated agents with a grey cross or a fade.
 - Species character icons are for UI chrome only (species guide, Simple picker and matchup header, verdict header, replay legend) and follow [docs/ICONS.md](docs/ICONS.md): friendly faces, no teeth, claws, attack poses, blood or weapons.
+- The two side illustrations in `src/assets/art/` (owner decision, #301) may appear only in the lobby hero and the brand assets ([docs/BRANDING.md](docs/BRANDING.md)). They show one calm animal each, in side profile, mouth closed: no teeth, claws, attack or crouching poses, blood or wounds. The two sides are set apart by the word 대 / vs, never a "VS" badge, lightning or a slanted split. A new or changed illustration needs the owner's approval and the same rules.
 
 Do not:
 
-- Draw animal or character shapes, silhouettes, faces, blood, wounds, splatter or corpses, in the replay, icons, OG images or tutorial art. Hit effects are not red.
+- Draw animal or character shapes, silhouettes, faces, blood, wounds, splatter or corpses, in the replay, charts, result cards or tutorial art (the two approved side illustrations above are the only animal drawings, in the lobby hero and brand assets). Blood, wounds, splatter and corpses are banned everywhere. Hit effects are not red.
 - Model domestic animals or pets (dogs, cats, roosters, horses), living humans (_Homo sapiens_), real named individuals or specific zoo animals. The extinct hominin _Homo erectus_ is the one exception: it is modelled unclothed, without tools, weapons, fire or trained skill, and every place that shows it carries the physical-capability thought-experiment note ([docs/SPECIES.md §9](docs/SPECIES.md#9-content-rules)).
 - Use words such as 학살, 도륙, 피, 잔혹, massacre, gore or "kill count" in UI, titles, alt text or share text.
 - Link to or embed real animal-fight media, or promote products made from endangered species.

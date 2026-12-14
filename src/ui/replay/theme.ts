@@ -21,18 +21,18 @@ export const REPLAY_TOKENS = {
 export type BaseColor = keyof typeof REPLAY_TOKENS;
 export type BaseColors = Record<BaseColor, string>;
 
-/** Light-theme values, used when a token is missing (and by tests). */
+/** Arena-theme values, used when a token is missing (and by tests). */
 export const FALLBACK_COLORS: BaseColors = {
-  surface: '#ffffff',
-  fg: '#1b1b1a',
-  muted: '#5f5e5a',
-  arena: '#f3f2ee',
-  grid: '#e4e3de',
-  border: '#b9b8b2',
-  heavy: '#0072b2',
-  pack: '#d55e00',
-  out: '#767676',
-  dead: '#8d8c87',
+  surface: '#171b28',
+  fg: '#f2f3f7',
+  muted: '#b7bccb',
+  arena: '#141a2a',
+  grid: '#1e2539',
+  border: '#3a4157',
+  heavy: '#5b8bff',
+  pack: '#ff8a45',
+  out: '#9a9fb0',
+  dead: '#8c92a6',
 };
 
 /** Opacity of each pre-blended paint (over the arena). */

@@ -1,88 +1,49 @@
 :root {
-  color-scheme: light;
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --surface-2: #f1f0ec;
-  --fg: #1b1b1a;
-  --muted: #5f5e5a;
-  --grid: #e3e2de;
-  --border: #d9d8d2;
-  --accent: #2a78d6;
-  --accent-hover: #256abf;
-  --accent-fg: #ffffff;
+  color-scheme: dark;
+  --bg: #0d0f16;
+  --surface: #171b28;
+  --surface-2: #20263a;
+  --fg: #f2f3f7;
+  --muted: #b7bccb;
+  --grid: #262c40;
+  --border: #2c3349;
+  --accent: #5b8bff;
+  --accent-hover: #9fb6ff;
+  --accent-fg: #0d0f16;
   --accent-text: var(--accent-hover);
-  --accent-fill: #256abf;
-  --accent-fill-hover: #1d5aa6;
-  --accent-fill-fg: #ffffff;
-  --control-border: #85847f;
-  --focus: #2a78d6;
-  --c-heavy: #2a78d6;
-  --c-pack: #eb6834;
-  --c-draw: #8d8c87;
-  --c-neutral: #6250d6;
-  --c-latched: #1baf7a;
-  --c-hp-low: #e34948;
-  --replay-arena: #f3f2ee;
-  --replay-grid: #e4e3de;
-  --replay-border: #b9b8b2;
-  --replay-heavy: #0072b2;
-  --replay-pack: #d55e00;
-  --replay-out: #767676;
-  --replay-dead: #8d8c87;
-  --error-fg: #b42318;
-  --error-bg: #fdecea;
-  --warn-fg: #6b4300;
-  --warn-bg: #fff3dc;
-  --warn-border: #f0c36a;
-  --danger-bg: #fdecea;
-  --danger-border: #f1a9a0;
+  --accent-fill: #f2f3f7;
+  --accent-fill-hover: #ffffff;
+  --accent-fill-fg: #0d0f16;
+  --control-border: #6b7391;
+  --focus: #9fb6ff;
+  --c-heavy: #2f6bff;
+  --c-pack: #ff6a1a;
+  --c-draw: #8c92a6;
+  --c-neutral: #9085e9;
+  --c-latched: #199e70;
+  --c-hp-low: #e66767;
+  --replay-arena: #141a2a;
+  --replay-grid: #1e2539;
+  --replay-border: #3a4157;
+  --replay-heavy: #5b8bff;
+  --replay-pack: #ff8a45;
+  --replay-out: #9a9fb0;
+  --replay-dead: #8c92a6;
+  --error-fg: #ff9b8f;
+  --error-bg: #3a1d1a;
+  --warn-fg: #ffd58a;
+  --warn-bg: #33270f;
+  --warn-border: #7a5a1c;
+  --danger-bg: #3a1d1a;
+  --danger-border: #7d3a33;
   --radius: 12px;
   --radius-small: 8px;
   --pad: 20px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.04);
+  --shadow: none;
   --font-sans:
     'Pretendard Variable', Pretendard, 'Pretendard Fallback', -apple-system, BlinkMacSystemFont,
     system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR',
     'Malgun Gothic', sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #141413;
-    --surface: #1d1d1c;
-    --surface-2: #272725;
-    --fg: #f0efec;
-    --muted: #a9a8a1;
-    --grid: #353532;
-    --border: #3b3b38;
-    --accent: #3987e5;
-    --accent-hover: #5598e7;
-    --accent-fg: #ffffff;
-    --control-border: #77766f;
-    --focus: #6da7ec;
-    --c-heavy: #3987e5;
-    --c-pack: #d95926;
-    --c-draw: #8d8c87;
-    --c-neutral: #9085e9;
-    --c-latched: #199e70;
-    --c-hp-low: #e66767;
-    --replay-arena: #252523;
-    --replay-grid: #30302d;
-    --replay-border: #4a4a46;
-    --replay-heavy: #3987e5;
-    --replay-pack: #e69f00;
-    --replay-out: #9a9993;
-    --replay-dead: #8d8c87;
-    --error-fg: #ff9b8f;
-    --error-bg: #3a1d1a;
-    --warn-fg: #ffd58a;
-    --warn-bg: #33270f;
-    --warn-border: #7a5a1c;
-    --danger-bg: #3a1d1a;
-    --danger-border: #7d3a33;
-    --shadow: none;
-  }
 }
 
 *,

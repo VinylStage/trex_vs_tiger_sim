@@ -9,7 +9,7 @@
 > - 사용 방법 페이지(`/guide/`)에는 간단 모드 설명과 고급 설정 설명서(`#advanced`와 하위 절)가 있습니다. 앱의 고급 설정 화면과 간단 모드 투어가 이 절로 연결되므로 앵커 id를 바꾸면 안 됩니다(테스트가 확인, #158).
 > - 로비에는 정적 소개 · FAQ가 있고, 모든 페이지에 같은 정적 푸터(면책 문구, 소개 · 개인정보처리방침 · 라이선스 · GitHub · 블로그 · Linktree, 버전)가 있습니다. 문구는 `src/i18n/ko.ts` · `src/i18n/en.ts`와 글자 하나까지 같아야 하며 테스트가 확인합니다.
 > - 페이지는 손으로 쓴 HTML입니다(`<page>/index.html`, `en/<page>/index.html`). Vite가 저장소 안의 모든 `index.html`을 자동으로 찾아 빌드하므로, 새 페이지는 설정 변경 없이 폴더와 `index.html`만 추가하면 됩니다.
-> - 공통 스타일은 `src/pages/site.css`(앱과 같은 색 토큰, 다크 모드, 인쇄용), 공통 스크립트는 `src/pages/site.ts`(현재 메뉴 표시, 언어 링크 유지, 푸터 버전 표시)입니다. 로비는 `src/pages/lobby.css`를 더 씁니다. 인라인 스타일은 쓰지 않고, 인라인 스크립트는 로비의 링크 전달 스크립트 하나뿐입니다(CSP 해시).
+> - 공통 스타일은 `src/pages/site.css`(앱과 같은 색 토큰, 어두운 아레나 테마 하나, 인쇄용), 공통 스크립트는 `src/pages/site.ts`(현재 메뉴 표시, 언어 링크 유지, 푸터 버전 표시)입니다. 로비는 `src/pages/lobby.css`를 더 씁니다. 인라인 스타일은 쓰지 않고, 인라인 스크립트는 로비의 링크 전달 스크립트 하나뿐입니다(CSP 해시).
 > - 글꼴은 앱과 같은 자체 호스팅 Pretendard입니다. `site.ts`가 앱과 같은 `@font-face` 스타일시트를 불러오므로 빌드 결과에서 앱과 페이지가 파일 하나를 함께 씁니다. 웹 글꼴이 오기 전에는 Pretendard와 글자 폭·줄 높이를 맞춘 대체 글꼴(`Pretendard Fallback`)로 그려서, 글꼴이 바뀔 때 레이아웃이 거의 움직이지 않습니다.
 > - 접근성: 본문 크기 글자는 양쪽 테마에서 명도 대비 4.5:1 이상([색 대비](#colour-contrast)), 가로로 스크롤되는 표는 키보드로 초점을 옮겨 스크롤할 수 있습니다.
 > - 상단 헤더(로고, 사이트 이름, 메뉴, 언어 링크)는 페이지마다 손으로 쓰지 않습니다. 원본에는 `<!-- site-header -->` 한 줄만 두고, 빌드(개발 서버 포함)가 `src/pages/site-header.ts`의 `renderSiteHeader(lang, page)`로 채웁니다. 로고는 모든 페이지와 앱이 같은 `SITE_LOGO`(`/header-logo.svg`)를 씁니다([사이트 헤더](#site-header)).
@@ -80,7 +80,7 @@ The registry is `CONTENT_PAGES` in `src/pages/routes.ts`. The header navigation 
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `<page>/index.html`, `en/<page>/index.html` | The pages: complete, crawlable HTML with their own title, description, icons and manifest link, the `<!-- site-header -->` placeholder (filled by the build), `<main>` article and footer. The build adds the SEO head ([SEO.md](SEO.md))                                                                          |
 | `404.html`, `en/404.html`                   | Not-found pages (noindex): site nav, links to the main pages and the other language, shared footer                                                                                                                                                                                                                 |
-| `src/pages/site.css`                        | Shared stylesheet. Its `:root` tokens mirror `src/ui/styles.css` (light and dark); responsive; print rules. Imports `src/ui/site-nav.css`                                                                                                                                                                          |
+| `src/pages/site.css`                        | Shared stylesheet. Its `:root` tokens mirror `src/ui/styles.css` (one dark arena theme since #301); responsive; print rules. Imports `src/ui/site-nav.css`                                                                                                                                                         |
 | `src/pages/site.ts`                         | Imports the self-hosted Pretendard stylesheet (see [Fonts](#fonts)). Otherwise progressive enhancement only: `aria-current` on the nav, language link keeps the `#hash`, writes `v<version>` into the footer. Stores nothing. Never imports `i18n.ts` at run time (it would pull the dictionaries into every page) |
 | `src/pages/routes.ts`                       | DOM-free page registry and path helpers (`pagePath`, `parsePagePath`, `counterpartPath`, `pageLang`, `notFoundLang`, `switchedAppUrl`, `canonicalUrl`), `SITE_ORIGIN`, owner URLs, `NAV_LABEL_KEYS`, `FOOTER_LINKS`                                                                                                |
 | `src/pages/site-header.ts`                  | The site header in one place ([Site header](#site-header)): `SITE_LOGO`, `siteNavItems()`, `renderSiteHeader()`, `renderAppLogo()`, `expandSiteHeader()`. DOM-free; used by the build, the app and the tests, never by `site.ts`                                                                                   |
@@ -182,7 +182,7 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 <!-- site-header -->
 <main id="main" class="lobby">
   <section class="lobby-hero" id="play">…</section>
-  <!-- glyphs, the only <h1> (app.title), a lead, the big play link to /play/, a note -->
+  <!-- the arena (two side illustrations), the only <h1> (app.title), a lead, the big play link to /play/, a note -->
   <section class="site-intro" id="intro">…</section>
   <!-- answer-first intro -->
   <section class="site-faq" id="faq">…</section>
@@ -192,7 +192,7 @@ The page has `nav.toc`, then `div.page-body` with `#overview` (a table: era, mas
 ```
 
 - **Forwarder first.** The first element after `<meta charset>` is the one inline script of the site. It forwards old links to the play page with `location.replace`, before the browser renders anything, so an old link never flashes the lobby and adds no history entry. Its SHA-256 is the only hash in the CSP's `script-src` ([SHARING.md](SHARING.md#link-routing), [DEPLOYMENT.md](DEPLOYMENT.md#rule--every-response)). Both languages carry the identical script, so one hash covers both. When you edit it, recompute the hash, then update `public/_headers` and `RESULT_HEADERS` in `src/share/result-function.ts`; `tests/pages.test.ts` and `tests/seo.test.ts` name the hash they expect.
-- **Play first, light.** The hero is a few abstract glyphs (blue triangles and orange dots, an `aria-hidden` inline SVG coloured by classes), the `<h1>`, a one-line lead, one big link to the play page (`a.lobby-play`) and a short note. The lobby's sources link only `site.css`, `src/pages/lobby.css` and `site.ts`. Built, that is the page's own `site-<hash>.js` (about 1 KiB) and CSS, plus the chunk shared by every page, `routes-<hash>.js` and `routes-<hash>.css` (the route table and the Pretendard `@font-face` rules), and the font subsets it uses. It never loads the app bundle, the dictionaries or a worker.
+- **Play first, light.** The hero opens with the arena (#301): `div.lobby-arena` (`aria-hidden`) holds the two approved side illustrations, `src/assets/art/trex.svg` (mirrored by CSS so it faces the tiger) and `src/assets/art/tiger.svg`, each an `<img alt="">` that Vite emits as a hashed `/assets/` file (5 KB and 23 KB), the side names (`lobby.sideA`, `lobby.sideB`) and the word between them (`lobby.versus`: 대 / vs, not a VS badge). Then come the `<h1>`, a one-line lead, one big link to the play page (`a.lobby-play`) and a short note. The lobby's sources link only `site.css`, `src/pages/lobby.css` and `site.ts`. Built, that is the page's own `site-<hash>.js` (about 1 KiB) and CSS, plus the chunk shared by every page, `routes-<hash>.js` and `routes-<hash>.css` (the route table and the Pretendard `@font-face` rules), and the font subsets it uses. It never loads the app bundle, the dictionaries or a worker.
 - **Crawlable text kept.** The intro and FAQ that `/` had before #142 are kept word for word, inside `<main>`, with one exception: the FAQ answer that pointed at "the simulator above" now says to open the simulator. They count toward AdSense gate G1 and feed `FAQPage` and `llms-full.txt`. The intro says what the simulator is, how it works in four steps and what you learn, and links the Learn pages: the guide, the model's preliminary results (`/model/#results`) and the parameters. It also links the tour on the play page (`/play/?tour=1`). It states no simulation result numbers; the only number (22 parameters) is pinned to `PARAMS.length` by a test.
 - **Bound to message keys.** Every text in the hero, intro, FAQ and footer has `data-i18n="<key>"` and repeats `DICTIONARIES[lang][key]` exactly (`lobby.*`, `intro.*`, `faq.*`). The tests compare the ordered key list of the two languages, so ko and en stay in parity. Nothing translates the lobby in place: its language link opens the other lobby.
 
@@ -269,32 +269,32 @@ All links are in the static HTML; nothing a crawler needs is generated at run ti
 
 ## Colour contrast
 
-All page text is normal size, so WCAG 2.x AA needs a contrast ratio of at least **4.5:1**. The app's `--accent` (`#2a78d6` light, `#3987e5` dark) does not reach that as a text colour on the page background (4.09:1) or under white text (4.42:1 light, 3.64:1 dark). Both stylesheets therefore define these colour roles in their `:root` blocks (`src/ui/styles.css` is the source, `site.css` mirrors it), so the simulator and the pages use the same blue for links and filled buttons:
+All page text is normal size, so WCAG 2.x AA needs a contrast ratio of at least **4.5:1**. Since #301 the site has one dark "arena" theme and no light theme: `color-scheme: dark`, one `theme-color` (`#0d0f16`). Both stylesheets define these colour roles in their `:root` blocks (`src/ui/styles.css` is the source, `site.css` mirrors it), so the simulator and the pages use the same colours for links and filled buttons:
 
-| Role                  | Value                                        | Used for                                             |
-| --------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| `--accent-text`       | `var(--accent-hover)`: `#256abf` / `#5598e7` | Links, eyebrow, parameter chips, TOC hover           |
-| `--accent-fill`       | `#256abf` (both themes)                      | Background of the button, skip link and step numbers |
-| `--accent-fill-hover` | `#1d5aa6` (both themes)                      | Button hover                                         |
-| `--accent-fill-fg`    | `#ffffff`                                    | Text on the filled controls                          |
-| `--control-border`    | `#85847f` / `#77766f`                        | Outline of inputs and selects (≥ 3:1, WCAG 1.4.11)   |
+| Role                  | Value                            | Used for                                             |
+| --------------------- | -------------------------------- | ---------------------------------------------------- |
+| `--accent-text`       | `var(--accent-hover)`: `#9fb6ff` | Links, eyebrow, parameter chips, TOC hover           |
+| `--accent-fill`       | `#f2f3f7`                        | Background of the button, skip link and step numbers |
+| `--accent-fill-hover` | `#ffffff`                        | Button hover                                         |
+| `--accent-fill-fg`    | `#0d0f16`                        | Text on the filled controls                          |
+| `--control-border`    | `#6b7391`                        | Outline of inputs and selects (≥ 3:1, WCAG 1.4.11)   |
 
-Links inside `.warning` boxes use `--warn-fg` (underlined, thicker underline on hover). Link hover switches to `--fg`. `--accent` itself is kept for non-text decoration (formula border, current-nav underline, focus ring via `--focus`).
+Links inside `.warning` boxes use `--warn-fg` (underlined, thicker underline on hover). Link hover switches to `--fg`. `--accent` (`#5b8bff`) is kept for non-text decoration (formula border, current-nav underline); the focus ring uses `--focus`.
 
-Checked pairs (light / dark), computed with the WCAG 2.x formula:
+Checked pairs, computed with the WCAG 2.x formula:
 
-| Text on background                          | Where                                       | Light   | Dark    |
-| ------------------------------------------- | ------------------------------------------- | ------- | ------- |
-| `--fg` on `--bg`                            | Body text                                   | 15.95:1 | 16.03:1 |
-| `--muted` on `--surface-2`                  | Tags (lowest muted pair)                    | 5.69:1  | 6.27:1  |
-| `--accent-text` on `--bg`                   | Links, eyebrow                              | 4.99:1  | 6.17:1  |
-| `--accent-text` on `--surface`              | Links in cards and notes, parameter chips   | 5.39:1  | 5.65:1  |
-| `--accent-text` on `--surface-2`            | Code inside links                           | 4.73:1  | 5.01:1  |
-| `--accent-fill-fg` on `--accent-fill`       | Button, skip link, step numbers             | 5.39:1  | 5.39:1  |
-| `--accent-fill-fg` on `--accent-fill-hover` | Button hover                                | 6.85:1  | 6.85:1  |
-| `--warn-fg` on `--warn-bg`                  | Warning text and its links, speculative tag | 7.87:1  | 10.53:1 |
+| Text on background                          | Where                                       | Ratio   |
+| ------------------------------------------- | ------------------------------------------- | ------- |
+| `--fg` on `--bg`                            | Body text                                   | 17.26:1 |
+| `--muted` on `--surface-2`                  | Tags (lowest muted pair)                    | 7.91:1  |
+| `--accent-text` on `--bg`                   | Links, eyebrow                              | 9.67:1  |
+| `--accent-text` on `--surface`              | Links in cards and notes, parameter chips   | 8.67:1  |
+| `--accent-text` on `--surface-2`            | Code inside links                           | 7.58:1  |
+| `--accent-fill-fg` on `--accent-fill`       | Button, skip link, step numbers             | 17.26:1 |
+| `--accent-fill-fg` on `--accent-fill-hover` | Button hover                                | 19.14:1 |
+| `--warn-fg` on `--warn-bg`                  | Warning text and its links, speculative tag | 10.53:1 |
 
-`tests/pages.test.ts` resolves these pairs from `site.css` (light and dark tokens plus the `html { }` roles) and fails below 4.5:1, so a token change in the app that breaks contrast on the pages is caught. When you add a rule that puts text on a new background, add the pair to `PAIRS` in that test.
+`tests/pages.test.ts` resolves these pairs from `site.css` (its `:root` tokens plus the `html { }` roles) and fails below 4.5:1, so a token change in the app that breaks contrast on the pages is caught. When you add a rule that puts text on a new background, add the pair to `PAIRS` in that test.
 
 ## Fonts
 
@@ -335,7 +335,7 @@ No ad code is included yet. The pages were written with an AdSense review in min
 - any page lacks a title, description, theme-colour, viewport, favicon, apple-touch-icon, manifest link, the shared CSS/JS, one `h1`, `main#main`, footer, or about 2,500 characters of text, or hand-writes a canonical, hreflang, `og:*` or `twitter:*` tag (those are generated); a title is longer than 60 or a description longer than 165 characters; titles or descriptions repeat (across all pages including `/` and `/en/`); ids repeat;
 - a content page lacks the visible breadcrumb (`breadcrumbTrail(page)`: app short title → for learn pages 배우기 / Learn → its nav label, `aria-label` = `breadcrumb.label`) that its BreadcrumbList JSON-LD describes;
 - the learn hub misses a page under it, the Advanced manual, a FAQ or the patch notes, or a listed page has no description; a play-page link carries a fragment that is not a Simple link Simple can show;
-- a lobby's `<title>` differs from `app.documentTitle`, its inline forwarder is not its first script or its hash is not in the CSP, it loads anything but `site.css`, `lobby.css` and `site.ts`, it has not exactly one `<h1>` (`app.title`) in the hero, the hero's play link does not go to the play page of its language, its glyph SVG holds anything but abstract shapes, a text node in the hero, intro, FAQ or footer is not bound to a message key, its ordered `data-i18n*` key list differs from the other language's lobby, a `lobby.*`/`intro.*`/`faq.*` message is missing or repeated, the intro or FAQ is outside `<main>`, the intro has fewer than 3 or more than 4 steps, fewer than 3 or more than 5 FAQ items, or its links differ from guide · model#results · parameters · play-page tour of its language;
+- a lobby's `<title>` differs from `app.documentTitle`, its inline forwarder is not its first script or its hash is not in the CSP, it loads anything but `site.css`, `lobby.css` and `site.ts`, it has not exactly one `<h1>` (`app.title`) in the hero, the hero's play link does not go to the play page of its language, its hero shows any image but the two side illustrations (each `alt=""`, inside the `aria-hidden` arena) or any inline SVG, a text node in the hero, intro, FAQ or footer is not bound to a message key, its ordered `data-i18n*` key list differs from the other language's lobby, a `lobby.*`/`intro.*`/`faq.*` message is missing or repeated, the intro or FAQ is outside `<main>`, the intro has fewer than 3 or more than 4 steps, fewer than 3 or more than 5 FAQ items, or its links differ from guide · model#results · parameters · play-page tour of its language;
 - a play page is not `noindex, follow`, its `<title>` differs from `play.documentTitle`, its `#app` holds anything but the static header, it has not exactly one `<h1>` (`app.title`), its language link does not open the other play page, or its static text is unbound or its key list differs from the other language's play page;
 - on any page, a `data-i18n` (`-aria`, `-title`) text differs from the dictionary, the footer links differ from `footerItems(lang)` (href, label, rel), the version link does not point at the releases, the header brand differs from `app.shortTitle`, or the footer still claims "no tracking";
 - the license pages' MIT text differs from `LICENSE`, or the OFL text from `src/assets/fonts/pretendard/LICENSE.txt`; `package.json` gains runtime `dependencies`;

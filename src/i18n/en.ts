@@ -375,6 +375,9 @@ export const en: Dictionary = {
   'footer.local': 'Simulations run in your browser.',
   'footer.copyright': '© 2026 VinylStage · Open source under the MIT License',
 
+  'lobby.sideA': 'T. rex',
+  'lobby.versus': 'vs',
+  'lobby.sideB': 'Tiger',
   'lobby.lead':
     'Pick the species and how many of each, press Run, and your browser plays the battle hundreds of times to show win chances and a replay.',
   'lobby.play': 'Start the simulator',
