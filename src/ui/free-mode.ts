@@ -338,6 +338,7 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     ),
     compareSlot,
     simple.breakdown,
+    simple.actions,
     cardsSlot,
     detailsEl,
     resultShare.el,
@@ -765,10 +766,14 @@ export function createFreeMode(opts: FreeModeOptions): FreeMode {
     if (isSimple) liveMode?.close();
     resultsPanel.classList.toggle('is-simple', isSimple);
     detailsEl.hidden = !isSimple;
-    if (isSimple) detailsEl.append(basisEl, cardsEl);
-    else {
+    if (isSimple) {
+      detailsEl.append(basisEl, cardsEl);
+      // Share sits in the Simple actions row, next to "run again" (#346, audit F-21).
+      simple.shareSlot.append(resultShare.el);
+    } else {
       cardsSlot.append(cardsEl);
       caveatEl.after(basisEl);
+      detailsEl.after(resultShare.el);
     }
     switchSlot.replaceChildren(opts.modeSwitch());
     buildView();

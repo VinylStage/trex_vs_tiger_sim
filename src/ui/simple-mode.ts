@@ -15,6 +15,7 @@ import {
   SIMPLE_PRESETS_SHOWN,
   simpleRunConfig,
 } from './simple-model';
+import { nextMatches, type NextMatch } from './next-match';
 import { speciesIconEl } from './species-icons';
 import { formatShare } from './verdict';
 import './simple-mode.css';
@@ -38,8 +39,14 @@ export interface SimpleView {
   form: HTMLElement;
   /** Win share bar, shown above the verdict sentence. */
   bar: HTMLElement;
-  /** Still standing / fled / incapacitated per side and the "run again" button. */
+  /** Still standing / fled / incapacitated per side and how the runs ended. */
   breakdown: HTMLElement;
+  /**
+   * The result actions in one row (#346, audit F-21): "run again", the share box the free mode
+   * puts into `shareSlot`, and the next-match suggestions (F-25).
+   */
+  actions: HTMLElement;
+  shareSlot: HTMLElement;
   /** Rebuild the form from the config, keeping focus on the control named `focusKey`. */
   render(c: FreeConfig, focusKey?: string): void;
   /** Show or hide the head and the form together. */
@@ -347,13 +354,53 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     }
   }
 
-  const againBtn = h('button', { class: 'btn btn-small', attrs: { type: 'button' } });
+  const againBtn = h('button', { class: 'btn btn-small simple-value', attrs: { type: 'button' } });
   againBtn.addEventListener('click', () => opts.run());
+  const shareSlot = h('div', { class: 'simple-share-slot' });
+  const nextSummary = h('summary', {});
+  const nextList = h('ul', { class: 'simple-next-list' });
+  const next = h('details', { class: 'simple-next simple-value' }, nextSummary, nextList);
+  const actions = h('div', { class: 'result-actions' }, againBtn, shareSlot, next);
+  actions.hidden = true;
+
+  /** One step away from the match-up just run (#346): each button sets it and runs it. */
+  function renderNext(c: FreeConfig, agg: FreeAggregate | null): void {
+    nextSummary.textContent = t('simple.next');
+    const team = (m: FreeConfig, i: FreeSideIndex): string =>
+      teamLabel(m.sides[i].species, m.sides[i].count);
+    const label = (m: NextMatch): string =>
+      m.kind === 'swap'
+        ? t('simple.next.swap')
+        : m.kind === 'double'
+          ? t('simple.next.double', { side: t(sideKey(m.side ?? 1)) })
+          : t('simple.next.similar', { name: speciesName(m.config.sides[1].species) });
+    nextList.replaceChildren(
+      ...(agg ? nextMatches(c, agg.aWins, agg.bWins) : []).map((m) => {
+        const btn = h(
+          'button',
+          { class: 'simple-next-btn', attrs: { type: 'button' } },
+          h('span', { class: 'simple-next-label', text: label(m) }),
+          h('span', {
+            class: 'simple-next-teams',
+            text: `${team(m.config, 0)} ${t('simple.vs')} ${team(m.config, 1)}`,
+          }),
+        );
+        btn.addEventListener('click', () => {
+          next.open = false;
+          opts.update(m.config, 'run');
+          opts.run();
+        });
+        return h('li', {}, btn);
+      }),
+    );
+    next.hidden = agg !== null && nextList.childElementCount === 0;
+  }
 
   function renderResult(res: { config: FreeConfig; agg: FreeAggregate } | null): void {
     if (!res) {
       bar.hidden = true;
       breakdown.hidden = true;
+      actions.hidden = true;
       bar.replaceChildren();
       breakdown.replaceChildren();
       return;
@@ -462,6 +509,8 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     };
     againBtn.textContent = t('simple.again');
     againBtn.disabled = agg === null;
+    actions.hidden = false;
+    renderNext(c, agg);
     breakdown.replaceChildren(
       h('p', { class: 'simple-breakdown-title', text: t('simple.breakdown') }),
       h('div', { class: 'simple-breakdown-sides' }, ...SIDES.map(rows)),
@@ -481,7 +530,6 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
       ...(agg && endsMostlyInRout(agg.endReasons)
         ? [h('p', { class: 'simple-end-why', text: t('simple.routWhy') })]
         : []),
-      h('div', { class: 'simple-again simple-value' }, againBtn),
     );
   }
 
@@ -490,6 +538,8 @@ export function createSimpleView(opts: SimpleViewOptions): SimpleView {
     form,
     bar,
     breakdown,
+    actions,
+    shareSlot,
     render,
     setHidden: (hidden) => {
       head.hidden = hidden;

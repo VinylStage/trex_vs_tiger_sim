@@ -746,6 +746,10 @@ export const en: Dictionary = {
   'simple.out': 'Incapacitated',
   'simple.part': '{mean} ({pct} of {n}{counter})',
   'simple.again': 'Run again (new seed)',
+  'simple.next': 'Next match',
+  'simple.next.swap': 'Swap sides',
+  'simple.next.double': 'Double {side}',
+  'simple.next.similar': 'Similar weight: {name}',
   'simple.details': 'Details',
   // Variable cards (#173, docs/design/RENEWAL-1.0.md §4.3 and Appendix B; src/sim/free/cards.ts)
   'card.whatIf': 'what-if',

@@ -740,6 +740,10 @@ export const ko = {
   'simple.out': '전투 불능',
   'simple.part': '{mean} ({n}{counter} 중 {pct})',
   'simple.again': '다시 (새 판)',
+  'simple.next': '다음 대결',
+  'simple.next.swap': '진영 바꾸기',
+  'simple.next.double': '{side} 두 배로',
+  'simple.next.similar': '비슷한 몸무게로: {name}',
   'simple.details': '자세히',
   // Variable cards (#173, docs/design/RENEWAL-1.0.md §4.3 and Appendix B; src/sim/free/cards.ts)
   'card.whatIf': '만약에',
