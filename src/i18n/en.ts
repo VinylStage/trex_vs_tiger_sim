@@ -15,6 +15,8 @@ export const en: Dictionary = {
   'share.copied': 'Link copied.',
   'share.failed': 'Could not copy. Copy the URL from the address bar instead.',
 
+  'skip.main': 'Skip to content',
+  'app.tools': 'Simulator tools',
   'nav.label': 'Site',
   'breadcrumb.label': 'Breadcrumb',
   'nav.simulator': 'Play',
@@ -27,6 +29,7 @@ export const en: Dictionary = {
   'nav.privacy': 'Privacy',
   'nav.license': 'License',
   'nav.species': 'Species',
+  'nav.cup': 'Animal Cup',
   'version.badgeTitle': 'Version info and update check',
   'version.status.checking': 'Checking',
   'version.status.latest': 'Latest',
@@ -760,7 +763,6 @@ export const en: Dictionary = {
   'whatIf.line': '{side} win share {before} → {after} ({delta} pp)',
   'whatIf.swing': 'Card swing',
   'live.open': 'Live battle',
-  'cup.open': 'Animal Cup',
   'live.title': 'Live battle',
   'live.intro':
     'Shows one battle of these settings from start to end. At a close moment it stops, and you can pick one variable card. Cards are game variables (assumptions).',

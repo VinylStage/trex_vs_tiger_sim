@@ -36,7 +36,7 @@ There are two tours (#158): the **Simple-mode tour** (`SIMPLE_TOUR_STEPS`, [belo
 | First-visit offer   | Simple tour, in place | Classic tour where the page is (as before #158)              |
 | Deep link `?tour=1` | Simple tour, in place | Classic tour where the page is (as before #158)              |
 
-- **Header button**: **튜토리얼** / **Tutorial**, next to the language switch. Always available.
+- **Header button**: **튜토리얼** / **Tutorial**, in the app's tools next to the site nav (#340). Always available.
 - **First-visit offer**: a small banner under the header with **Start the tour** and **No thanks**, shown only until the visitor decides; see [below](#first-visit-offer-and-storage). A cold `/play/` opens Simple mode, so its offer starts the Simple tour.
 - **Deep link**: opens a tour right after the page loads (`/play/?tour=1`, `/en/play/?tour=1`); see [Deep link](#deep-link). A `?tour` link without a fragment, or with a classic or free fragment, opens Advanced (link routing, [SHARING.md](SHARING.md#link-routing)) and so the classic tour, exactly as on `main` before #158. Only a link Simple mode wrote (`ui: "simple"`, #154) plus `?tour` opens Simple, and now gets the Simple tour instead of classic steps over Simple mode.
 - **Intro link**: **1분 튜토리얼 시작** in the lobby's static intro goes to the deep link, so it opens the classic tour.

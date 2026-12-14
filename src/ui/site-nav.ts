@@ -1,5 +1,11 @@
 import { FOOTER_LINKS, NAV_LABEL_KEYS, footerHref, pagePath, type PageId } from '../pages/routes';
-import { navGroupsOf, navItems, type SiteNavItem } from '../pages/site-shell';
+import {
+  navCurrent,
+  navGroupsOf,
+  navItems,
+  type NavSection,
+  type SiteNavItem,
+} from '../pages/site-shell';
 import { h } from './dom';
 import { words, type Lang } from './i18n';
 import './site-nav.css';
@@ -8,30 +14,40 @@ import './site-nav.css';
 export { NAV_LABEL_KEYS };
 export type { SiteNavItem };
 
-/** Links of the shared site navigation in `lang` (loaded), `current` marked (null: none). */
-export function siteNavItems(lang: Lang, current: PageId | null = 'simulator'): SiteNavItem[] {
-  return navItems(lang, current, words(lang));
+/** Links of the shared site navigation in `lang` (loaded), `current` and `section` marked. */
+export function siteNavItems(
+  lang: Lang,
+  current: PageId | null = 'simulator',
+  section: NavSection | null = null,
+): SiteNavItem[] {
+  return navItems(lang, current, words(lang), section);
 }
 
 /**
- * `<nav>` linking the simulator and the content pages for `lang`, with `current` marked
- * `aria-current="page"` (null marks none: the play page is not a nav item). Labels and hrefs depend on the language, so build a new nav (and
+ * `<nav>` linking the simulator, the Animal Cup and the content pages for `lang`, with `current`
+ * marked `aria-current="page"` (null marks none: the play page is not a nav item) and `section`
+ * marked `aria-current="true"` (the play page marks `play`, or `cup` while the cup is open). Labels and hrefs depend on the language, so build a new nav (and
  * replace the old one) when the language changes. Markup matches the static pages: one
  * `li.site-nav-group[data-group]` per group holding its head link (`a.site-nav-link.site-nav-head`)
  * and a `ul.site-nav-sub` of its children (`a.site-nav-link`), every link with `data-page`.
  */
-export function createSiteNav(lang: Lang, current: PageId | null = 'simulator'): HTMLElement {
+export function createSiteNav(
+  lang: Lang,
+  current: PageId | null = 'simulator',
+  section: NavSection | null = null,
+): HTMLElement {
   const link = (item: SiteNavItem): HTMLElement => {
     const a = h('a', {
       class: item.head ? 'site-nav-link site-nav-head' : 'site-nav-link',
       text: item.label,
       attrs: { href: item.href, 'data-page': item.page },
     });
-    if (item.current) a.setAttribute('aria-current', 'page');
+    const cur = navCurrent(item);
+    if (cur) a.setAttribute('aria-current', cur);
     return a;
   };
   const list = h('ul', { class: 'site-nav-list' });
-  for (const [head, children] of navGroupsOf(siteNavItems(lang, current))) {
+  for (const [head, children] of navGroupsOf(siteNavItems(lang, current, section))) {
     const group = h(
       'li',
       { class: 'site-nav-group', attrs: { 'data-group': head.group } },

@@ -20,9 +20,10 @@ import { counterpartPath, parsePagePath } from './routes';
 dropLegacyStorage();
 
 const here = parsePagePath(location.pathname);
+// Only the page mark moves; a section mark (`aria-current="true"` on result pages, #340) stays.
 for (const a of document.querySelectorAll<HTMLAnchorElement>('.site-nav a[data-page]')) {
   if (here && a.dataset['page'] === here.page) a.setAttribute('aria-current', 'page');
-  else a.removeAttribute('aria-current');
+  else if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current');
 }
 
 const langLink = document.querySelector<HTMLAnchorElement>('a[data-lang-switch]');

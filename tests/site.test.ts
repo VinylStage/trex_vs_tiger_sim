@@ -41,6 +41,7 @@ import {
   renderSiteHeader,
 } from '../src/pages/site-header';
 import { findHtmlEntries, siteHeader } from '../vite.pages';
+import { NAV_CUP, cupNavHref } from '../src/pages/site-shell';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -148,8 +149,15 @@ describe('site navigation', () => {
   it('links the simulator and every nav page in each language', () => {
     for (const lang of LANGS) {
       const items = siteNavItems(lang, 'model');
-      expect(items.map((i) => i.page)).toEqual(NAV_PAGES);
+      // The Animal Cup follows the play group (#340, audit F-13).
+      expect(items.map((i) => i.page)).toEqual(['simulator', NAV_CUP, ...NAV_PAGES.slice(1)]);
       for (const item of items) {
+        if (item.page === NAV_CUP) {
+          expect(item.href).toBe(cupNavHref(lang));
+          expect(item.label).toBe(DICTIONARIES[lang]['nav.cup']);
+          expect(item.current).toBe(false);
+          continue;
+        }
         expect(item.href).toBe(pagePath(item.page, lang));
         expect(item.label).toBe(DICTIONARIES[lang][NAV_LABEL_KEYS[item.page]]);
         expect(item.current).toBe(item.page === 'model');
@@ -183,9 +191,10 @@ describe('site navigation groups (RENEWAL §3.1)', () => {
 
   it('marks each group head and gives every item its group', () => {
     const items = siteNavItems('ko', 'species');
-    expect(items.filter((i) => i.head).map((i) => i.page)).toEqual(['simulator', 'learn']);
+    expect(items.filter((i) => i.head).map((i) => i.page)).toEqual(['simulator', NAV_CUP, 'learn']);
     expect(items.map((i) => i.group)).toEqual([
       'play',
+      NAV_CUP,
       'learn',
       'learn',
       'learn',
@@ -204,8 +213,23 @@ describe('site navigation groups (RENEWAL §3.1)', () => {
     );
     expect(html).toContain('<ul class="site-nav-sub" aria-label="Learn">');
     const order = [...html.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(NAV_PAGES);
+    expect(order).toEqual(['simulator', NAV_CUP, ...NAV_PAGES.slice(1)]);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toContain(
+      `<a class="site-nav-link site-nav-head" href="/en/play/#cup=play" data-page="${NAV_CUP}">Animal Cup</a>`,
+    );
+  });
+
+  it('marks the section of a page outside the nav (#340)', () => {
+    const play = siteNavItems('ko', null, 'play');
+    expect(play.filter((i) => i.section).map((i) => i.page)).toEqual(['simulator']);
+    expect(play.some((i) => i.current)).toBe(false);
+    const cup = siteNavItems('ko', null, NAV_CUP);
+    expect(cup.filter((i) => i.section).map((i) => i.page)).toEqual([NAV_CUP]);
+    const html = renderSiteHeader('ko', null, 'play');
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(html).toContain('href="/" data-page="simulator" aria-current="true"');
+    expect(html).not.toContain('aria-current="page"');
   });
 
   it('puts the learn hub between home and its children in the breadcrumb trail', () => {

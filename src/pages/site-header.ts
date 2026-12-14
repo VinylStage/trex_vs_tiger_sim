@@ -11,7 +11,14 @@ import {
   type PageId,
 } from './routes.ts';
 import { renderSiteFooter, SITE_FOOTER_PLACEHOLDER } from './site-footer.ts';
-import { logoAttrs, navGroupsOf, navItems, type SiteNavItem } from './site-shell.ts';
+import {
+  logoAttrs,
+  navCurrent,
+  navGroupsOf,
+  navItems,
+  type NavSection,
+  type SiteNavItem,
+} from './site-shell.ts';
 
 export { logoAttrs, SITE_LOGO, type SiteNavItem } from './site-shell.ts';
 
@@ -31,9 +38,16 @@ export const SITE_HEADER_PLACEHOLDER = '<!-- site-header -->';
 /** Placeholder in the play page's static app header, replaced by {@link renderAppLogo}. */
 export const APP_LOGO_PLACEHOLDER = '<!-- app-logo -->';
 
-/** Links of the shared site navigation in `lang`, `current` marked (null: none, e.g. a 404). */
-export function siteNavItems(lang: Lang, current: PageId | null = 'simulator'): SiteNavItem[] {
-  return navItems(lang, current, DICTIONARIES[lang]);
+/**
+ * Links of the shared site navigation in `lang`, `current` marked (null: none, e.g. a 404), and
+ * `section` for a page that is no nav item (result pages: `play`, #340).
+ */
+export function siteNavItems(
+  lang: Lang,
+  current: PageId | null = 'simulator',
+  section: NavSection | null = null,
+): SiteNavItem[] {
+  return navItems(lang, current, DICTIONARIES[lang], section);
 }
 
 const attrs = (a: Record<string, string>): string =>
@@ -52,7 +66,11 @@ export function renderAppLogo(): string {
  * the same page in the other language (the simulator for a 404). `src/pages/site.ts` later keeps
  * the language link's `#hash` and re-marks `aria-current` from the URL.
  */
-export function renderSiteHeader(lang: Lang, current: PageId | null): string {
+export function renderSiteHeader(
+  lang: Lang,
+  current: PageId | null,
+  section: NavSection | null = null,
+): string {
   const d = DICTIONARIES[lang];
   const other = otherLang(lang);
   const link = (item: SiteNavItem, indent: string): string => {
@@ -61,10 +79,11 @@ export function renderSiteHeader(lang: Lang, current: PageId | null): string {
       href: item.href,
       'data-page': item.page,
     };
-    if (item.current) a['aria-current'] = 'page';
+    const cur = navCurrent(item);
+    if (cur) a['aria-current'] = cur;
     return `${indent}<a ${attrs(a)}>${escapeHtml(item.label)}</a>`;
   };
-  const nav = navGroupsOf(siteNavItems(lang, current))
+  const nav = navGroupsOf(siteNavItems(lang, current, section))
     .map(([head, children]) => {
       const lines = [
         `            <li class="site-nav-group" data-group="${head.group}">`,
@@ -107,6 +126,8 @@ export function renderSiteHeader(lang: Lang, current: PageId | null): string {
 export interface HeaderRoute {
   lang: Lang;
   page: PageId | 'play' | null;
+  /** The nav section a page outside the nav belongs to (result pages: `play`, #340). */
+  section?: NavSection;
 }
 
 /**
@@ -117,8 +138,10 @@ export interface HeaderRoute {
  */
 export function headerRouteOf(path: string): HeaderRoute | null {
   const p = path.split('?')[0] ?? '';
-  const nf = notFoundLang(p) ?? resultPageLang(p);
+  const nf = notFoundLang(p);
   if (nf) return { lang: nf, page: null };
+  const result = resultPageLang(p);
+  if (result) return { lang: result, page: null, section: 'play' };
   if (!/(^|\/)index\.html$|\/$/.test(p)) return null;
   const play = playPageLang(p);
   if (play) return { lang: play, page: 'play' };
@@ -137,7 +160,7 @@ export function expandSiteHeader(html: string, route: HeaderRoute | null, file: 
   const hasFooter = html.includes(SITE_FOOTER_PLACEHOLDER);
   if (!hasHeader && !hasLogo && !hasFooter) return html;
   if (!route) throw new Error(`${file}: header placeholder on a page with no known route`);
-  const { lang, page } = route;
+  const { lang, page, section = null } = route;
   if (hasHeader && page === 'play') {
     throw new Error(`${file}: the play page uses ${APP_LOGO_PLACEHOLDER}, not the site header`);
   }
@@ -145,7 +168,9 @@ export function expandSiteHeader(html: string, route: HeaderRoute | null, file: 
     throw new Error(`${file}: ${APP_LOGO_PLACEHOLDER} belongs in the play page's static head`);
   }
   return html
-    .replace(SITE_HEADER_PLACEHOLDER, () => renderSiteHeader(lang, page === 'play' ? null : page))
+    .replace(SITE_HEADER_PLACEHOLDER, () =>
+      renderSiteHeader(lang, page === 'play' ? null : page, section),
+    )
     .replace(APP_LOGO_PLACEHOLDER, () => renderAppLogo())
     .replace(SITE_FOOTER_PLACEHOLDER, () => renderSiteFooter(lang));
 }
