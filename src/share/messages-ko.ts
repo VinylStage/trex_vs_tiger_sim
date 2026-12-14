@@ -51,7 +51,7 @@ export const shareKo = {
   'result.win': '{name} 승리',
   'result.drawWin': '무승부',
   'result.headline': '{name} {pct}',
-  'result.vsDefault': '기본 대결(T-Rex 10 vs 호랑이 100) 대비 {diff}',
+  'result.vsDefault': '기본 대결(티렉스 10 vs 호랑이 100) 대비 {diff}',
   'result.matchup': '{heavy} {heavyCount} vs {pack} {packCount}',
   'result.runs': '{n}회 시뮬레이션 · 시드 {seed}',
   'result.runsShort': '{n}회',

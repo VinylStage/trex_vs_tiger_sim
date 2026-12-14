@@ -171,7 +171,7 @@ export const FREE_PRESETS: readonly FreePreset[] = [
   },
   {
     id: 'trex-mirror',
-    name: { ko: '티라노 미러전', en: 'T. rex mirror match' },
+    name: { ko: '티렉스 미러전', en: 'T. rex mirror match' },
     a: { sp: 'trex', n: 1 },
     b: { sp: 'trex', n: 1 },
     tags: ['mirror', 'close'],
@@ -182,7 +182,7 @@ export const FREE_PRESETS: readonly FreePreset[] = [
   },
   {
     id: 'trex-squad-tiger-horde',
-    name: { ko: '티라노 부대 vs 호랑이 군단', en: 'T. rex squad vs tiger horde' },
+    name: { ko: '티렉스 부대 vs 호랑이 군단', en: 'T. rex squad vs tiger horde' },
     a: { sp: 'trex', n: 10 },
     b: { sp: 'tiger', n: 100 },
     tags: ['army'],
@@ -193,7 +193,7 @@ export const FREE_PRESETS: readonly FreePreset[] = [
   },
   {
     id: 'trex-erectus-100',
-    name: { ko: '티라노 vs 호모 에렉투스 100', en: 'T. rex vs 100 H. erectus' },
+    name: { ko: '티렉스 vs 호모 에렉투스 100', en: 'T. rex vs 100 H. erectus' },
     a: { sp: 'trex', n: 1 },
     b: { sp: 'homoErectus', n: 100 },
     // 500 runs took 10.7 s to the verdict on the reference machine, over the 10 s response rule
@@ -243,12 +243,12 @@ export const FREE_PRESETS: readonly FreePreset[] = [
   },
   {
     id: 'raptors-trex',
-    name: { ko: '랩터 무리 vs 티라노', en: 'Raptor pack vs T. rex' },
+    name: { ko: '유타랍토르 무리 vs 티렉스', en: 'Raptor pack vs T. rex' },
     a: { sp: 'raptor', n: 12 },
     b: { sp: 'trex', n: 1 },
     tags: ['popular'],
     why: {
-      ko: '두 종은 만난 적이 없습니다(약 7천만 년 차이). 유타랍토르는 가장 큰 랩터였지만 티라노보다 스무 배쯤 가볍습니다. 여러 마리의 화석이 한곳에서 함께 발견되어 무리를 지었다고 보지만, 함께 사냥했는지는 논쟁 중입니다.',
+      ko: '두 종은 만난 적이 없습니다(약 7천만 년 차이). 유타랍토르는 가장 큰 랩터였지만 티렉스보다 스무 배쯤 가볍습니다. 여러 마리의 화석이 한곳에서 함께 발견되어 무리를 지었다고 보지만, 함께 사냥했는지는 논쟁 중입니다.',
       en: 'Never met (about 70 million years apart). Utahraptor was the largest known raptor, yet about twenty times lighter than T. rex. Fossils of several were found together, so it probably lived in groups; whether raptors hunted together is debated.',
     },
   },
@@ -278,23 +278,23 @@ export const FREE_PRESETS: readonly FreePreset[] = [
   },
   {
     id: 'trex-spinosaurus',
-    name: { ko: '티라노 vs 스피노 (육상 대결)', en: 'T. rex vs Spinosaurus (land duel)' },
+    name: { ko: '티렉스 vs 스피노사우루스 (육상 대결)', en: 'T. rex vs Spinosaurus (land duel)' },
     a: { sp: 'trex', n: 1 },
     b: { sp: 'spinosaurus', n: 1 },
     tags: ['popular'],
     why: {
-      ko: '두 종은 만난 적이 없습니다(약 3천만 년 차이, 북아메리카와 북아프리카). 스피노사우루스는 물가에 살았지만, 두 발로 걷고 얕은 물에 서서 물고기를 잡았다는 연구가 있어 땅 위에서 겨룹니다(Sereno 외 2022). 몸무게는 비슷하지만 무는 힘은 티라노가 몇 배 강합니다(Sakamoto 2022).',
+      ko: '두 종은 만난 적이 없습니다(약 3천만 년 차이, 북아메리카와 북아프리카). 스피노사우루스는 물가에 살았지만, 두 발로 걷고 얕은 물에 서서 물고기를 잡았다는 연구가 있어 땅 위에서 겨룹니다(Sereno 외 2022). 몸무게는 비슷하지만 무는 힘은 티렉스가 몇 배 강합니다(Sakamoto 2022).',
       en: 'Never met (about 30 million years apart, in North America and North Africa). Spinosaurus lived by the water, but it walked on two legs and caught fish while wading (Sereno et al. 2022), so they meet on land. Their weights are similar; the T. rex bite was several times stronger (Sakamoto 2022).',
     },
   },
   {
     id: 'trex-triceratops',
-    name: { ko: '티라노 vs 트리케라톱스', en: 'T. rex vs Triceratops' },
+    name: { ko: '티렉스 vs 트리케라톱스', en: 'T. rex vs Triceratops' },
     a: { sp: 'trex', n: 1 },
     b: { sp: 'triceratops', n: 1 },
     tags: ['documented', 'close'],
     why: {
-      ko: '두 종은 약 6,800만~6,600만 년 전 북아메리카 서부에서 함께 살았습니다. 끝이 부러진 트리케라톱스의 눈 위 뿔에 티라노의 이빨 자국이 아문 채 남아 있어, 그 만남 뒤에도 트리케라톱스가 살아남았음을 보여 줍니다(Happ 2008).',
+      ko: '두 종은 약 6,800만~6,600만 년 전 북아메리카 서부에서 함께 살았습니다. 끝이 부러진 트리케라톱스의 눈 위 뿔에 티렉스의 이빨 자국이 아문 채 남아 있어, 그 만남 뒤에도 트리케라톱스가 살아남았음을 보여 줍니다(Happ 2008).',
       en: 'They lived together in western North America about 68–66 million years ago. A Triceratops brow horn with a broken tip carries healed T. rex tooth marks: the horned animal survived the encounter (Happ 2008).',
     },
   },

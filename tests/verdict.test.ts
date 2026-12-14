@@ -107,7 +107,7 @@ describe('headline', () => {
     const a = agg(498, 1, 1);
     initLang('ko');
     expect(headline(leadingOutcome(a))).toBe(
-      '이 모델로 500번 싸워 보니 T-Rex 쪽이 498번 이겼습니다 (> 99%).',
+      '이 모델로 500번 싸워 보니 티렉스 쪽이 498번 이겼습니다 (> 99%).',
     );
     initLang('en');
     expect(headline(leadingOutcome(a))).toBe(
