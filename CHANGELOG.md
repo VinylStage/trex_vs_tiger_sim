@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.35](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.34...trex-vs-tiger-sim-v0.2.35) (2026-12-16)
+
+
+### Features
+
+* **chat:** chat vote tally for multistream sessions ([#406](https://github.com/VinylStage/trex_vs_tiger_sim/issues/406)) ([15fafde](https://github.com/VinylStage/trex_vs_tiger_sim/commit/15fafde33a892d0fd9338da5661ade3d5dd0ced0)), closes [#399](https://github.com/VinylStage/trex_vs_tiger_sim/issues/399)
+* **chat:** Chzzk chat via a token Function and an in-repo socket client ([#408](https://github.com/VinylStage/trex_vs_tiger_sim/issues/408)) ([51ac901](https://github.com/VinylStage/trex_vs_tiger_sim/commit/51ac901a5437930df2561fa55dcdb01953cec3c4)), closes [#401](https://github.com/VinylStage/trex_vs_tiger_sim/issues/401)
+* **chat:** SOOP chat via a token Function and the pinned Chat SDK ([#409](https://github.com/VinylStage/trex_vs_tiger_sim/issues/409)) ([7de39ed](https://github.com/VinylStage/trex_vs_tiger_sim/commit/7de39ed696290d3945670ecb03e9ba56b7b1265e)), closes [#402](https://github.com/VinylStage/trex_vs_tiger_sim/issues/402)
+* **chat:** studio chat panel with multistream vote and overlay counts ([#411](https://github.com/VinylStage/trex_vs_tiger_sim/issues/411)) ([f370215](https://github.com/VinylStage/trex_vs_tiger_sim/commit/f3702154681561c2a9b0cc50f01a34dd22647d41)), closes [#403](https://github.com/VinylStage/trex_vs_tiger_sim/issues/403)
+* **chat:** YouTube Live chat adapter for the studio ([#407](https://github.com/VinylStage/trex_vs_tiger_sim/issues/407)) ([f4aea91](https://github.com/VinylStage/trex_vs_tiger_sim/commit/f4aea91ceb0535f6271308eb7db1e651f8a40630)), closes [#400](https://github.com/VinylStage/trex_vs_tiger_sim/issues/400)
+* **stream:** /studio/ control page ([#389](https://github.com/VinylStage/trex_vs_tiger_sim/issues/389)) ([3e7db1d](https://github.com/VinylStage/trex_vs_tiger_sim/commit/3e7db1d254d9728a2e34c8b3382968b4ad5af056)), closes [#314](https://github.com/VinylStage/trex_vs_tiger_sim/issues/314)
+
+
+### Bug Fixes
+
+* **stream:** keep the streamer pages off production until the OBS test ([#393](https://github.com/VinylStage/trex_vs_tiger_sim/issues/393)) ([0c07ceb](https://github.com/VinylStage/trex_vs_tiger_sim/commit/0c07ceb2e50a3b6a8e22d99370999a24de9717e4)), closes [#391](https://github.com/VinylStage/trex_vs_tiger_sim/issues/391)
+
 ## [0.2.34](https://github.com/VinylStage/trex_vs_tiger_sim/compare/trex-vs-tiger-sim-v0.2.33...trex-vs-tiger-sim-v0.2.34) (2026-12-14)
 
 
