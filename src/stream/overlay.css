@@ -275,6 +275,47 @@ html[data-bg='chroma'] .overlay-canvas .cup-section {
   display: none;
 }
 
+/* The chat vote (#403): one line under the cup, counts and shares only. */
+.overlay-canvas[data-votes='on'] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.overlay-canvas[data-votes='on'] > .cup-section {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.overlay-votes {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 32px;
+  margin: 0;
+  padding: 12px 40px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-bg='transparent'] .overlay-votes,
+html[data-bg='chroma'] .overlay-votes {
+  background: var(--surface);
+}
+
+.overlay-votes-lead {
+  font-weight: 700;
+}
+
+.overlay-votes-state {
+  margin-left: auto;
+  color: var(--muted);
+}
+
 /* Required small print (§3.3): always on, at least 24 px, in the bottom safe margin. */
 .overlay-canvas .cup-disclaimer {
   position: absolute;

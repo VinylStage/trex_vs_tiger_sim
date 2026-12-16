@@ -75,6 +75,19 @@ export interface CommandBody {
   readonly side?: 0 | 1 | 2;
 }
 
+/**
+ * Studio → overlay: the chat vote on the battle at `battleIndex` (#403): the two sides' display
+ * names, their counts, whether it is still open and the time left. Never a viewer's name or
+ * message (ADR-0009 item 1).
+ */
+export interface VotesBody {
+  readonly battleIndex: number;
+  readonly names: readonly [string, string];
+  readonly counts: readonly [number, number];
+  readonly open: boolean;
+  readonly endsInMs?: number;
+}
+
 /** Overlay → studio: the overlay (re)loaded or missed messages, and asks for a snapshot. */
 export type HelloBody = Record<string, never>;
 
@@ -104,7 +117,8 @@ export interface StatusBody {
 
 export type StudioMessage =
   | { readonly type: 'session'; readonly body: SessionBody }
-  | { readonly type: 'command'; readonly body: CommandBody };
+  | { readonly type: 'command'; readonly body: CommandBody }
+  | { readonly type: 'votes'; readonly body: VotesBody };
 
 export type OverlayMessage =
   | { readonly type: 'hello'; readonly body: HelloBody }
@@ -166,6 +180,38 @@ function parseCommand(b: Record<string, unknown>): CommandBody | null {
   return side === undefined ? { battleIndex, cmd } : null;
 }
 
+/** Most votes one side can show: far above any chat, small enough to stay exact. */
+const MAX_VOTES = 10_000_000;
+/** Longest vote window plus the largest platform delay (src/stream/chat-tally.ts). */
+const MAX_VOTE_MS = 660_000;
+
+/** Longest side name a votes message may carry (team labels are far shorter). */
+const MAX_NAME = 60;
+
+const isName = (v: unknown): v is string =>
+  typeof v === 'string' && v.length <= MAX_NAME && !/\p{Cc}/u.test(v);
+
+const isCount = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_VOTES;
+
+function parseVotes(b: Record<string, unknown>): VotesBody | null {
+  const battleIndex = b['battleIndex'];
+  const counts = b['counts'];
+  const names = b['names'];
+  const open = b['open'];
+  const ends = b['endsInMs'];
+  if (!isIndex(battleIndex) || typeof open !== 'boolean') return null;
+  if (!Array.isArray(counts) || counts.length !== 2 || !counts.every(isCount)) return null;
+  if (!Array.isArray(names) || names.length !== 2 || !names.every(isName)) return null;
+  const pair: [number, number] = [counts[0] as number, counts[1] as number];
+  const two: [string, string] = [names[0] as string, names[1] as string];
+  if (!open) return ends === undefined ? { battleIndex, names: two, counts: pair, open } : null;
+  if (!(typeof ends === 'number' && Number.isFinite(ends) && ends >= 0 && ends <= MAX_VOTE_MS)) {
+    return null;
+  }
+  return { battleIndex, names: two, counts: pair, open, endsInMs: ends };
+}
+
 function parseOffer(v: unknown): StatusBody['offer'] | null {
   if (!isObject(v) || typeof v['canReroll'] !== 'boolean') return null;
   const cards = v['cards'];
@@ -186,6 +232,10 @@ function parseStudio(type: unknown, b: Record<string, unknown>): StudioMessage |
     }
     case 'command': {
       const body = parseCommand(b);
+      return body ? { type, body } : null;
+    }
+    case 'votes': {
+      const body = parseVotes(b);
       return body ? { type, body } : null;
     }
     default:
