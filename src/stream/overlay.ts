@@ -42,21 +42,8 @@ export function startOverlay(): void {
   const pool = new SimPool(streamPoolSize(navigator.hardwareConcurrency));
   let link: StreamLink<'overlay'> | null = null;
   let lastStatus: StatusBody | null = null;
-  const cup = createCupMode({
-    pool,
-    showToast: () => undefined,
-    onExit: () => undefined,
-    setAddress: () => undefined,
-    remote: {
-      onStatus: (body) => {
-        lastStatus = body;
-        link?.send({ type: 'status', body });
-        showVotes();
-      },
-      onResult: (body) => link?.send({ type: 'result', body }),
-    },
-  });
   // The chat vote (#403): one line under the cup while the vote's battle is the one on screen.
+  // Declared before the cup, whose first status arrives while it is being created.
   const votesEl = h('p', { class: 'overlay-votes', attrs: { 'aria-live': 'polite' } });
   votesEl.hidden = true;
   let votes: VotesBody | null = null;
@@ -85,6 +72,20 @@ export function startOverlay(): void {
     votesEl.hidden = false;
     root.dataset['votes'] = 'on';
   };
+  const cup = createCupMode({
+    pool,
+    showToast: () => undefined,
+    onExit: () => undefined,
+    setAddress: () => undefined,
+    remote: {
+      onStatus: (body) => {
+        lastStatus = body;
+        link?.send({ type: 'status', body });
+        showVotes();
+      },
+      onResult: (body) => link?.send({ type: 'result', body }),
+    },
+  });
   root.append(cup.el, votesEl);
   cup.open();
 

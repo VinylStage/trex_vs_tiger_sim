@@ -204,6 +204,19 @@
   font-size: var(--text-sm);
 }
 
+/* The base styles cover number inputs and selects only. */
+.chat-yt input {
+  width: 16rem;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
 .chat-delay {
   font-size: var(--text-sm);
   color: var(--muted);
@@ -215,6 +228,10 @@
 
 .chat-open {
   align-items: center;
+}
+
+.chat-open select {
+  width: auto;
 }
 
 .chat-vote-state {
