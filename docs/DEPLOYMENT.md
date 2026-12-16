@@ -223,11 +223,11 @@ These paths run the result-preview Pages Function ([below](#pages-function-r-pre
 
 ### Rules `/studio/*` and `/en/studio/*` (streamer control page)
 
-| Header                                                             | Why                                                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `X-Robots-Tag: noindex`                                            | A tool page, linked from nowhere yet; `/overlay/*` carries the same.                                                                                                                                                                                                                                                   |
-| `! Content-Security-Policy`                                        | Detaches the `/*` policy. Without it the page would get two CSP headers and the browser would enforce both, so the stricter `connect-src 'self'` would still win.                                                                                                                                                      |
-| `Content-Security-Policy:` the `/*` policy with more `connect-src` | `connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com`: the studio reads YouTube Live chat with the streamer's API key (#400) and opens Chzzk's chat socket (#401) ([ADR-0009](adr/0009-stateless-chat-functions.md)). Every other directive is identical to `/*`; `tests/pages.test.ts` checks that. |
+| Header                                                                                                                     | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `X-Robots-Tag: noindex`                                                                                                    | A tool page, linked from nowhere yet; `/overlay/*` carries the same.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `! Content-Security-Policy`                                                                                                | Detaches the `/*` policy. Without it the page would get two CSP headers and the browser would enforce both, so the stricter `connect-src 'self'` would still win.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `Content-Security-Policy:` the `/*` policy with more `connect-src`, one more script host and one more Trusted Types policy | `connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com https://openapi.sooplive.com wss://*.sooplive.com:*`: the studio reads YouTube Live chat with the streamer's API key (#400), opens Chzzk's chat socket (#401), and SOOP's Chat SDK looks up the chat server and opens its socket on a per-broadcast port (#402). `script-src … https://static.sooplive.com` and `trusted-types sim-worker soop-sdk` let the studio load that SDK, pinned by Subresource Integrity ([ADR-0009](adr/0009-stateless-chat-functions.md)). Every other directive is identical to `/*`; `tests/pages.test.ts` checks that. |
 
 All other paths keep the Pages default `public, max-age=0, must-revalidate`. That includes the files in `public/` (icons, OG images, the manifest) and the generated `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, which Pages already serves as `text/plain; charset=utf-8` and `application/xml` (checked on the branch preview), so no `Content-Type` rule is needed.
 
@@ -275,6 +275,7 @@ One Pages Function rewrites the link-preview meta tags of shared-result links ([
 Token exchange for streamer chat ([ADR-0009](adr/0009-stateless-chat-functions.md), epic #397). They store and log nothing; the streamer's platform tokens live only in their own sealed HttpOnly cookie.
 
 - Chzzk (#401): `functions/api/chat/chzzk/[[path]].ts` re-exports `onChzzkRequest` from `src/chat-server/chzzk-function.ts`. Routes: `GET login`, `GET callback`, `POST session`, `POST subscribe`, `POST logout`.
+- SOOP (#402): `functions/api/chat/soop/[[path]].ts` re-exports `onSoopRequest` from `src/chat-server/soop-function.ts`. Routes: `GET login`, `GET callback`, `POST token`, `POST logout`.
 - Environment variables (Pages project → **Settings → Variables and Secrets**, type Secret, **Preview** environment only while streamer mode is off production):
 
   | Variable              | Value                                                         |
@@ -282,12 +283,25 @@ Token exchange for streamer chat ([ADR-0009](adr/0009-stateless-chat-functions.m
   | `CHAT_COOKIE_KEY`     | 32 random bytes, base64 (`openssl rand -base64 32`)           |
   | `CHZZK_CLIENT_ID`     | Client ID of the app registered in the Chzzk developer center |
   | `CHZZK_CLIENT_SECRET` | Client Secret of the same app                                 |
+  | `SOOP_CLIENT_ID`      | Client ID of the app registered in SOOP Developers            |
+  | `SOOP_CLIENT_SECRET`  | Client Secret of the same app                                 |
 
   Without them every chat route answers 503 `not-configured` and calls nothing.
 
 - The Chzzk app's login redirect URL must be exactly `<origin>/api/chat/chzzk/callback` for each host that is used (for example the `test-311-obs-stream` preview alias).
+- The SOOP app's Redirect URI (SOOP Developers → 내 계정) must be exactly `<origin>/api/chat/soop/callback`. SOOP's `auth/code` takes no redirect parameter, so one app serves one host; a second host needs a second app or a changed Redirect URI.
 - Requests: a few per streaming session (sign-in, a token refresh about once a day, one session URL per connect or reconnect), from the same 100,000/day quota as `/r/`.
-- Verify after deploy: `curl -s -X POST -H 'Origin: https://<host>' https://<host>/api/chat/chzzk/session` answers `{"error":"login"}` (401) when configured and `{"error":"not-configured"}` (503) when not.
+- Verify after deploy: `curl -s -X POST -H 'Origin: https://<host>' https://<host>/api/chat/chzzk/session` (and `/api/chat/soop/token`) answers `{"error":"login"}` (401) when configured and `{"error":"not-configured"}` (503) when not.
+
+### SOOP Chat SDK
+
+The studio loads `https://static.sooplive.com/build/chat-sdk/sooplive-chat-sdk.js` with `integrity` set to `SOOP_SDK_INTEGRITY` (`src/stream/chat-soop.ts`) and `crossorigin="anonymous"` (the file is served with `Access-Control-Allow-Origin: *`). It runs in our origin, so a file that changed upstream is refused instead of run, and SOOP chat shows the `sdk` problem until the hash is updated. To update after checking SOOP's changes:
+
+```sh
+curl -s https://static.sooplive.com/build/chat-sdk/sooplive-chat-sdk.js | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+Prefix the output with `sha384-`. The pinned file was served on 2026-12-16 (last-modified 2026-11-03, 137,680 bytes). The SDK connects only to `https://openapi.sooplive.com` and `wss://chat-<ip>.sooplive.com:<port>`; a new version that reaches other hosts also needs the studio CSP changed.
 
 ## CSP and the Vite dev server
 

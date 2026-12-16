@@ -1671,16 +1671,19 @@ describe('public/_headers', () => {
     }
   });
 
-  it('lets only the studio reach the YouTube Data API and Chzzk chat, with one CSP (#400, #401)', () => {
+  it('lets only the studio reach YouTube, Chzzk and SOOP chat, with one CSP (#400, #401, #402)', () => {
     const [page] = headersFor(src, '/')['content-security-policy'] ?? [];
     for (const path of ['/studio/', '/en/studio/']) {
       const csp = headersFor(src, path)['content-security-policy'];
       expect(csp, path).toHaveLength(1);
       expect(csp?.[0], path).toBe(
-        page?.replace(
-          "connect-src 'self'",
-          "connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com",
-        ),
+        page
+          ?.replace("script-src 'self'", "script-src 'self' https://static.sooplive.com")
+          .replace(
+            "connect-src 'self'",
+            "connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com https://openapi.sooplive.com wss://*.sooplive.com:*",
+          )
+          .replace(/trusted-types sim-worker$/, 'trusted-types sim-worker soop-sdk'),
       );
     }
     for (const path of ['/overlay/', '/en/overlay/', '/play/', '/']) {
