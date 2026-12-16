@@ -199,15 +199,17 @@
 
 .chat-yt label {
   display: flex;
+  flex: 1 1 12rem;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+  max-width: 20rem;
   font-size: var(--text-sm);
 }
 
 /* The base styles cover number inputs and selects only. */
 .chat-yt input {
-  width: 16rem;
-  max-width: 100%;
+  width: 100%;
   min-height: 38px;
   padding: 6px 10px;
   border: 1px solid var(--control-border);
