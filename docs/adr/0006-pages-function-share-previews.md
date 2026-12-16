@@ -1,6 +1,6 @@
 # ADR-0006: A Pages Function for result-link previews only
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR-0009](0009-stateless-chat-functions.md) (chat Functions under `/api/chat/` with their own rules)
 - Date: 2026-10-20
 - Issue: #51
 - Amends: [ADR-0003](0003-no-backend-url-sharing.md)
