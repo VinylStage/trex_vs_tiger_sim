@@ -146,7 +146,7 @@ Owner decision 2026-12-16: chat from Chzzk, YouTube Live and SOOP, including a m
 | Chzzk Functions and Socket.IO client                      | #401  | Done        |
 | SOOP token Function and Chat SDK                          | #402  | In review   |
 | Studio chat panel, counts on the overlay                  | #403  | Not started |
-| Owner setup guide (developer apps, environment variables) | #404  | Not started |
+| Owner setup guide (developer apps, environment variables) | #404  | In review   |
 
 ## Later (candidates, not committed)
 

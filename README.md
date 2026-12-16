@@ -40,33 +40,34 @@ Node: see `.node-version` (24).
 
 ## Documentation
 
-| Doc                                                | Content                                                                   |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                 | System, modules, run sequence, state machines, pipeline (Mermaid)         |
-| [docs/MODEL.md](docs/MODEL.md)                     | Simulation model, parameters, sources, assumptions                        |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)           | Cloudflare Pages setup and free-plan budget                               |
-| [docs/CONFIGURATION.md](docs/CONFIGURATION.md)     | Every config file explained                                               |
-| [docs/adr/](docs/adr/README.md)                    | Architecture Decision Records                                             |
-| [docs/SPECIES.md](docs/SPECIES.md)                 | Species roster, presets, bounds, sources, calibration                     |
-| [docs/PRESETS.md](docs/PRESETS.md)                 | Simple-mode matchup presets, measured fixture, rout check, banned words   |
-| [docs/REPLAY.md](docs/REPLAY.md)                   | Replay renderer v2: glyphs, camera, timeline, accessibility               |
-| [docs/CUP.md](docs/CUP.md)                         | Animal Cup: brackets, seeds, deciders, tiebreak, state, curated lists     |
-| [docs/SEO.md](docs/SEO.md)                         | URL languages, head tags, sitemap/robots/llms, IndexNow, owner actions    |
-| [docs/PAGES.md](docs/PAGES.md)                     | Static content pages, URL scheme, drift guard                             |
-| [docs/GLOSSARY.md](docs/GLOSSARY.md)               | Korean glossary: one full and one short name per species, action labels   |
-| [docs/TUTORIAL.md](docs/TUTORIAL.md)               | Guided tour steps, accessibility, deep link                               |
-| [docs/SHARING.md](docs/SHARING.md)                 | Settings codes, result links and page, result card, text share, previews  |
-| [docs/STREAMING.md](docs/STREAMING.md)             | Streaming setup (Korean): OBS, legibility, viewer formats, checklist      |
-| [docs/VERSIONING.md](docs/VERSIONING.md)           | Version badge, update detection, cache/storage reset                      |
-| [docs/BRANDING.md](docs/BRANDING.md)               | Title, OG cards, icon set and how to re-render them                       |
-| [docs/ICONS.md](docs/ICONS.md)                     | Species character icons: scope, style sheet, palette, do and don't        |
-| [docs/ADSENSE.md](docs/ADSENSE.md)                 | AdSense readiness gates, owner actions, checklist                         |
-| [docs/audit/](docs/audit/AUDIT_CRITERIA.md)        | UI/UX full-audit criteria (Korean): scope, severity, checklist            |
-| [docs/research/](docs/research/README.md)          | Research records (UX, performance, SEO/GEO, AdSense, species, animation)  |
-| [ROADMAP.md](ROADMAP.md)                           | Planned work                                                              |
-| [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) | Implementation status, verification, deviations                           |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                 | GitHub Flow, conventional commits, release process, content framing rules |
-| [SECURITY.md](SECURITY.md)                         | Vulnerability reporting                                                   |
+| Doc                                                    | Content                                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                     | System, modules, run sequence, state machines, pipeline (Mermaid)         |
+| [docs/MODEL.md](docs/MODEL.md)                         | Simulation model, parameters, sources, assumptions                        |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)               | Cloudflare Pages setup and free-plan budget                               |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md)         | Every config file explained                                               |
+| [docs/adr/](docs/adr/README.md)                        | Architecture Decision Records                                             |
+| [docs/SPECIES.md](docs/SPECIES.md)                     | Species roster, presets, bounds, sources, calibration                     |
+| [docs/PRESETS.md](docs/PRESETS.md)                     | Simple-mode matchup presets, measured fixture, rout check, banned words   |
+| [docs/REPLAY.md](docs/REPLAY.md)                       | Replay renderer v2: glyphs, camera, timeline, accessibility               |
+| [docs/CUP.md](docs/CUP.md)                             | Animal Cup: brackets, seeds, deciders, tiebreak, state, curated lists     |
+| [docs/SEO.md](docs/SEO.md)                             | URL languages, head tags, sitemap/robots/llms, IndexNow, owner actions    |
+| [docs/PAGES.md](docs/PAGES.md)                         | Static content pages, URL scheme, drift guard                             |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md)                   | Korean glossary: one full and one short name per species, action labels   |
+| [docs/TUTORIAL.md](docs/TUTORIAL.md)                   | Guided tour steps, accessibility, deep link                               |
+| [docs/SHARING.md](docs/SHARING.md)                     | Settings codes, result links and page, result card, text share, previews  |
+| [docs/STREAMING.md](docs/STREAMING.md)                 | Streaming setup (Korean): OBS, legibility, viewer formats, checklist      |
+| [docs/STREAM_CHAT_SETUP.md](docs/STREAM_CHAT_SETUP.md) | Chat setup (Korean): developer apps, API key, Cloudflare secrets, tests   |
+| [docs/VERSIONING.md](docs/VERSIONING.md)               | Version badge, update detection, cache/storage reset                      |
+| [docs/BRANDING.md](docs/BRANDING.md)                   | Title, OG cards, icon set and how to re-render them                       |
+| [docs/ICONS.md](docs/ICONS.md)                         | Species character icons: scope, style sheet, palette, do and don't        |
+| [docs/ADSENSE.md](docs/ADSENSE.md)                     | AdSense readiness gates, owner actions, checklist                         |
+| [docs/audit/](docs/audit/AUDIT_CRITERIA.md)            | UI/UX full-audit criteria (Korean): scope, severity, checklist            |
+| [docs/research/](docs/research/README.md)              | Research records (UX, performance, SEO/GEO, AdSense, species, animation)  |
+| [ROADMAP.md](ROADMAP.md)                               | Planned work                                                              |
+| [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md)     | Implementation status, verification, deviations                           |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                     | GitHub Flow, conventional commits, release process, content framing rules |
+| [SECURITY.md](SECURITY.md)                             | Vulnerability reporting                                                   |
 
 ## Disclaimer
 

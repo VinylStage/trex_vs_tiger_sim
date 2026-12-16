@@ -272,7 +272,7 @@ One Pages Function rewrites the link-preview meta tags of shared-result links ([
 
 ## Pages Functions `/api/chat/*` (streamer chat)
 
-Token exchange for streamer chat ([ADR-0009](adr/0009-stateless-chat-functions.md), epic #397). They store and log nothing; the streamer's platform tokens live only in their own sealed HttpOnly cookie.
+Token exchange for streamer chat ([ADR-0009](adr/0009-stateless-chat-functions.md), epic #397). Owner steps (developer apps, keys, secrets, test order): [STREAM_CHAT_SETUP.md](STREAM_CHAT_SETUP.md). They store and log nothing; the streamer's platform tokens live only in their own sealed HttpOnly cookie.
 
 - Chzzk (#401): `functions/api/chat/chzzk/[[path]].ts` re-exports `onChzzkRequest` from `src/chat-server/chzzk-function.ts`. Routes: `GET login`, `GET callback`, `POST session`, `POST subscribe`, `POST logout`.
 - SOOP (#402): `functions/api/chat/soop/[[path]].ts` re-exports `onSoopRequest` from `src/chat-server/soop-function.ts`. Routes: `GET login`, `GET callback`, `POST token`, `POST logout`.
