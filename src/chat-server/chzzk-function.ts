@@ -7,6 +7,7 @@ import {
   setCookie,
   unseal,
 } from './sealed-cookie.ts';
+import { json, redirect, studioPath } from './http.ts';
 
 /*
  * The Chzzk chat Pages Function (functions/api/chat/chzzk/[[path]].ts; ADR-0009, #401).
@@ -72,27 +73,6 @@ function isTokens(v: unknown): v is Tokens {
     typeof t.e === 'number'
   );
 }
-
-const JSON_HEADERS = {
-  'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'no-store',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Robots-Tag': 'noindex',
-} as const;
-
-function json(status: number, body: unknown, cookies: readonly string[] = []): Response {
-  const headers = new Headers(JSON_HEADERS);
-  for (const c of cookies) headers.append('Set-Cookie', c);
-  return new Response(JSON.stringify(body), { status, headers });
-}
-
-function redirect(location: string, cookies: readonly string[] = []): Response {
-  const headers = new Headers({ Location: location, 'Cache-Control': 'no-store' });
-  for (const c of cookies) headers.append('Set-Cookie', c);
-  return new Response(null, { status: 302, headers });
-}
-
-const studioPath = (lang: string): string => (lang === 'en' ? '/en/studio/' : '/studio/');
 
 const clearToken = (): string =>
   setCookie(TOKEN_COOKIE, '', { path: BASE, maxAge: 0, sameSite: 'Strict' });

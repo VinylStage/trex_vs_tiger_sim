@@ -631,6 +631,7 @@ describe('result Function', () => {
     expect(existsSync(join(ROOT, 'functions/r/[[path]].ts'))).toBe(true);
     expect(existsSync(join(ROOT, 'functions/en/r/[[path]].ts'))).toBe(true);
     expect(existsSync(join(ROOT, 'functions/api/chat/chzzk/[[path]].ts'))).toBe(true);
+    expect(existsSync(join(ROOT, 'functions/api/chat/soop/[[path]].ts'))).toBe(true);
   });
 });
 

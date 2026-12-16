@@ -46,9 +46,9 @@
 /studio/*
   X-Robots-Tag: noindex
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-pq/q5Dqm9b4g+E1t9IGU+14RMvSBmZMmE9SJQgJiDfs='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types sim-worker
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.sooplive.com 'sha256-pq/q5Dqm9b4g+E1t9IGU+14RMvSBmZMmE9SJQgJiDfs='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com https://openapi.sooplive.com wss://*.sooplive.com:*; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types sim-worker soop-sdk
 
 /en/studio/*
   X-Robots-Tag: noindex
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-pq/q5Dqm9b4g+E1t9IGU+14RMvSBmZMmE9SJQgJiDfs='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types sim-worker
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.sooplive.com 'sha256-pq/q5Dqm9b4g+E1t9IGU+14RMvSBmZMmE9SJQgJiDfs='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com https://openapi.sooplive.com wss://*.sooplive.com:*; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types sim-worker soop-sdk
