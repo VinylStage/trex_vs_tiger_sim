@@ -620,16 +620,17 @@ describe('result Function', () => {
     }
   });
 
-  it('runs only on /r/ and /en/r/ (_routes.json)', () => {
+  it('runs only on /r/, /en/r/ and the chat Functions (_routes.json, ADR-0009)', () => {
     const routes = JSON.parse(read('public/_routes.json')) as {
       version: number;
       include: string[];
       exclude: string[];
     };
     expect(routes.version).toBe(1);
-    expect(routes.include.sort()).toEqual(['/en/r', '/en/r/*', '/r', '/r/*']);
+    expect(routes.include.sort()).toEqual(['/api/chat/*', '/en/r', '/en/r/*', '/r', '/r/*']);
     expect(existsSync(join(ROOT, 'functions/r/[[path]].ts'))).toBe(true);
     expect(existsSync(join(ROOT, 'functions/en/r/[[path]].ts'))).toBe(true);
+    expect(existsSync(join(ROOT, 'functions/api/chat/chzzk/[[path]].ts'))).toBe(true);
   });
 });
 

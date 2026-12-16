@@ -1671,13 +1671,16 @@ describe('public/_headers', () => {
     }
   });
 
-  it('lets only the studio reach the YouTube Data API, with one CSP (#400)', () => {
+  it('lets only the studio reach the YouTube Data API and Chzzk chat, with one CSP (#400, #401)', () => {
     const [page] = headersFor(src, '/')['content-security-policy'] ?? [];
     for (const path of ['/studio/', '/en/studio/']) {
       const csp = headersFor(src, path)['content-security-policy'];
       expect(csp, path).toHaveLength(1);
       expect(csp?.[0], path).toBe(
-        page?.replace("connect-src 'self'", "connect-src 'self' https://www.googleapis.com"),
+        page?.replace(
+          "connect-src 'self'",
+          "connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com",
+        ),
       );
     }
     for (const path of ['/overlay/', '/en/overlay/', '/play/', '/']) {
