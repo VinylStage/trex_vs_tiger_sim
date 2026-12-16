@@ -80,7 +80,7 @@ interface TrustedTypesLike {
   ): { createScriptURL(input: string): unknown };
 }
 
-interface ScriptLike {
+export interface ScriptLike {
   src: unknown;
   integrity: string;
   crossOrigin: string | null;
@@ -94,7 +94,7 @@ interface ScriptLike {
 export interface SdkHost {
   createScript(): ScriptLike;
   append(script: ScriptLike): void;
-  readonly trustedTypes?: TrustedTypesLike;
+  readonly trustedTypes?: TrustedTypesLike | undefined;
   /** `globalThis.SOOP?.ChatSDK` once the script ran. */
   sdkGlobal(): unknown;
 }

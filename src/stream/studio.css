@@ -152,3 +152,88 @@
 .studio-log-list time {
   color: var(--muted);
 }
+
+/* The chat panel (#403): one row per platform, the vote controls, the counts. */
+.chat-platforms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-platform {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-platform > .chat-yt,
+.chat-platform > .cup-actions {
+  grid-column: 2;
+}
+
+.chat-conn {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.chat-conn[data-conn='live'],
+.chat-conn[data-conn='standby'] {
+  color: var(--fg);
+}
+
+.chat-conn[data-conn='problem'] {
+  color: var(--warn-fg);
+}
+
+.chat-yt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.chat-yt label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+
+.chat-delay {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.chat-platform input[type='number'] {
+  width: 4.5rem;
+}
+
+.chat-open {
+  align-items: center;
+}
+
+.chat-vote-state {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-counts {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-counts th,
+.chat-counts td {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+}
+
+.chat-counts .chat-total {
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}

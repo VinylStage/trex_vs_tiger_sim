@@ -14,7 +14,7 @@ import { CUP_LENGTHS, DEFAULT_LENGTH, LENGTH_PRESETS } from '../ui/cup/cup-estim
 import { matchNumber, roundName } from '../ui/cup/cup-model';
 import { ct, type CupKey } from '../ui/cup/cup-words';
 import { h, uniqueId } from '../ui/dom';
-import { getLang, initLang, t, teamLabel, type MsgKey } from '../ui/i18n';
+import { getLang, initLang, speciesShort, t, teamLabel, type MsgKey } from '../ui/i18n';
 import {
   openStreamLink,
   type Beat,
@@ -40,6 +40,7 @@ import {
   type LogEntry,
   type StudioSession,
 } from './studio-model';
+import { createChatPanel } from './studio-chat';
 import { st, type StudioKey } from './studio-words';
 
 /*
@@ -210,9 +211,31 @@ export function startStudio(): void {
     log({ t: Date.now(), k: 'cmd', battle: battleIndex, cmd, ...extra });
   }
 
+  // The chat panel (#403) lives as long as the page, so connections survive a new cup.
+  const chat = createChatPanel({
+    battle: () => {
+      const s = session?.state;
+      if (!s || !status || link !== 'ok' || status.battleIndex !== s.log.length) return null;
+      const teams = battleTeams(s, status.battleIndex);
+      const a = s.spec.entries[teams?.entrants[0] ?? -1];
+      const b = s.spec.entries[teams?.entrants[1] ?? -1];
+      if (!teams || !a || !b) return null;
+      return {
+        battleIndex: status.battleIndex,
+        labels: [teamLabel(a.sp, a.n), teamLabel(b.sp, b.n)],
+        names: [speciesShort(a.sp), speciesShort(b.sp)],
+        beat: status.beat,
+        decider: s.spec.decider,
+      };
+    },
+    sendVotes: (body) => stream.send({ type: 'votes', body }),
+    pick: (side) => command('pick', { side }),
+  });
+
   setInterval(() => {
     updateLink();
     run?.tick();
+    chat.tick();
   }, 500);
 
   // ---------------------------------------------------------------- names
@@ -553,6 +576,7 @@ export function startStudio(): void {
         h('div', { class: 'studio-end' }, endBtn, endAsk),
         bracketBox,
       ),
+      chat.el,
       h(
         'section',
         { class: 'panel studio-panel studio-log' },
@@ -665,6 +689,7 @@ export function startStudio(): void {
         championBox.hidden = champ === null;
         championEl.textContent =
           champ === null ? '' : st('studio.champion', { name: nameOf(s, champ) });
+        chat.update();
       },
       refresh() {
         const s = session;

@@ -4,10 +4,18 @@ import '../ui/styles.css';
 import './overlay.css';
 import { pageLang } from '../pages/routes';
 import { createCupMode } from '../ui/cup/cup-mode';
-import { initLang } from '../ui/i18n';
+import { h } from '../ui/dom';
+import { getLang, initLang, locale } from '../ui/i18n';
 import { SimPool } from '../ui/pool';
 import { fitScale, overlaySettings, streamPoolSize } from './overlay-model';
-import { HEARTBEAT_MS, openStreamLink, type StatusBody, type StreamLink } from './protocol';
+import { votesLine } from './overlay-votes';
+import {
+  HEARTBEAT_MS,
+  openStreamLink,
+  type StatusBody,
+  type StreamLink,
+  type VotesBody,
+} from './protocol';
 
 /*
  * The broadcast view /overlay/ (#313, RENEWAL-1.0 §3.3): the Animal Cup runner on a 1920×1080
@@ -43,11 +51,41 @@ export function startOverlay(): void {
       onStatus: (body) => {
         lastStatus = body;
         link?.send({ type: 'status', body });
+        showVotes();
       },
       onResult: (body) => link?.send({ type: 'result', body }),
     },
   });
-  root.append(cup.el);
+  // The chat vote (#403): one line under the cup while the vote's battle is the one on screen.
+  const votesEl = h('p', { class: 'overlay-votes', attrs: { 'aria-live': 'polite' } });
+  votesEl.hidden = true;
+  let votes: VotesBody | null = null;
+  let shownKey = '';
+  const showVotes = (): void => {
+    if (!votes || !lastStatus || lastStatus.battleIndex !== votes.battleIndex) {
+      votesEl.hidden = true;
+      root.dataset['votes'] = 'off';
+      shownKey = '';
+      return;
+    }
+    const key = JSON.stringify(votes);
+    if (key === shownKey) return;
+    shownKey = key;
+    const line = votesLine(votes, votes.names, getLang(), locale());
+    votesEl.replaceChildren(
+      h('strong', { class: 'overlay-votes-lead', text: line.lead }),
+      ...(line.sides
+        ? [
+            h('span', { class: 'overlay-votes-a', text: line.sides[0] }),
+            h('span', { class: 'overlay-votes-b', text: line.sides[1] }),
+          ]
+        : [h('span', { class: 'overlay-votes-none', text: line.none })]),
+      h('span', { class: 'overlay-votes-state', text: line.state }),
+    );
+    votesEl.hidden = false;
+    root.dataset['votes'] = 'on';
+  };
+  root.append(cup.el, votesEl);
   cup.open();
 
   link = openStreamLink('overlay', (e, verdict) => {
@@ -56,7 +94,10 @@ export function startOverlay(): void {
       return;
     }
     if (e.type === 'session') cup.session(e.body.state);
-    else cup.command(e.body);
+    else if (e.type === 'votes') {
+      votes = e.body;
+      showVotes();
+    } else cup.command(e.body);
   });
   link.send({ type: 'hello', body: {} });
   // The last status again, so the studio can tell the overlay is still there (#314).

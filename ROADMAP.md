@@ -138,15 +138,15 @@ On hold since 2026-12-15 (#391): the streamer pages are left out of the producti
 
 Owner decision 2026-12-16: chat from Chzzk, YouTube Live and SOOP, including a multistream session counted as one, with no always-on server ([ADR-0009](docs/adr/0009-stateless-chat-functions.md)). Ships to preview deployments with the rest of streamer mode.
 
-| Item                                                      | Issue | Status      |
-| --------------------------------------------------------- | ----- | ----------- |
-| ADR-0009 and docs                                         | #398  | Done        |
-| Chat core and multistream tally                           | #399  | Done        |
-| YouTube Live adapter                                      | #400  | Done        |
-| Chzzk Functions and Socket.IO client                      | #401  | Done        |
-| SOOP token Function and Chat SDK                          | #402  | In review   |
-| Studio chat panel, counts on the overlay                  | #403  | Not started |
-| Owner setup guide (developer apps, environment variables) | #404  | In review   |
+| Item                                                      | Issue | Status    |
+| --------------------------------------------------------- | ----- | --------- |
+| ADR-0009 and docs                                         | #398  | Done      |
+| Chat core and multistream tally                           | #399  | Done      |
+| YouTube Live adapter                                      | #400  | Done      |
+| Chzzk Functions and Socket.IO client                      | #401  | Done      |
+| SOOP token Function and Chat SDK                          | #402  | Done      |
+| Studio chat panel, counts on the overlay                  | #403  | In review |
+| Owner setup guide (developer apps, environment variables) | #404  | Done      |
 
 ## Later (candidates, not committed)
 
