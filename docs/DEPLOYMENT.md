@@ -60,7 +60,7 @@ The deployed site is static. Cloudflare Pages only serves the files Vite writes 
 
 Nothing else is deployed:
 
-- The only server-side code is the result-preview Pages Function in `functions/`, which `_routes.json` limits to `/r/*` and `/en/r/*` ([below](#pages-function-r-previews)). There is no `_worker.js`; every other request is a static asset.
+- The server-side code is the result-preview Pages Function in `functions/`, which `_routes.json` limits to `/r/*` and `/en/r/*` ([below](#pages-function-r-previews)), and the streamer chat Functions under `/api/chat/*` ([below](#pages-functions-apichat-streamer-chat)). There is no `_worker.js`; every other request is a static asset.
 - There are no API calls, cookies, analytics or third-party origins.
 - All Monte Carlo compute happens in the visitor's browser. [ADR-0001](adr/0001-client-side-compute.md) explains why: Workers Free allows 10 ms of CPU per request, and one battle takes longer than that.
 - The hosting choice is in [ADR-0002](adr/0002-cloudflare-pages-git-integration.md). It also covers Cloudflare's 2026 advice to start new projects on Workers static assets. Pages keeps working and has no announced end-of-life, so this project stays on Pages.
@@ -223,11 +223,11 @@ These paths run the result-preview Pages Function ([below](#pages-function-r-pre
 
 ### Rules `/studio/*` and `/en/studio/*` (streamer control page)
 
-| Header                                                                 | Why                                                                                                                                                                                                                                                      |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `X-Robots-Tag: noindex`                                                | A tool page, linked from nowhere yet; `/overlay/*` carries the same.                                                                                                                                                                                     |
-| `! Content-Security-Policy`                                            | Detaches the `/*` policy. Without it the page would get two CSP headers and the browser would enforce both, so the stricter `connect-src 'self'` would still win.                                                                                        |
-| `Content-Security-Policy:` the `/*` policy with one more `connect-src` | `connect-src 'self' https://www.googleapis.com`: the studio reads YouTube Live chat with the streamer's API key ([ADR-0009](adr/0009-stateless-chat-functions.md), #400). Every other directive is identical to `/*`; `tests/pages.test.ts` checks that. |
+| Header                                                             | Why                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `X-Robots-Tag: noindex`                                            | A tool page, linked from nowhere yet; `/overlay/*` carries the same.                                                                                                                                                                                                                                                   |
+| `! Content-Security-Policy`                                        | Detaches the `/*` policy. Without it the page would get two CSP headers and the browser would enforce both, so the stricter `connect-src 'self'` would still win.                                                                                                                                                      |
+| `Content-Security-Policy:` the `/*` policy with more `connect-src` | `connect-src 'self' https://www.googleapis.com wss://*.nchat.naver.com`: the studio reads YouTube Live chat with the streamer's API key (#400) and opens Chzzk's chat socket (#401) ([ADR-0009](adr/0009-stateless-chat-functions.md)). Every other directive is identical to `/*`; `tests/pages.test.ts` checks that. |
 
 All other paths keep the Pages default `public, max-age=0, must-revalidate`. That includes the files in `public/` (icons, OG images, the manifest) and the generated `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, which Pages already serves as `text/plain; charset=utf-8` and `application/xml` (checked on the branch preview), so no `Content-Type` rule is needed.
 
@@ -265,10 +265,29 @@ flowchart LR
 One Pages Function rewrites the link-preview meta tags of shared-result links ([ADR-0006](adr/0006-pages-function-share-previews.md), [SHARING.md](SHARING.md)).
 
 - Source: `functions/r/[[path]].ts` and `functions/en/r/[[path]].ts`, two one-line files that re-export `onResultRequest` from `src/share/result-function.ts`. Pages finds `functions/` in the project root directory and bundles it (relative imports into `src/` included) during the Cloudflare build; the build command (`npm run build`) and output directory (`dist`) stay the same. Keep the Pages **root directory** at the repository root, otherwise `functions/` is not found.
-- `public/_routes.json` (copied to `dist/_routes.json`) limits invocation to `/r`, `/r/*`, `/en/r` and `/en/r/*`. Every other request is a free static-asset request. When `dist/_routes.json` exists Pages uses it instead of generating one.
+- `public/_routes.json` (copied to `dist/_routes.json`) limits invocation to `/r`, `/r/*`, `/en/r`, `/en/r/*` and the chat Functions under `/api/chat/*` ([below](#pages-functions-apichat-streamer-chat)). Every other request is a free static-asset request. When `dist/_routes.json` exists Pages uses it instead of generating one.
 - Owner action: in the Pages project, **Settings → Runtime → Fail open / closed** must be **Fail open**, so that if the 100,000 requests/day free quota ever runs out, `/r/` is served as a plain static page instead of error 1027.
 - Local runs: `npm run preview` serves `/r/` without the Function (the page itself works; previews keep the static title). The rewrite logic is unit-tested in Node with a fake `HTMLRewriter`; Wrangler is not needed.
 - Verify after deploy: `curl -s 'https://<host>/r/?r=<link>' | grep og:title` shows the result title; an invalid `r` shows the static title.
+
+## Pages Functions `/api/chat/*` (streamer chat)
+
+Token exchange for streamer chat ([ADR-0009](adr/0009-stateless-chat-functions.md), epic #397). They store and log nothing; the streamer's platform tokens live only in their own sealed HttpOnly cookie.
+
+- Chzzk (#401): `functions/api/chat/chzzk/[[path]].ts` re-exports `onChzzkRequest` from `src/chat-server/chzzk-function.ts`. Routes: `GET login`, `GET callback`, `POST session`, `POST subscribe`, `POST logout`.
+- Environment variables (Pages project → **Settings → Variables and Secrets**, type Secret, **Preview** environment only while streamer mode is off production):
+
+  | Variable              | Value                                                         |
+  | --------------------- | ------------------------------------------------------------- |
+  | `CHAT_COOKIE_KEY`     | 32 random bytes, base64 (`openssl rand -base64 32`)           |
+  | `CHZZK_CLIENT_ID`     | Client ID of the app registered in the Chzzk developer center |
+  | `CHZZK_CLIENT_SECRET` | Client Secret of the same app                                 |
+
+  Without them every chat route answers 503 `not-configured` and calls nothing.
+
+- The Chzzk app's login redirect URL must be exactly `<origin>/api/chat/chzzk/callback` for each host that is used (for example the `test-311-obs-stream` preview alias).
+- Requests: a few per streaming session (sign-in, a token refresh about once a day, one session URL per connect or reconnect), from the same 100,000/day quota as `/r/`.
+- Verify after deploy: `curl -s -X POST -H 'Origin: https://<host>' https://<host>/api/chat/chzzk/session` answers `{"error":"login"}` (401) when configured and `{"error":"not-configured"}` (503) when not.
 
 ## CSP and the Vite dev server
 
