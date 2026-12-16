@@ -1527,6 +1527,9 @@ function headersFor(src: string, path: string): Record<string, string[]> {
         .replace(/\*/g, '.*')
         .replace(/:[A-Za-z]\w*/g, '[^/]+');
       matches = new RegExp(`^${pattern}$`).test(path);
+    } else if (matches && line.trim().startsWith('!')) {
+      // `! Name` detaches a header set by an earlier rule.
+      out[line.trim().slice(1).trim().toLowerCase()] = [];
     } else if (matches) {
       const [name = '', ...rest] = line.trim().split(':');
       (out[name.toLowerCase()] ??= []).push(rest.join(':').trim());
@@ -1665,6 +1668,20 @@ describe('public/_headers', () => {
   it('sends the CSP on unknown paths, where the 404 pages are served', () => {
     for (const path of ['/nope', '/en/nope', '/a/b/c', '/404.html']) {
       expect(headersFor(src, path)['content-security-policy'], path).toHaveLength(1);
+    }
+  });
+
+  it('lets only the studio reach the YouTube Data API, with one CSP (#400)', () => {
+    const [page] = headersFor(src, '/')['content-security-policy'] ?? [];
+    for (const path of ['/studio/', '/en/studio/']) {
+      const csp = headersFor(src, path)['content-security-policy'];
+      expect(csp, path).toHaveLength(1);
+      expect(csp?.[0], path).toBe(
+        page?.replace("connect-src 'self'", "connect-src 'self' https://www.googleapis.com"),
+      );
+    }
+    for (const path of ['/overlay/', '/en/overlay/', '/play/', '/']) {
+      expect(headersFor(src, path)['content-security-policy'], path).toEqual([page]);
     }
   });
 

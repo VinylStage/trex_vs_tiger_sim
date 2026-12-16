@@ -141,8 +141,8 @@ Owner decision 2026-12-16: chat from Chzzk, YouTube Live and SOOP, including a m
 | Item                                                      | Issue | Status      |
 | --------------------------------------------------------- | ----- | ----------- |
 | ADR-0009 and docs                                         | #398  | Done        |
-| Chat core and multistream tally                           | #399  | In review   |
-| YouTube Live adapter                                      | #400  | Not started |
+| Chat core and multistream tally                           | #399  | Done        |
+| YouTube Live adapter                                      | #400  | In review   |
 | Chzzk Functions and Socket.IO client                      | #401  | Not started |
 | SOOP token Function and Chat SDK                          | #402  | Not started |
 | Studio chat panel, counts on the overlay                  | #403  | Not started |
