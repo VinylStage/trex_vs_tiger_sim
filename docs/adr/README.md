@@ -12,3 +12,4 @@ Format: [MADR](https://adr.github.io/madr/) (lightweight). One decision per file
 | [0006](0006-pages-function-share-previews.md)        | A Pages Function for result-link previews only (amends 0003)       | Accepted |
 | [0007](0007-symmetric-sides.md)                      | Symmetric sides in a separate engine; freeze the heavy/pack engine | Accepted |
 | [0008](0008-live-interventions-and-model-version.md) | Live interventions and model version (amends 0003)                 | Accepted |
+| [0009](0009-stateless-chat-functions.md)             | Stateless Pages Functions for streamer chat (amends 0003, 0006)    | Accepted |

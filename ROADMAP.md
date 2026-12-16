@@ -134,6 +134,20 @@ On hold since 2026-12-15 (#391): the streamer pages are left out of the producti
 | 5. Real devices: `/bench/` page on the owner's PC and a mid-range phone                | #191  | Done in review: `/bench/` ([PERFORMANCE.md](docs/PERFORMANCE.md#live-benchmark-191)), container baseline row; owner rows pending                                                                             |
 | 6. Response rules: no silent budget bumps; a Simple batch over 10 s gets fewer runs    | #241  | In force since #251: [PERFORMANCE.md](docs/PERFORMANCE.md#response-rules-phase-6); first application found `trex-erectus-100` at 10.7 s                                                                      |
 
+### Streamer chat (epic #397)
+
+Owner decision 2026-12-16: chat from Chzzk, YouTube Live and SOOP, including a multistream session counted as one, with no always-on server ([ADR-0009](docs/adr/0009-stateless-chat-functions.md)). Ships to preview deployments with the rest of streamer mode.
+
+| Item                                                      | Issue | Status      |
+| --------------------------------------------------------- | ----- | ----------- |
+| ADR-0009 and docs                                         | #398  | In review   |
+| Chat core and multistream tally                           | #399  | Not started |
+| YouTube Live adapter                                      | #400  | Not started |
+| Chzzk Functions and Socket.IO client                      | #401  | Not started |
+| SOOP token Function and Chat SDK                          | #402  | Not started |
+| Studio chat panel, counts on the overlay                  | #403  | Not started |
+| Owner setup guide (developer apps, environment variables) | #404  | Not started |
+
 ## Later (candidates, not committed)
 
 - Sharing P2 (#51): per-bucket pre-generated OG images (species pair × outcome tier; needs a build-time PNG rasterizer, an owner decision on a dev dependency), QR codes, Kakao SDK, compressed links, challenge links

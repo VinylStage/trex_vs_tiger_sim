@@ -4,7 +4,7 @@
 
 ## 1. System context
 
-Everything runs in the visitor's browser. Cloudflare Pages serves static files built from `main`; the only server code is a tiny Pages Function that rewrites link-preview meta tags on `/r/` result links ([ADR-0006](docs/adr/0006-pages-function-share-previews.md)).
+Everything runs in the visitor's browser. Cloudflare Pages serves static files built from `main`; the only server code is a tiny Pages Function that rewrites link-preview meta tags on `/r/` result links ([ADR-0006](docs/adr/0006-pages-function-share-previews.md)) and, for streamer chat, stateless Functions under `/api/chat/` that only exchange platform tokens ([ADR-0009](docs/adr/0009-stateless-chat-functions.md), epic #397, in progress).
 
 ```mermaid
 ---
@@ -38,6 +38,7 @@ architecture-beta
 | Hosting         | Cloudflare Pages (Git integration) | Free, unlimited static requests ([ADR-0002](docs/adr/0002-cloudflare-pages-git-integration.md))                                         |
 | State / sharing | URL fragment `#s=` on `/play/`     | No backend ([ADR-0003](docs/adr/0003-no-backend-url-sharing.md)); old `/#s=` links forward ([SHARING.md](docs/SHARING.md#link-routing)) |
 | Result previews | Pages Function on `/r/*` only      | Meta rewrite for crawlers, no storage ([ADR-0006](docs/adr/0006-pages-function-share-previews.md))                                      |
+| Streamer chat   | Pages Functions on `/api/chat/*`   | Chzzk and SOOP token exchange only; chat and tally stay in `/studio/` ([ADR-0009](docs/adr/0009-stateless-chat-functions.md))           |
 | Runtime deps    | None                               | [ADR-0004](docs/adr/0004-no-runtime-dependencies.md)                                                                                    |
 
 ## 2. Module structure
