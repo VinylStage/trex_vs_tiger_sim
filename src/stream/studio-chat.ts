@@ -25,6 +25,7 @@ import {
   type Conn,
   type Vote,
 } from './chat-panel';
+import { canSignOut, createSignOut } from './chat-signout';
 import {
   createSoopChat,
   loadSoopSdk,
@@ -50,7 +51,8 @@ import { st, type StudioKey } from './studio-words';
  * src/stream/chat-panel.ts; the adapters are src/stream/chat-*.ts.
  *
  * Chzzk and SOOP sign in through their Function (a full-page redirect; the cup is stored, so the
- * studio comes back where it was). YouTube takes the streamer's own API key, kept in memory only,
+ * studio comes back where it was). Disconnecting keeps that sign-in for the next connection;
+ * signing out is its own button (#415, src/stream/chat-signout.ts). YouTube takes the streamer's own API key, kept in memory only,
  * and polls only while a vote is open.
  */
 
@@ -131,6 +133,8 @@ export function createChatPanel(o: ChatPanelOptions): ChatPanel {
   const delayInputs = {} as Record<ChatPlatform, HTMLInputElement>;
   const statusEls = {} as Record<ChatPlatform, HTMLElement>;
   const loginBtns: Partial<Record<ChatPlatform, HTMLButtonElement>> = {};
+  const logoutBtns: Partial<Record<ChatPlatform, HTMLButtonElement>> = {};
+  const signedOut = { chzzk: false, soop: false };
   const connectBtns = {} as Record<ChatPlatform, HTMLButtonElement>;
   let vote: Vote | null = null;
   let sentKey = '';
@@ -161,17 +165,27 @@ export function createChatPanel(o: ChatPanelOptions): ChatPanel {
 
   const chzzk = createChzzkChat({
     openSocket: (url) => new WebSocket(url) as unknown as SocketLike,
-    requestSession: () => callFunction('chzzk/session'),
-    subscribe: (key) => callFunction(`chzzk/subscribe?sessionKey=${encodeURIComponent(key)}`),
+    requestSession: () => signOuts.chzzk.track(callFunction('chzzk/session')),
+    subscribe: (key) =>
+      signOuts.chzzk.track(
+        callFunction(`chzzk/subscribe?sessionKey=${encodeURIComponent(key)}`),
+      ),
     onMessages,
     onState: (s) => setConn('chzzk', connOfChzzk(s)),
   });
   const soop = createSoopChat({
     loadSdk: () => loadSoopSdk(sdkHost),
-    requestToken: () => callToken('soop/token'),
+    requestToken: () => signOuts.soop.track(callToken('soop/token')),
     onMessages,
     onState: (s) => setConn('soop', connOfSoop(s)),
   });
+  const signOuts = {
+    chzzk: createSignOut({
+      stop: () => chzzk.stop(),
+      logout: () => callFunction('chzzk/logout'),
+    }),
+    soop: createSignOut({ stop: () => soop.stop(), logout: () => callFunction('soop/logout') }),
+  };
 
   const ytKey = h('input', {
     attrs: { type: 'password', autocomplete: 'off', spellcheck: 'false', 'data-chat': 'yt-key' },
@@ -255,12 +269,30 @@ export function createChatPanel(o: ChatPanelOptions): ChatPanel {
     connectBtns[p].setAttribute('aria-pressed', String(on));
     const login = loginBtns[p];
     if (login) login.hidden = !(c.kind === 'off' || needsLogin(c));
+    const logout = logoutBtns[p];
+    if (logout && p !== 'youtube') logout.hidden = !canSignOut(c, signedOut[p]);
     renderVote();
   }
 
   const signIn = (p: 'chzzk' | 'soop'): void => {
     location.assign(`${API}/${p}/login?lang=${getLang()}`);
   };
+
+  async function signOut(p: 'chzzk' | 'soop'): Promise<void> {
+    const buttons = [loginBtns[p], connectBtns[p], logoutBtns[p]];
+    for (const b of buttons) if (b) b.disabled = true;
+    back.hidden = true;
+    const ok = await signOuts[p].run();
+    for (const b of buttons) if (b) b.disabled = false;
+    signedOut[p] = ok;
+    setConn(p, conns[p]);
+    back.textContent = st(ok ? 'chat.out.ok' : 'chat.out.failed', {
+      platform: st(`chat.platform.${p}` as StudioKey),
+    });
+    back.hidden = false;
+    // The pressed button was disabled, and is hidden after a sign-out.
+    (ok ? loginBtns[p] : logoutBtns[p])?.focus();
+  }
 
   function toggle(p: ChatPlatform): void {
     const on = conns[p].kind !== 'off' && conns[p].kind !== 'problem';
@@ -282,6 +314,9 @@ export function createChatPanel(o: ChatPanelOptions): ChatPanel {
       const login = button(st('chat.login'), `login-${p}`);
       login.addEventListener('click', () => signIn(p));
       loginBtns[p] = login;
+      const logout = button(st('chat.logout'), `logout-${p}`);
+      logout.addEventListener('click', () => void signOut(p));
+      logoutBtns[p] = logout;
     }
     delayInputs[p] = h('input', {
       id: delayId,
@@ -316,6 +351,7 @@ export function createChatPanel(o: ChatPanelOptions): ChatPanel {
         { class: 'cup-actions' },
         loginBtns[p] ?? null,
         connectBtns[p],
+        logoutBtns[p] ?? null,
         h('label', { class: 'chat-delay', attrs: { for: delayId } }, st('chat.delay')),
         delayInputs[p],
       ),

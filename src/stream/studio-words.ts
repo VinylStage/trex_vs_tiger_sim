@@ -101,6 +101,7 @@ const ko = {
   'chat.problem.not-live': '실시간 방송이 아닙니다',
   'chat.problem.not-found': '방송을 찾지 못했습니다',
   'chat.login': '로그인',
+  'chat.logout': '로그아웃',
   'chat.connect': '연결',
   'chat.disconnect': '끊기',
   'chat.yt.key': 'API 키',
@@ -120,6 +121,9 @@ const ko = {
   'chat.back.ok': '{platform} 로그인을 마쳤습니다.',
   'chat.back.denied': '{platform} 로그인이 취소되었거나 10분이 지났습니다. 다시 로그인하세요.',
   'chat.back.failed': '{platform} 로그인에 실패했습니다. 잠시 뒤 다시 하세요.',
+  'chat.out.ok': '{platform} 로그아웃을 마쳤습니다. 이 브라우저의 로그인 쿠키를 지웠습니다.',
+  'chat.out.failed':
+    '{platform} 로그아웃에 실패했습니다. 로그인 쿠키가 남아 있을 수 있으니 다시 누르세요.',
 };
 
 export type StudioKey = keyof typeof ko;
@@ -222,6 +226,7 @@ const en: Record<StudioKey, string> = {
   'chat.problem.not-live': 'Not a live broadcast',
   'chat.problem.not-found': 'Broadcast not found',
   'chat.login': 'Sign in',
+  'chat.logout': 'Sign out',
   'chat.connect': 'Connect',
   'chat.disconnect': 'Disconnect',
   'chat.yt.key': 'API key',
@@ -241,6 +246,9 @@ const en: Record<StudioKey, string> = {
   'chat.back.ok': 'Signed in to {platform}.',
   'chat.back.denied': '{platform} sign-in was cancelled or took over 10 minutes. Sign in again.',
   'chat.back.failed': '{platform} sign-in failed. Try again in a moment.',
+  'chat.out.ok': 'Signed out of {platform}. The sign-in cookie in this browser is deleted.',
+  'chat.out.failed':
+    'Could not sign out of {platform}. The sign-in cookie may still be there; press it again.',
 };
 
 export const STUDIO_WORDS: Readonly<Record<Lang, Readonly<Record<StudioKey, string>>>> = { ko, en };
