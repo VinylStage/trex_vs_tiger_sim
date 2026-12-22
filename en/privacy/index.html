@@ -6,7 +6,7 @@
     <title>Privacy policy – T-Rex vs Tiger</title>
     <meta
       name="description"
-      content="Privacy policy of the T-Rex vs Tiger Simulator: no own cookies, a tutorial flag and cup progress in your browser, computation on your device, Cloudflare logs."
+      content="Privacy policy of the T-Rex vs Tiger Simulator: cookies only for stream chat, tutorial and cup progress in your browser, on-device computation, Cloudflare logs."
     />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d0f16" />
@@ -33,7 +33,7 @@
             This site was built from the start not to collect personal data. Below is a complete
             account of what information is processed, where, and why.
           </p>
-          <p class="page-meta">Effective <time datetime="2026-12-14">14 December 2026</time></p>
+          <p class="page-meta">Effective <time datetime="2026-12-22">22 December 2026</time></p>
         </header>
 
         <nav class="toc" aria-labelledby="toc-title">
@@ -44,6 +44,7 @@
             <li><a href="#collection">Information we collect</a></li>
             <li><a href="#storage">What is stored in your browser</a></li>
             <li><a href="#local">Computation and share links</a></li>
+            <li><a href="#chat">Stream chat connection</a></li>
             <li><a href="#hosting">Hosting and Cloudflare</a></li>
             <li><a href="#analytics">Analytics and advertising</a></li>
             <li><a href="#external">External links</a></li>
@@ -59,10 +60,15 @@
             <h2>Summary</h2>
             <ul>
               <li>
-                There are no accounts, logins or forms, and we never ask for your name, email or
-                other personal data.
+                There are no accounts to create, and we never ask for your name, email or other
+                personal data.
               </li>
-              <li>The site sets no cookies of its own.</li>
+              <li>
+                The site sets sign-in cookies only when a streamer signs in to Chzzk or SOOP chat in
+                the stream studio. Otherwise it sets no cookies of its own (<a href="#chat"
+                  >Stream chat connection</a
+                >).
+              </li>
               <li>
                 The only things it stores in your browser are a flag that stops the tutorial offer
                 from reappearing and the progress of an Animal Cup, so you can resume it
@@ -80,7 +86,10 @@
                 protecting the site, and may set cookies that are strictly necessary for bot
                 protection.
               </li>
-              <li>We currently use no analytics, no ads and no third-party scripts.</li>
+              <li>
+                We currently use no analytics and no ads. The only third-party script is SOOP's chat
+                script, loaded when a streamer connects SOOP chat in the stream studio.
+              </li>
             </ul>
           </section>
 
@@ -102,8 +111,14 @@
             <h2>Information we collect</h2>
             <p>
               We do not collect personal data about visitors. The site has no accounts, comments,
-              contact forms or newsletters, and no server-side program that receives what you type
-              or compute. We do not identify visitors or compile their browsing for analysis.
+              contact forms or newsletters, and no server-side program that stores what you type or
+              compute. We do not identify visitors or compile their browsing for analysis.
+            </p>
+            <p>
+              Code runs on the server in two places only: previews of result links (<a href="#local"
+                >Computation and share links</a
+              >) and the stream chat sign-in (<a href="#chat">Stream chat connection</a>). Neither
+              stores or logs anything.
             </p>
           </section>
 
@@ -174,7 +189,9 @@
                 cannot be used to identify you.
               </li>
               <li>
-                The site itself sets no cookies. Cookies that Cloudflare may set are described under
+                The only cookies the site itself sets are the sign-in cookies under
+                <a href="#chat">Stream chat connection</a>, created when a streamer signs in in the
+                studio. Cookies that Cloudflare may set are described under
                 <a href="#hosting">Hosting and Cloudflare</a>.
               </li>
               <li>
@@ -215,6 +232,108 @@
                 query to fill in the preview title and description, and stores and logs nothing.
               </li>
             </ul>
+          </section>
+
+          <section id="chat">
+            <h2>Stream chat connection</h2>
+            <p>
+              In the stream studio (<code>/studio/</code>) a streamer can connect the chat of their
+              own broadcast to count viewer votes. Without a connection, none of the cookies and
+              requests in this section exist. Viewers do not need to open this site or sign in.
+            </p>
+            <div
+              class="table-wrap"
+              role="region"
+              tabindex="0"
+              aria-labelledby="caption-chat-cookies"
+            >
+              <table>
+                <caption id="caption-chat-cookies">
+                  Cookies used for the chat sign-in
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Cookie</th>
+                    <th scope="col">Purpose</th>
+                    <th scope="col">Retention</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>tvt_chzzk</code></th>
+                    <td>The Chzzk sign-in tokens, so the connection survives a reload.</td>
+                    <td>
+                      30 days from the sign-in or last token refresh; deleted when the platform
+                      rejects the sign-in
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>tvt_soop</code></th>
+                    <td>The SOOP sign-in tokens, so the connection survives a reload.</td>
+                    <td>
+                      30 days from the sign-in or last token refresh; deleted when the platform
+                      rejects the sign-in
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>tvt_chzzk_state</code></th>
+                    <td>
+                      A random value and the page language, to check that the browser returning from
+                      the Chzzk sign-in is the one that started it.
+                    </td>
+                    <td>10 minutes; deleted when the sign-in finishes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>tvt_soop_state</code></th>
+                    <td>
+                      A random value and the page language, to check that the browser returning from
+                      the SOOP sign-in is the one that started it.
+                    </td>
+                    <td>10 minutes; deleted when the sign-in finishes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              The token cookies are encrypted, cannot be read by scripts on the page and are sent
+              only to the address that handles the chat sign-in (<code>/api/chat/</code>). The
+              Cloudflare Pages Function there opens the cookie, calls the platform, and stores and
+              logs nothing.
+            </p>
+            <p>A connected platform receives these requests:</p>
+            <ul>
+              <li>
+                Chzzk: the Function sends the sign-in, token refresh and chat session requests to
+                the Chzzk API (<code>openapi.chzzk.naver.com</code>). The browser receives chat
+                directly from Chzzk's chat servers (<code>nchat.naver.com</code>).
+              </li>
+              <li>
+                SOOP: the Function sends the sign-in and token refresh to the SOOP API
+                (<code>openapi.sooplive.com</code>). The browser loads SOOP's chat script from
+                <code>static.sooplive.com</code>, and that script connects to the SOOP API and chat
+                servers directly with the access token.
+              </li>
+              <li>
+                YouTube: the browser calls YouTube API Services (<code>www.googleapis.com</code>)
+                directly, with the API key and broadcast video ID the streamer typed in. The key
+                stays in browser memory until the tab closes, and no cookie is used.
+              </li>
+            </ul>
+            <p>
+              Platforms the browser connects to directly also receive standard connection details
+              such as the streamer's IP address and browser type. Each platform handles them under
+              its own policy:
+              <a href="https://policy.naver.com/rules/privacy.html">Naver privacy policy</a>,
+              <a href="https://www.sooplive.com/policy/policy2.html">SOOP privacy policy</a>,
+              <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and
+              <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.
+            </p>
+            <p>
+              Chat is processed only in the streamer's browser. To count one vote per person, the
+              studio keeps each voter's platform ID and chosen side in memory; it does not store
+              them or send them to our server. The broadcast overlay shows vote counts, never viewer
+              names or messages.
+            </p>
           </section>
 
           <section id="hosting">
@@ -287,15 +406,16 @@
             <h2>Analytics and advertising</h2>
             <p>
               The site currently uses no visitor analytics, advertising, social media widgets, web
-              fonts from other servers or any other third-party scripts. Its Content Security Policy
-              blocks scripts from other origins.
+              fonts from other servers or any other third-party scripts, except SOOP's chat script
+              when a streamer picks SOOP in the stream studio (<a href="#chat"
+                >Stream chat connection</a
+              >). The Content Security Policy blocks all other scripts from other origins.
             </p>
             <p>
-              There is one exception. When an address does not exist and the site answers "page not
-              found" (404), Cloudflare may add its visitor analytics script (Cloudflare Web
-              Analytics) and a bot check script to that response. The Content Security Policy stops
-              both from running, so they collect no visitor data. We plan to switch this injection
-              off in the Cloudflare settings.
+              When an address does not exist and the site answers "page not found" (404), Cloudflare
+              may add its visitor analytics script (Cloudflare Web Analytics) and a bot check script
+              to that response. The Content Security Policy stops both from running, so they collect
+              no visitor data. We plan to switch this injection off in the Cloudflare settings.
             </p>
             <p>
               If we introduce advertising (for example Google AdSense) or analytics to support the
@@ -327,7 +447,13 @@
             <ul>
               <li>
                 You can delete this site's data (localStorage) and cookies at any time in your
-                browser settings. The only effect is that the tutorial offer appears again.
+                browser settings. The tutorial offer then appears again, and a cup in progress and
+                the chat sign-in are lost. Nothing else is affected.
+              </li>
+              <li>
+                <em>Disconnect</em> in the studio only stops receiving chat and keeps the sign-in
+                cookie. To remove the sign-in too, delete this site's cookies in your browser
+                settings.
               </li>
               <li>
                 If you block localStorage the site still works; dismissing the tutorial offer then
